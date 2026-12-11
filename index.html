@@ -867,6 +867,62 @@ li.done .ltick::before{content:"\2713"}
   .thead.slim .hb > .hbx{grid-row:2;min-height:0;padding:0 2px;background:none;border:0;font-weight:400;line-height:1.3}
   .thead.slim .hb > .hbx b{font-weight:800}
 }
+
+/* ---------- phase 3: a topic opens as a menu of things to do (addon.js, menuBody) */
+.tmenu{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:0 0 16px}
+.tpage.steps h2.tmq{border-top:0;padding-top:0;margin:0 0 2px}
+.tmlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tmb{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:12px;align-items:center;justify-items:stretch;width:100%;text-align:left;min-height:72px;padding:10px 14px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-family:var(--ui);font-size:1rem;cursor:pointer}
+.tmb:hover{border-color:var(--accent)}
+.tmb .ic{width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.tmb .ic svg{width:1.4rem;height:1.4rem}
+.tmb .tmt{display:grid;gap:2px;min-width:0}
+.tmb .tmt b{font:800 1.3rem/1.2 var(--pz-disp)}
+.tmb .tmt .d{color:var(--ink2);line-height:1.35;font-weight:400}
+.tmb .tms{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--ink3);white-space:nowrap}
+.tmb .tms.ok{color:var(--good)}
+.tmb .tms.ok svg{width:1.25rem;height:1.25rem}
+.tmb.sug{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tmb.sug .tmt .d,.tmb.sug .tms{color:inherit}
+.tmb.sug .tms.go{border:1.5px solid currentColor;border-radius:999px;padding:4px 10px}
+.tmb.sug .ic{background:rgba(255,255,255,.22);color:inherit}
+.tmb.done .ic{background:var(--good-soft);color:var(--good)}
+.tmmore{border:1.5px solid var(--line);border-radius:16px;background:var(--card)}
+.tmmore > summary{display:grid;gap:2px;padding:12px 14px;min-height:48px;cursor:pointer;list-style:none}
+.tmmore > summary::-webkit-details-marker{display:none}
+.tmmore > summary > span:first-child{font:800 1.2rem/1.2 var(--pz-disp)}
+.tmmore > summary > span:first-child::after{content:" \25BE"}
+.tmmore[open] > summary > span:first-child::after{content:" \25B4"}
+.tmmore > summary .d{color:var(--ink2);line-height:1.35}
+.tmmore > .slist,.tmmore > .tmord,.tmmore > .tmall{margin:0 12px 12px}
+.tmrest .srow{grid-template-columns:minmax(0,1fr) auto}
+.tmord{display:grid;gap:2px;width:calc(100% - 24px);justify-items:start;text-align:left;border-radius:14px;min-height:60px;padding:10px 14px}
+.tmord b{font-weight:800;font-size:1.125rem}
+.tmord span{font-weight:400;line-height:1.3}
+.tmall > summary{min-height:44px;padding:10px 2px;cursor:pointer;font-weight:700}
+.tmall > .slist{margin-top:6px}
+.tmrec{text-align:center;margin:0 0 6px}
+.snav .swhere .pw{font-weight:800}
+@media (max-width:640px){.thead.slim .snav .lg{display:none}}
+.hstart{display:grid;gap:6px;margin:14px 0 6px;grid-template-columns:minmax(0,1fr)}
+.hgo{display:grid;gap:2px;width:100%;justify-items:center;text-align:center;min-height:72px;border-radius:18px;padding:12px 18px}
+.hgo b{font:800 1.6rem/1.1 var(--pz-disp)}
+.hgo span{font-weight:400;font-size:1.0625rem;line-height:1.3;overflow-wrap:anywhere}
+
+/* ---------- phase 3, the audit: small tap targets found on the full walk */
+.tbox summary,details.tn summary{min-height:44px;display:flex;align-items:center}
+.glink{padding-block:8px;margin-block:-8px}   /* a link inside a sentence: a taller place to tap, the line stays where it is */
+kbd.typed{font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--line2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.choice kbd.typed{border:0;background:none;padding:0;white-space:normal}
+
+/* phase 3 audit: on "Show everything on one page" a long formula inside a sentence pushed the page wider than a phone
+   (CMAT 105 Topic 14, CMAT 110 Topics 26 and 31). The lesson box now keeps the width of the screen; the formula scrolls on its own line. */
+details.drop>.dropin{grid-template-columns:minmax(0,1fr)}
+/* phase 3: the rectangles of the Riemann sum lab are lightly filled */
+.labsvg .lc.bar{fill:var(--labc);fill-opacity:.13;stroke-width:2.5}
+/* the tag of the suggested button ("Start here", "Next") sits under its words: the words keep the full width, also at the largest text size */
+.tmb.sug .tmt{grid-column:2 / -1}
+.tmb.sug .tms.go{grid-column:2 / -1;justify-self:end}
 </style>
 
 <div id="bar" class="topbar"></div>
@@ -1137,7 +1193,7 @@ function kindsForEx(t, k) {
 }
 function inPrac(t, key, kinds) {
   if (!t.bank || !t.bank.types || !t.bank.types.length) return "";
-  return `<div class="inprac" id="ip-${key}"><button class="btn ipbtn" data-act="inprac" data-v="${key}|${kinds}">${PZICON.practice}${kinds === "mix" ? "Try a practice problem" : "Try a problem like this"}</button><div class="inbox"></div></div>`;
+  return `<div class="inprac" id="ip-${key}"><button class="btn ipbtn" data-act="inprac" data-v="${key}|${kinds}">${PZICON.practice}${kinds === "mix" ? "Try a practice problem" : "Try one like this"}</button><div class="inbox"></div></div>`;
 }
 function qaDrop(b, o) {   // "Questions students ask": the bold question is the dropdown, the answer is inside
   const m = b.t === "p" ? /^\s*<b>([\s\S]+?)<\/b>\s*([\s\S]*)$/.exec(b.h) : null;
@@ -1341,11 +1397,16 @@ function qTyping(q, a) {
   if (!window.math || !q) return q;
   return String(q).split(/(\$\$[\s\S]*?\$\$|\\\$|\$[^$]*\$|<[^>]+>)/).map((part, i) => {
     if (i % 2) return part;
-    return part.replace(/\b([Ll]ike) ([-\w.^*/;,()\[\]]*[\d)][-\w.^*/;,()\[\]]*?)(?=[.,]?(\s|$))/g, (m, w, tok) => {
-      if (!/[\/^*;]|\dx\d/.test(tok)) return m;
-      let tex = null; try { tex = typedTex(tok, a); } catch (e) { tex = null; }
-      return tex ? `${w} <kbd class="typed">${esc(tok)}</kbd> (this means $${esc(tex)}$)` : m;
-    });
+    return part.replace(/\b([Ll]ike|as) ((?:[-+=\w.^*\/;()\[\]|]|,(?=\S))+(?: [-+=] (?:[-+=\w.^*\/;()\[\]|]|,(?=\S))+)*)/g, (m, w, run, at) => {
+      let tok = run, rest = "";   // the typed line, without the sentence's own full stop or closing bracket
+      for (;;) { const last = tok.slice(-1), open = (tok.match(/\(/g) || []).length, shut = (tok.match(/\)/g) || []).length;
+        if (/[.,;]/.test(last) || (last === ")" && shut > open)) { rest = last + rest; tok = tok.slice(0, -1); } else break; }
+      const afterMath = w === "as" && i > 0 && at <= 1 && /[(\d]/.test(tok);   // "Type $\ln 5$ as ln(5)": what follows the math is the typed line
+      if ((!afterMath && !/[\/^*;]|\dx\d|sqrt\(/.test(tok)) || !/[\d)a-z]$/i.test(tok)) return m;
+      let tex = null; if (w !== "as") { try { const sides = tok.split("=").map(x => typedTex(x.trim(), a)); tex = sides.every(Boolean) ? sides.join(" = ") : null; } catch (e) { tex = null; } }
+      if (tex && /\\mathrm|\\_|undefined/.test(tex)) tex = null;   // math.js read "3x(" as a function named x: show the typed line only
+      return `${w} <kbd class="typed">${esc(tok)}</kbd>${tex ? ` (this means $${esc(tex)}$)` : ""}${rest}`;
+    }).replace(/(^|\s)\^(?=[\s,.]|$)/g, '$1<kbd class="typed">^</kbd>');
   }).join("");
 }
 function normInput(v) {
@@ -1716,13 +1777,13 @@ function selfText(html) {
 /* Plain words for math inside a title. Menus, buttons and lists show titles as plain text, so the math code in a title
    ($\dfrac{\pi}{6}$, $e^{kx}$, $\log_b x$) is turned into characters a student can read: π/6, e^(kx), log base b of x. */
 function titlePlain(x) {
-  const SUP = {"0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻", "−": "⁻", "n": "ⁿ"};
+  const SUP = {"0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻", "−": "⁻", "(": "⁽", ")": "⁾", "a": "ᵃ", "b": "ᵇ", "c": "ᶜ", "d": "ᵈ", "e": "ᵉ", "f": "ᶠ", "g": "ᵍ", "h": "ʰ", "i": "ⁱ", "j": "ʲ", "k": "ᵏ", "l": "ˡ", "m": "ᵐ", "n": "ⁿ", "o": "ᵒ", "p": "ᵖ", "r": "ʳ", "s": "ˢ", "t": "ᵗ", "u": "ᵘ", "v": "ᵛ", "w": "ʷ", "x": "ˣ", "y": "ʸ", "z": "ᶻ"};
   const SUB = {"0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉", "n": "ₙ", "t": "ₜ", "k": "ₖ", "i": "ᵢ"};
   const SYM = {pi: "π", theta: "θ", infty: "∞", times: "×", cdot: "·", ne: "≠", neq: "≠", le: "≤", leq: "≤", ge: "≥", geq: "≥", to: "→", approx: "≈", pm: "±",
     delta: "δ", Delta: "Δ", varepsilon: "ε", epsilon: "ε", alpha: "α", beta: "β", Sigma: "Σ", sum: "Σ", int: "∫", cup: "∪", cap: "∩", ldots: "…", dots: "…", cdots: "…",
     mid: "|", vert: "|", lvert: "|", rvert: "|", langle: "⟨", rangle: "⟩", in: "∈", circ: "∘", prime: "′", Rightarrow: "⇒", rightarrow: "→", div: "÷"};
   const simple = a => /^[A-Za-z0-9.πθ∞′⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉]+$/.test(a);
-  const up = a => [...a].every(ch => SUP[ch]) ? [...a].map(ch => SUP[ch]).join("") : (a.length === 1 ? "^" + a : "^(" + a + ")");
+  const up = a => { const c = a.replace(/\s+/g, ""); return c && [...c].every(ch => SUP[ch]) ? [...c].map(ch => SUP[ch]).join("") : " to the power " + (a.length === 1 || simple(a) ? a : "(" + a + ")"); };
   const dn = a => [...a].every(ch => SUB[ch]) ? [...a].map(ch => SUB[ch]).join("") : "_" + a;
   let s = String(x);
   s = s.replace(/\\(displaystyle|left|right|big|Big|,|;|!|quad|qquad)/g, m => (m === "\\quad" || m === "\\qquad") ? " " : "");
@@ -1742,7 +1803,7 @@ function titlePlain(x) {
   s = s.replace(/\^([A-Za-z0-9+\-−])/g, (m, a) => up(a)).replace(/_([A-Za-z0-9])/g, (m, a) => dn(a));
   s = s.replace(/\\([{}$%&#])/g, "$1").replace(/\\ /g, " ").replace(/\\([A-Za-z]+)/g, "$1").replace(/[{}]/g, "").replace(/\\/g, "");
   s = s.replace(/Δ\s+(?=[A-Za-z])/g, "Δ").replace(/ - /g, " − ").replace(/(^|[\s(=→,])-(?=[\dA-Za-z∞(])/g, "$1−");
-  return s.replace(/\s+/g, " ").trim();
+  return s.replace(/\^([^\s^])/g, " to the power $1").replace(/\s+/g, " ").trim();
 }
 function stripTags(s) { return String(s || "").replace(/<[^>]+>/g, "").replace(/\$[^$]*\$/g, m => titlePlain(m.slice(1, -1))).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim(); }
 function exTitle(title, k) {
@@ -1913,9 +1974,9 @@ function viewStart() {
       <li><b>See the student's screen.</b> The student taps <b>Share my screen with a tutor</b> and reads you a code. Type it in <b>Open a student's screen</b>.</li>
     </ol>` : `<ol class="howlist">
       <li><b>Find your topic.</b> The menu${""} lists every topic, grouped by exam. On a phone, tap <b>Menu</b> at the top. Not sure which topic? Tap <b>Find my topic from a problem</b> and type the directions of your homework problem.</li>
-      <li><b>Tap Start.</b> A topic shows one small part at a time. Tap <b>Next</b> to move on. Tap <b>All sections</b> to jump to any part.</li>
+      <li><b>Pick what to do.</b> A topic opens on a short menu: <b>Watch</b>, <b>Practice</b>, <b>Learn it</b>, and more. Tap one. Tap <b>Next</b> to move on. Tap <b>Topic menu</b> to pick again.</li>
       <li><b>Practice.</b> Type your answer and tap <b>Check</b>. Answers and solutions are always one tap behind a button, so you can try first.</li>
-      <li><b>Mark it done.</b> On the last screen of a topic, tap <b>Mark as done</b>. The menu counts what you have finished.</li>
+      <li><b>Mark it done.</b> At the bottom of a topic's menu, tap <b>Mark as done</b>. The menu counts what you have finished.</li>
       <li><b>Working with a tutor?</b> Tap <b>Share my screen with a tutor</b> at the top of any screen and read your code out loud.</li>
       <li><b>Show your work.</b> Tap <b>My work receipt</b>, copy it, and paste it in Canvas.</li>
     </ol>`;
@@ -1924,7 +1985,7 @@ function viewStart() {
       <div class="tocl">${g.topics.map(x => `<button class="nch${done[x.id] ? " done" : ""}" data-act="topic" data-v="${x.id}"><b>${x.num}</b><span>${x.title}</span></button>`).join("")}</div>${EXAMPRAC.has(S.course) && /^Exam \d/.test(g.name) ? `<p style="margin:10px 0 0"><button class="btn" data-act="go-exam" data-v="${esc(g.name.replace(/ and Final$/, ""))}">Practice exam: ${esc(g.name.replace(/ and Final$/, ""))}</button></p>` : ""}</div>`; }).join("")}</div>`;
   return `<section class="page">${TS.logo("home")}<header class="pzhero"><p class="ptag">${esc(c.code)} &middot; ${esc(c.name)}</p><h1>Start here</h1>
     <p class="lede">${t ? "This is the Tutor Website for " + esc(c.code) + ". Every topic shows the answers and a session plan." : "Lessons, videos, worked examples, and practice for every topic in " + esc(c.code) + "."}</p>${TS.hdr("class")}</header>
-    ${EXAMPRAC.has(S.course) ? pzDash() : ""}${TS.homeLinks()}<h2 class="h2s">Every topic in ${esc(c.code)}</h2>${toc}${rvbox}${examBox(t)}<h2 class="h2s">How to use this site</h2>${how}</section>`;
+    ${TS.homeStart()}${EXAMPRAC.has(S.course) ? pzDash() : ""}${TS.homeLinks()}<h2 class="h2s">Every topic in ${esc(c.code)}</h2>${toc}${rvbox}${examBox(t)}<h2 class="h2s">How to use this site</h2>${how}</section>`;
 }
 function viewCode() {
   if (S.mode === "t") return `<section class="page"><p class="ptag">Screen code</p><h1>Open a student's screen</h1>
@@ -2304,7 +2365,7 @@ async function glossify(root, course) {
   const alts = [...map.keys()].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const re = new RegExp("\\b(" + alts.join("|") + ")\\b", "gi");
   const used = new Set(root.querySelectorAll ? [...root.querySelectorAll(".gw")].map(b => +b.dataset.v) : []);
-  const bad = "button, a, summary, h1, h2, h3, label, select, option, input, textarea, mjx-container, code, kbd, svg, .gw, .wordsbox, .tbox, .st .m, .caption, .sheet, .lsay, .labeq, .labkey";
+  const bad = "button, a, summary, h1, h2, h3, label, select, option, input, textarea, mjx-container, code, kbd, svg, .gw, .wordsbox, .tbox, .st .m, .caption, .sheet, .lsay, .labeq, .labkey, .snav";
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.nodeValue.trim().length > 2 && !/[$\\]/.test(n.nodeValue) && n.parentElement && !n.parentElement.closest(bad) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
   const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const n of nodes) {
@@ -2803,7 +2864,7 @@ const TOURS = {
   s: [
     ["Use the menu", "The menu on the left has everything for your class. On a phone, tap <b>Menu</b> at the top to open it, and <b>Close the menu</b> to put it away."],
     ["Pick a topic", "Topics are grouped by exam. Not sure which one you need? Tap <b>Find my topic from a problem</b> and type the directions of your homework problem."],
-    ["One small part at a time", "Tap <b>Start</b>. Each screen shows one small part of the topic. Tap <b>Next</b> to move on. On the last screen, tap <b>Mark as done</b>."],
+    ["Pick what you want to do", "A topic opens on a short menu: <b>Watch</b>, <b>Practice</b>, <b>Learn it</b>, and more. Tap one. Each screen is small. Tap <b>Next</b> to move on."],
     ["Study for the final", "Tap <b>Final exam review</b> in the menu. Take the short check, and the site makes your own study list."],
     ["Show your tutor your screen", "Tap <b>Share my screen with a tutor</b> at the top of any screen. Read your screen code out loud to your tutor."],
     ["Show your work", "Tap <b>My work receipt</b> in the menu. Type your name, copy the receipt, and paste it in Canvas. Make it before you close the page."]
@@ -3061,7 +3122,7 @@ document.addEventListener("click", e => {
   box.innerHTML = `<div class="vframe"><iframe title="Video: ${esc(a.dataset.title || "")}" src="https://www.youtube.com/embed/${encodeURIComponent(a.dataset.yt)}?rel=0&autoplay=1${st ? "&start=" + st : ""}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>${a.dataset.title ? `<p class="vcap">${esc(a.dataset.title)}</p>` : ""}`;
   a.replaceWith(box);
 }, true);
-const LAB_CFG = {};
+const LAB_CFG = {"cmat113-g01":{"after":"learn4","family":"shift","pick":{"id":"fn","label":"Parent graph:","options":[["sq","x<sup>2</sup>"],["abs","|x|"],["sqrt","&radic;x"]]},"sliders":[{"id":"a","label":"a: stretch, shrink or flip","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":1},{"id":"h","label":"c: move left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"d: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Move the graph left 2.","need":{"dx":-2}},{"say":"Move the graph up 3.","need":{"dy":3}},{"say":"Make the graph 2 times as tall.","need":{"tall":2}}],"notice":"The number next to x moves the graph sideways. A minus there moves it right. The number at the end moves it up or down."},"cmat113-g02":{"after":"learn2","family":"poly","opts":{"factors":[{"z":"r","m":1},{"z":"s","m":"m"}]},"sliders":[{"id":"a","label":"a: the leading number","values":[-2,-1,-0.5,0.5,1,2],"start":1},{"id":"r","label":"r: one zero","min":-4,"max":4,"step":1,"start":-2},{"id":"s","label":"s: another zero","min":-4,"max":4,"step":1,"start":1},{"id":"m","label":"m: how many times the zero at s repeats","values":[1,2,3],"start":2}],"goals":[{"say":"Make the right end go down.","need":{"right":"down"}},{"say":"Make both ends go up.","need":{"left":"up","right":"up"}},{"say":"Make the graph cross the x-axis at every zero.","need":{"touches":0}}],"notice":"The sign of the leading number and the degree set the two ends. A zero that repeats 2 times makes the graph touch and turn back."},"cmat113-g03":{"after":"learn2","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the vertical asymptote at x = 3.","need":{"va":3}},{"say":"Put the horizontal asymptote at y = &minus;2.","need":{"ha":-2}},{"say":"Make a negative. The graph flips.","need":{"neg":true}}],"notice":"The graph gets close to each asymptote. h moves the up-and-down one. k moves the flat one."},"cmat113-g05":{"after":"learn2","family":"exp","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-3,-2,-1,1,2,3],"start":1},{"id":"b","label":"b: the base","values":[0.3333333333333333,0.5,2,3],"start":2,"show":"frac"},{"id":"h","label":"h: move left or right","min":-4,"max":4,"step":1,"start":0},{"id":"k","label":"k: the asymptote moves up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the asymptote at y = &minus;3.","need":{"ha":-3}},{"say":"Make a graph that falls from left to right.","need":{"dir":"falls"}},{"say":"Make the graph cross the y-axis at (0, 4).","need":{"yint":4}}],"notice":"The curve gets close to its asymptote but does not touch it. k moves the asymptote."},"cmat113-g06":{"after":"learn5","family":"inverse","sliders":[{"id":"m","label":"m: the slope of f","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":2},{"id":"b","label":"b: where f crosses the y-axis","min":-5,"max":5,"step":1,"start":1}],"goals":[{"say":"Make f(x) = 2x &minus; 4.","need":{"fm":2,"fb":-4}},{"say":"Make the inverse cross the y-axis at 3.","need":{"ib":3}},{"say":"Make f and its inverse the same line.","need":{"same":true}}],"notice":"Each point (a, b) on f is the point (b, a) on the inverse."},"cmat113-g07":{"after":"learn6","family":"log","sliders":[{"id":"b","label":"b: the base","values":[0.5,2,3,10],"start":2,"show":"frac"},{"id":"h","label":"h: the asymptote moves left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the asymptote at x = &minus;3.","need":{"va":-3}},{"say":"Make the graph pass through (4, 2).","need":{"kx":4,"ky":2}},{"say":"Make a graph that falls from left to right.","need":{"dir":"falls"}}],"notice":"A log graph has an up-and-down asymptote. h moves it. The domain starts there."},"cmat113-g08":{"after":"learn3","family":"ucircle","sliders":[{"id":"t","label":"t: how far you go around","values":[-2.0,-1.8333333333333333,-1.75,-1.6666666666666667,-1.5,-1.3333333333333333,-1.25,-1.1666666666666667,-1.0,-0.8333333333333334,-0.75,-0.6666666666666666,-0.5,-0.3333333333333333,-0.25,-0.16666666666666666,0.0,0.16666666666666666,0.25,0.3333333333333333,0.5,0.6666666666666666,0.75,0.8333333333333334,1.0,1.1666666666666667,1.25,1.3333333333333333,1.5,1.6666666666666667,1.75,1.8333333333333333,2.0],"start":0.16666666666666666,"unit":"pi"}],"goals":[{"say":"Find the point where sin = 1.","need":{"sin":1}},{"say":"Find a point where cos = &minus;1/2.","need":{"cos":-0.5}},{"say":"Find a place where tan is not defined.","need":{"tanU":true}}],"notice":"The x-coordinate of the point is the cosine. The y-coordinate is the sine."},"cmat113-g09":{"after":"learn5","family":"shift","pick":{"id":"fn","label":"Parent graph:","options":[["sq","x<sup>2</sup>"],["abs","|x|"],["sqrt","&radic;x"]]},"sliders":[{"id":"a","label":"a: stretch, shrink or flip","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":1},{"id":"h","label":"h: move left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Move the graph right 3.","need":{"dx":3}},{"say":"Move the graph down 2.","need":{"dy":-2}},{"say":"Flip the graph over the x-axis.","need":{"flip":true}}],"notice":"The number next to x moves the graph sideways. A minus there moves it right. The number at the end moves it up or down."},"cmat113-g14":{"after":"learn1","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the vertical asymptote at x = 3.","need":{"va":3}},{"say":"Make a negative. The graph flips.","need":{"neg":true}},{"say":"Put the vertical asymptote at x = &minus;4 and keep a negative.","need":{"va":-4,"neg":true}}],"notice":"Near the vertical asymptote the graph shoots up or down. The limit there is infinity or &minus;infinity."},"cmat113-g15":{"after":"learn3","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Make the graph level off at y = 3.","need":{"ha":3}},{"say":"Make the graph level off at y = &minus;2.","need":{"ha":-2}},{"say":"Make the graph cross the x-axis at (3, 0).","need":{"xint":3}}],"notice":"Far to the right and far to the left, the graph gets close to the flat asymptote. That height is the limit at infinity."},"cmat113-g16":{"after":"learn0","family":"secant","sliders":[{"id":"x","label":"x: where the first point is","min":-3,"max":3,"step":0.5,"start":1},{"id":"h","label":"h: how far to the second point","values":[0.1,0.25,0.5,1,1.5,2],"start":1}],"goals":[{"say":"Make the secant slope 0.","need":{"slope":0}},{"say":"Make the secant slope &minus;4.","need":{"slope":-4}},{"say":"Make h = 0.1. The two points almost touch.","need":{"h":0.1}}],"notice":"When h gets small, the secant slope gets close to 2x."},"cmat113-g17":{"after":"learn0","family":"secant","sliders":[{"id":"x","label":"x: where the first point is","min":-3,"max":3,"step":0.5,"start":1},{"id":"h","label":"h: how far to the second point","values":[0.1,0.25,0.5,1,1.5,2],"start":1}],"goals":[{"say":"Make h = 0.1. The two points almost touch.","need":{"h":0.1}},{"say":"Keep h = 0.1. Move x until the slope is close to 4.","need":{"h":0.1,"slope":[3.9,4.3]}},{"say":"Keep h = 0.1. Find where the slope is close to 0.","need":{"h":0.1,"slope":[-0.2,0.2]}}],"notice":"When h gets small, the secant slope gets close to 2x. That number is the slope of the tangent line."},"cmat113-g33":{"after":"learn2","family":"riemann","lead":"Pick where each rectangle gets its height. Then change how many rectangles there are.","pick":{"id":"side","label":"Height from:","options":[["left","left end"],["right","right end"],["mid","middle"]]},"sliders":[{"id":"n","label":"n: how many rectangles","values":[1,2,3,6,12,24],"start":3}],"goals":[{"say":"Pick right end. Make the sum less than 10.","need":{"side":"right","sum":[9,10]}},{"say":"Pick left end. Make the sum more than 8.","need":{"side":"left","sum":[8,9]}},{"say":"Pick middle. Use only 3 rectangles.","need":{"side":"mid","n":3}}],"notice":"More rectangles give a sum closer to the exact area. This curve goes up, so left ends give too little and right ends give too much."},"cmat113-g38":{"after":"learn1","family":"model","sliders":[{"id":"s","label":"A<sub>0</sub>: the starting amount","values":[50,100,150,200],"start":100},{"id":"k","label":"k: the rate","min":-0.3,"max":0.3,"step":0.05,"start":0.1}],"goals":[{"say":"Make a model that decays.","need":{"kind":"decay"}},{"say":"Make the amount double before t = 4.","need":{"kind":"growth","T":[0,4]}},{"say":"Start at 200.","need":{"start":200}}],"notice":"A bigger k means faster growth. A negative k means decay."}};
 /* ===================================================================== phase 2: slider labs ("Move the graph") (site2/addon/labs.js)
    One engine and a set of graph families. Each topic's lab is a small config (addon/labs/cmatNNN.json) that names a
    family, its sliders, its goals and its "What to notice" line. build_sites.py puts the configs of one class in LAB_CFG.
@@ -3249,7 +3310,7 @@ const LAB = (() => {
         ["ha", "Horizontal asymptote: y = " + num(p.k) + "."], ["yint", "It crosses the y-axis at " + pt(0, F.yint) + "."]]
     },
     log: {
-      view: () => std, parent: () => x => Math.log2(x), key: () => "Dashed gray: y = log<sub>2</sub>(x). Solid: your graph. Thin line: its asymptote.",
+      view: () => std, parent: () => x => Math.log2(x), dense: 1200, key: () => "Dashed gray: y = log<sub>2</sub>(x). Solid: your graph. Thin line: its asymptote.",
       f: p => x => Math.log(x - p.h) / Math.log(p.b) + p.k,
       eq: p => [["main", "y = log" + (p.b === 10 ? "" : "<sub>" + frac(p.b) + "</sub>") + "(" + xin(p.h) + ")" + plus(p.k)]],
       facts: p => ({va: p.h, xint: p.h + Math.pow(p.b, -p.k), kx: p.h + 1, ky: p.k, dir: p.b > 1 ? "rises" : "falls"}),
@@ -3347,6 +3408,15 @@ const LAB = (() => {
         return [["count", F.count === 0 ? "They never meet. There is no answer." : F.count === 1 ? "They meet one time." : "They meet " + F.count + " times in one turn."]]
           .concat(F.count ? [["sols", (F.count === 1 ? "The answer is " + rough + "x = " : "The answers are x = ") + F.sols.map(sh).join(" and x = ") + "."]] : [["why", ex ? "A power of " + p.b + " is never 0 or negative." : (p.fn === "sin" ? "Sine" : "Cosine") + " is never " + (F.level > 0 ? "bigger than 1." : "smaller than " + MN + "1.")]])
           .concat(ex && F.count ? [["how", "By the rule: x = ln " + num(F.level) + " / ln " + p.b + (rough ? " &asymp; " : " = ") + nn(F.sol) + "."]] : []); }
+    },
+    riemann: {   // phase 3: rectangles under y = x^2 from 0 to 3. Heights from the left end, the right end or the middle of each piece
+      view: () => ({x: [-0.5, 3.5], y: [-1, 10], xs: 1, ys: 2}), key: () => "Dashed gray: y = x<sup>2</sup>. Solid: the rectangles, from x = 0 to x = 3.",
+      rects(p) { const dx = 3 / p.n, at = p.side === "right" ? 1 : p.side === "mid" ? 0.5 : 0; return Array.from({length: p.n}, (_, i) => { const c = (i + at) * dx; return [i * dx, (i + 1) * dx, c * c]; }); },
+      facts(p) { const sum = FAM.riemann.rects(p).reduce((a, r) => a + (r[1] - r[0]) * r[2], 0); return {side: p.side, n: p.n, dx: 3 / p.n, sum, gap: Math.abs(sum - 9), over: sum > 9 + 1e-9 ? 1 : sum < 9 - 1e-9 ? -1 : 0}; },
+      eq(p) { return [["main", ({left: "L", right: "R", mid: "M"})[p.side] + "<sub>" + p.n + "</sub> = " + n4(FAM.riemann.facts(p).sum)]]; },
+      draw(p, G) { G.curve(x => x * x, "parent", 0, 3); FAM.riemann.rects(p).forEach(r => G.path([[r[0], 0], [r[0], r[2]], [r[1], r[2]], [r[1], 0]], "main bar", "rect")); },
+      say: (p, F) => [["n", p.n === 1 ? "1 rectangle. It is 3 wide." : p.n + " rectangles. Each one is " + n4(F.dx) + " wide."], ["sum", "The rectangles add up to " + n4(F.sum) + "."], ["exact", "The exact area is 9."],
+        ["gap", F.over === 0 ? "The sum is the exact area." : "The sum is " + n4(F.gap) + (F.over > 0 ? " too big." : " too small.")]]
     }
   };
 
@@ -3367,7 +3437,7 @@ const LAB = (() => {
     return `<div class="lab tex2jax_ignore" data-lab="${esc(tid)}"><p class="lablead">${c.lead || "Move a slider. Watch the graph change."}</p><div class="labin"><p class="muted">The graph is loading.</p></div></div>`;
   }
   function start(c, keep) { const p = {}; if (c.pick) p[c.pick.id] = keep || c.pick.start || c.pick.options[0][0]; c.sliders.forEach(s => { p["#" + s.id] = Math.max(0, vals(s, p).findIndex(v => near(v, s.start))); }); return p; }
-  function params(L) { const p = {}; if (L.c.pick) p[L.c.pick.id] = L.st[L.c.pick.id]; L.c.sliders.forEach(s => { const l = vals(s, p); L.st["#" + s.id] = Math.max(0, Math.min(l.length - 1, L.st["#" + s.id])); p[s.id] = s.raw ? L.st["#" + s.id] : l[L.st["#" + s.id]]; }); return p; }
+  function params(L) { const p = Object.assign({}, L.c.set); if (L.c.pick) p[L.c.pick.id] = L.st[L.c.pick.id]; L.c.sliders.forEach(s => { const l = vals(s, p); L.st["#" + s.id] = Math.max(0, Math.min(l.length - 1, L.st["#" + s.id])); p[s.id] = s.raw ? L.st["#" + s.id] : l[L.st["#" + s.id]]; }); return p; }
   function mount(root) {
     (root || document).querySelectorAll(".lab[data-lab]:not([data-on])").forEach(el => {
       const c = cfgOf(el.dataset.lab), fam = c && FAM[c.family]; if (!fam) return;
@@ -3563,14 +3633,28 @@ const TS = (() => {
       default: return 100;
     }
   }
-  const PART_PX = 900, LONG_PX = 1200;   // a lesson longer than about a screen and a half of words is cut into parts of about one screen
-  function parts(blocks, o, tail, wrapCls) {
-    const wrap = h => wrapCls ? `<div class="${wrapCls}">${h}</div>` : h, whole = () => wrap(renderBlocks(blocks, o)) + (tail || "");
-    if (!step()) return whole();
+  /* Phase 3: fewer words at once. A lesson, the "Words and letters" box and "Where this leads" are cut into small screens of
+     about 120 words. A cut falls between blocks, between the sentences of a long paragraph, or between the points of a long
+     list. It never falls inside a worked step, a math line, a table, a formula box or a numbered list, and never right after
+     a line that ends with a colon. The cuts of phase 1 are kept as cuts (each old part is cut further), so a screen code made
+     before this change still opens the place where its part starts: each small screen carries the number of its old part. */
+  const WORDS = 120, PART_PX = 900, LONG_PX = 1200;
+  function wordsOf(h) { return (String(h || "").replace(/<[^>]+>/g, " ").replace(/\$\$[\s\S]*?\$\$|\\\$|\$[^$]*\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g, " ").match(/[A-Za-z0-9\u00C0-\u024F'\u2019]+/g) || []).length; }
+  function blockWords(b) {
+    switch (b.t) {
+      case "p": return wordsOf(b.h);
+      case "calc": case "check": return 2 + wordsOf(b.h);
+      case "list": return (b.items || []).reduce((n, it) => n + (typeof it === "string" ? wordsOf(it) : (it.blocks || []).reduce((m, x) => m + blockWords(x), 0)), 0);
+      case "steps": return (b.rows || []).reduce((n, r) => n + wordsOf(r.w), 4);
+      case "formula": return (b.pieces || []).reduce((n, x) => n + 1 + wordsOf(x.m), 0);
+      case "table": return (b.rows || []).reduce((n, r) => n + r.reduce((m, c) => m + wordsOf(c), 0), 0);
+      case "link": return 4 + wordsOf(b.ti) + wordsOf(b.n);
+      default: return 0;
+    }
+  }
+  function oldParts(vis) {   // the cuts of phase 1, by height: unchanged, so old screen codes keep their meaning
     const px = list => list.reduce((n, b) => n + blockPx(b), 0);
-    let vis = (blocks || []).filter(b => !(b.aud === "t" && !o.tutor) && !(b.aud === "s" && S.mode === "t" && !o.keepStudent));
-    if (px(vis) <= LONG_PX) return whole();
-    // a very long list of points (not a numbered one) may be cut between two points
+    if (px(vis) <= LONG_PX) return [vis];
     vis = vis.flatMap(b => {
       if (b.t !== "list" || b.o || blockPx(b) <= PART_PX || (b.items || []).length < 4) return [b];
       const n = Math.ceil(blockPx(b) / 800), per = Math.ceil(b.items.length / n), out = [];
@@ -3579,8 +3663,8 @@ const TS = (() => {
     });
     let groups = [];
     vis.forEach((b, i) => { if (!groups.length || b.cont || (b.t === "p" && vis[i - 1].t !== "p")) groups.push([]); groups[groups.length - 1].push(b); });
-    if (groups.length < 2) { groups = []; vis.forEach(b => { if (!groups.length || b.t === "p") groups.push([]); groups[groups.length - 1].push(b); }); }   // only paragraphs: any paragraph may start a part
-    groups = groups.flatMap(g => {   // a group that is still far too long (six figures in a row): cut it anywhere except right after a paragraph
+    if (groups.length < 2) { groups = []; vis.forEach(b => { if (!groups.length || b.t === "p") groups.push([]); groups[groups.length - 1].push(b); }); }
+    groups = groups.flatMap(g => {
       if (px(g) <= 1.5 * PART_PX) return [g];
       const cut = [[]];
       g.forEach((b, i) => { const last = cut[cut.length - 1]; if (last.length && px(last) >= 0.8 * PART_PX && g[i - 1].t !== "p") cut.push([]); cut[cut.length - 1].push(b); });
@@ -3590,9 +3674,67 @@ const TS = (() => {
     groups.forEach(g => { if (cur.length && px(cur) + px(g) > PART_PX) { out.push(cur); cur = []; } cur = cur.concat(g); });
     if (cur.length) out.push(cur);
     if (out.length > 1 && px(out[out.length - 1]) < 260) { const last = out.pop(); out[out.length - 1] = out[out.length - 1].concat(last); }
-    if (out.length < 2) return whole();
-    return out.map((list, i) => `<div class="sub part">${wrap(renderBlocks(list, o))}${i === out.length - 1 ? (tail || "") : ""}</div>`).join("");
+    return out.length < 2 ? [vis] : out;
   }
+  let chunkId = 0;
+  function units(list, o) {   // the pieces a small screen is built from
+    return list.flatMap(b => {
+      if (b.t === "p" && o.compact && !/^Answers?:/.test(b.h) && wordsOf(b.h) > 70) { const ch = chunkPara(b.h); if (ch.length > 1) { const id = ++chunkId; return ch.map(h => ({t: "p", h, _c: id})); } }
+      if (b.t === "list" && !b.o && blockWords(b) > WORDS && (b.items || []).length > 1) {
+        const out = []; let cur = [], n = 0;
+        b.items.forEach(it => { const w = typeof it === "string" ? wordsOf(it) : (it.blocks || []).reduce((m, x) => m + blockWords(x), 0); if (cur.length && n + w > 0.75 * WORDS) { out.push(cur); cur = []; n = 0; } cur.push(it); n += w; });
+        if (cur.length) out.push(cur);
+        return out.map(items => Object.assign({}, b, {items}));
+      }
+      return [b];
+    });
+  }
+  function pack(list, o) {   // small screens of about WORDS words
+    const us = units(list, o), out = []; let cur = [], n = 0, px = 0;
+    const plain = b => String(b.h || "").replace(/<[^>]+>/g, "").trim();
+    const glue = (a, b) => (a.t === "p" && /[:\u2014]$/.test(plain(a))) || (a.t === "p" && b.t !== "p" && b.t !== "list" && wordsOf(a.h) <= 14) || (b.t === "p" && /^(Check|So |That is|This is why)/.test(plain(b)) && wordsOf(b.h) <= 12);
+    us.forEach(u => { const w = blockWords(u), h = blockPx(u);
+      if (cur.length && (n + w > WORDS || px + h > 1150)) {
+        const last = cur[cur.length - 1];
+        if (!glue(last, u)) { out.push(cur); cur = []; n = 0; px = 0; }
+        else if (cur.length > 1 && n + w > 1.08 * WORDS && !glue(cur[cur.length - 2], last)) {   // a lead-in line goes to the next screen with what it leads into
+          cur.pop(); out.push(cur); cur = [last]; n = blockWords(last); px = blockPx(last); }
+      }
+      cur.push(u); n += w; px += h; });
+    if (cur.length) out.push(cur);
+    const size = g => g.reduce((m, b) => m + blockWords(b), 0);
+    if (out.length > 1) {   // a very short last screen: join it when the two fit, else even the last two out
+      const a = out[out.length - 2], z = out[out.length - 1];
+      if (size(z) < 28 && size(a) + size(z) <= 1.12 * WORDS && !z.some(b => b.t === "fig" || b.t === "steps" || b.t === "table")) { out.pop(); out[out.length - 1] = a.concat(z); }
+      else while (a.length > 1 && size(a) - size(z) > 2 * blockWords(a[a.length - 1]) && !glue(a[a.length - 2], a[a.length - 1]) && !(z[0] && glue(a[a.length - 1], z[0]) && false)) z.unshift(a.pop());
+    }
+    return out;
+  }
+  function renderUnits(list, o) {   // sentences cut from one paragraph stay one group of short lines, as before
+    let html = "";
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (!b._c) { html += renderBlocks([b], o); continue; }
+      let j = i; while (j + 1 < list.length && list[j + 1]._c === b._c) j++;
+      html += `<div class="chunks">${list.slice(i, j + 1).map(c => `<p class="b-p${/^(Tiny example|For example)/.test(c.h.replace(/<[^>]+>/g, "")) ? " tiny" : ""}">${c.h}</p>`).join("")}</div>`;
+      i = j;
+    }
+    return html;
+  }
+  function parts(blocks, o, tail, wrapCls) {
+    const wrap = h => wrapCls ? `<div class="${wrapCls}">${h}</div>` : h, whole = () => wrap(renderBlocks(blocks, o)) + (tail || "");
+    if (!step()) return whole();
+    const vis = (blocks || []).filter(b => !(b.aud === "t" && !o.tutor) && !(b.aud === "s" && S.mode === "t" && !o.keepStudent));
+    const out = [];
+    oldParts(vis).forEach((g, old) => pack(g, o).forEach(list => out.push({list, old})));
+    if (out.length < 2) return whole();
+    return out.map((x, i) => `<div class="sub part" data-old="${x.old}">${wrap(renderUnits(x.list, o))}${i === out.length - 1 ? (tail || "") : ""}</div>`).join("");
+  }
+  /* A screen code holds the number of the small screen. Small screens that start an old part keep the old number.
+     The new ones in between get 50 + their own number. So old codes work and new codes are exact. */
+  function subMap(s) { return s ? [...String(s.html).matchAll(/<div class="sub part" data-old="(\d+)"/g)].map(m => +m[1]) : []; }
+  function subToCode(s, j) { const m = subMap(s); return !m.length || m.indexOf(m[j]) === j ? (m.length ? m[j] : j) : 50 + j; }
+  function subFromCode(s, pi) { const m = subMap(s); if (!m.length) return pi; if (pi >= 50) return pi - 50; return Math.max(0, m.indexOf(pi)); }
   function withLab(t, s) {   // phase 2: the "Move the graph" section goes right after the lesson it belongs to
     if (!LAB.has(t.id)) return s;
     let i = s.findIndex(x => x.key === LAB.after(t.id));
@@ -3608,7 +3750,7 @@ const TS = (() => {
   function place(t, secs) {   // after the sections are built: land on the right screen
     if (S.codeK) {   // opened by a screen code: its section number is from before the lab was put in (see SC_LAB)
       const ck = S.codeK, L = labAt(secs); S.codeK = null;
-      if (ck.topic === t.id && S.tscreen === "sec") S.anchor = L < 0 ? ck.k : ck.k === SC_LAB ? L : ck.k >= L ? ck.k + 1 : ck.k;
+      if (ck.topic === t.id && S.tscreen === "sec") { S.anchor = L < 0 ? ck.k : ck.k === SC_LAB ? L : ck.k >= L ? ck.k + 1 : ck.k; if (ck.pi != null && secs[S.anchor]) S.sub = subFromCode(secs[S.anchor], ck.pi); }
     }
     const j = S.jump;
     if (S.tscreen !== "all" && j && (j.secKey || j.ex != null)) {
@@ -3620,19 +3762,22 @@ const TS = (() => {
     if (S.tscreen === "sec" && !secs[S.anchor]) S.tscreen = "start";
     if (S.tscreen === "start") { S.anchor = 0; S.sub = 0; }
     if (S.tscreen === "sec") {
+      fixPart(t, secs);
       const n = subCount(secs[S.anchor]);
       S.sub = n > 1 ? Math.max(0, Math.min(n - 1, +S.sub || 0)) : 0;
-      const d = tpGet(t.id); d.last = secs[S.anchor].key; d.sub = S.sub; d.seen[d.last] = 1; store.set("tp." + t.id, d);
+      const d = tpGet(t.id); d.last = secs[S.anchor].key; d.sub = S.sub; if (n < 2 || S.sub >= n - 1) d.seen[d.last] = 1;   // a section with small screens counts as seen at its last one
+      store.set("tp." + t.id, d);
       secSeen(t.id, d.last);
     }
     if (S.tscreen === "all") secSeen(t.id, secs[S.anchor] ? secs[S.anchor].key : "");
   }
   function note() {
     return S.tscreen === "all" ? `<p class="tapnote">Tap a heading with &#9656; to open it. Tap it again to close it.</p>`
-      : `<p class="tapnote">One small part at a time. Tap <b>Start</b>.</p>`;
+      : menuOn() ? "" : `<p class="tapnote">One small part at a time. Tap <b>Start</b>.</p>`;
   }
   function subline(t, meta, secs) {   // the line under the title
     if (S.tscreen === "all") return (meta.minutes ? "About " + esc(meta.minutes) + " minutes" : "") + (meta.exam ? (meta.minutes ? " &middot; " : "") + esc(meta.exam) : "");
+    if (menuOn()) return meta.minutes ? "About " + esc(meta.minutes) + " minutes. Pick what you want to do." : "Pick what you want to do.";
     return (meta.minutes ? "About " + esc(meta.minutes) + " minutes &middot; " : "") + secs.length + " short parts";
   }
   function hintFor(s, t) {
@@ -3652,7 +3797,93 @@ const TS = (() => {
     if (k === "leads") return "What comes after this topic.";
     return "";
   }
-  function startBody(t, secs) {
+  /* ------------------------------------------------------------------ phase 3: a topic opens as a menu of things to do
+     The sections are the same and keep their numbers. They are grouped into six things to do. S.tpart says how the student
+     is moving: inside one of the six ("watch", "practice", "lab", "learn", "examples", "mistakes"), inside one single
+     section opened from More ("one"), or through everything in order ("order", the path of phases 1 and 2).
+     The Tutor Website keeps the list of sections and the in-order path. */
+  const PARTS = [
+    {id: "watch", label: "Watch the videos", end: "the videos", ic: "play", has: k => k === "watch" || k === "see"},
+    {id: "practice", label: "Practice", end: "Practice", ic: "practice", has: k => k === "practice"},
+    {id: "lab", label: "Move the graph", end: "Move the graph", ic: "skill", has: k => k === "lab"},
+    {id: "learn", label: "Learn it", end: "the lessons", ic: "lesson", has: k => /^learn\d+$/.test(k)},
+    {id: "examples", label: "See worked examples", end: "the worked examples", ic: "example", has: k => k === "examples"},
+    {id: "mistakes", label: "Mistakes to avoid", end: "the mistakes to avoid", ic: "warn", has: k => k === "mistakes"}];
+  const partDef = id => PARTS.find(p => p.id === id);
+  const partOfKey = k => (PARTS.find(p => p.has(k)) || {id: "one"}).id;
+  const menuOn = () => S.mode !== "t";   // the student side
+  function partIdx(secs, id, k) { const p = partDef(id); return p ? secs.map((s, i) => p.has(s.key) ? i : -1).filter(i => i >= 0) : id === "one" && secs[k] ? [k] : secs.map((_, i) => i); }
+  function partState(t, secs, id) {
+    const seen = tpGet(t.id).seen || {}, idx = partIdx(secs, id), n = idx.length, ns = idx.filter(i => seen[secs[i].key]).length;
+    if (id === "practice") { const right = +(store.get("stats." + t.id, {right: 0}).right) || 0; return {n, ns, right, done: right > 0, some: ns > 0}; }
+    return {n, ns, done: n > 0 && ns === n, some: ns > 0};
+  }
+  function suggest(t, secs, not) { return PARTS.find(p => p.id !== not && partIdx(secs, p.id).length && !partState(t, secs, p.id).done) || null; }
+  function partLine(t, secs, id) {   // the short line under a button: what it is and how much
+    const n = partIdx(secs, id).length, nv = (t.videos || []).length, na = secs.some(s => s.key === "see") ? (t.anims || []).length : 0, pl = (k, w) => k + " " + w + (k === 1 ? "" : "s");
+    if (id === "watch") return [nv ? pl(nv, "short video") + "." : "", na ? pl(na, "picture") + " that move" + (na === 1 ? "s" : "") + "." : ""].filter(Boolean).join(" ");
+    if (id === "practice") { const k = ((t.bank || {}).types || []).length; return "Problems that check your answer." + (k > 1 ? " " + k + " kinds." : ""); }
+    if (id === "lab") return "Move a slider. Watch the graph change.";
+    if (id === "learn") return pl(n, "short lesson") + ".";
+    if (id === "examples") { const k = examplesOf(t).length; return pl(k, "example") + ", one step at a time."; }
+    if (id === "mistakes") { const k = trapsOf(t).length; return pl(k, "mistake") + " students make."; }
+    return "";
+  }
+  function menuBody(t, secs) {
+    const d = tpGet(t.id), seen = d.seen || {}, sug = suggest(t, secs), any = Object.keys(seen).length > 0;
+    const big = PARTS.filter(p => partIdx(secs, p.id).length).map(p => {
+      const st = partState(t, secs, p.id), isSug = sug && sug.id === p.id;
+      const tag = st.done ? `<span class="tms ok">${PZICON.check}<span>${p.id === "practice" ? st.right + " right" : "Done"}</span></span>`
+        : isSug ? `<span class="tms go">${any ? "Next" : "Start here"} &rsaquo;</span>`
+        : p.id === "learn" && st.ns ? `<span class="tms">${st.ns} of ${st.n}</span>` : `<span class="tms" aria-hidden="true">&rsaquo;</span>`;
+      return `<li><button class="tmb${isSug ? " sug sgo" : ""}${st.done ? " done" : ""}" data-act="ts-part" data-v="${p.id}"><span class="ic ic-${p.ic}" aria-hidden="true">${PZICON[p.ic] || ""}</span>
+        <span class="tmt"><b>${p.label}</b><span class="d">${partLine(t, secs, p.id)}</span></span>${tag}</button></li>`; }).join("");
+    const rest = secs.map((s, i) => partOfKey(s.key) === "one" ? `<li><button class="srow${seen[s.key] ? " seen" : ""}" data-act="ts-one" data-v="${i}">
+        <span class="t"><b>${secTitle(s)}</b>${hintFor(s, t) ? `<span class="d">${hintFor(s, t)}</span>` : ""}</span>
+        ${seen[s.key] ? `<span class="ck">${PZICON.check}<span>Seen</span></span>` : `<span class="ck go" aria-hidden="true">&rsaquo;</span>`}</button></li>` : "").join("");
+    const lastK = d.last ? secs.findIndex(x => x.key === d.last) : -1;
+    const rows = secs.map((s, i) => `<li><button class="srow${seen[s.key] ? " seen" : ""}" data-act="ts-go" data-ord="1" data-v="${i}">
+        <span class="n" aria-hidden="true">${i + 1}</span><span class="t"><b>${secTitle(s)}</b></span>
+        ${seen[s.key] ? `<span class="ck">${PZICON.check}<span>Seen</span></span>` : `<span class="ck go" aria-hidden="true">&rsaquo;</span>`}</button></li>`).join("");
+    const nSeen = secs.filter(s => seen[s.key]).length;
+    return {cta: "", list: `<div class="tmenu"><h2 class="sh tmq">What do you want to do?</h2><ul class="tmlist">${big}</ul>
+      <details class="tmmore"${S.moreOpen ? " open" : ""}><summary><span>More</span><span class="d">Words, the big idea, what you need first, questions, and the whole topic in order.</span></summary>
+        <ul class="slist tmrest">${rest}</ul>
+        <button class="btn big tmord" data-act="ts-order"><b>Read everything in order</b><span>${lastK > 0 && d.order ? "Keep going from: " + esc(secs[lastK].nav) : secs.length + " short parts, one after the other."}</span></button>
+        <details class="tmall"><summary>All ${secs.length} sections${nSeen ? " (" + nSeen + " seen)" : ""}</summary><ol class="slist">${rows}</ol></details>
+      </details></div>`};
+  }
+  function homeStart() {   // the class home: one big button that says where to start
+    if (S.mode === "t" || !S.index || !S.index[S.course]) return "";
+    const done = doneSet(), groups = courseGroups(S.course), list = groups.flatMap(g => g.topics).filter(x => !isReviewTitle(x.title));
+    const last = store.get("last.s", null), cur = last && last.course === S.course ? list.find(x => x.id === last.topic) : null;
+    let pick = null, word = "Start here", why = "";
+    if (cur && !done[cur.id]) { pick = cur; word = "Keep going"; why = "You were on this topic."; }
+    else {
+      const nb = nextBlock(S.course, groups.map(g => g.name)), g = groups.find(x => x.name === nb);   // the exam group the class is in now, by the dates of the exams
+      pick = (g && g.topics.find(x => !done[x.id] && !isReviewTitle(x.title))) || list.slice(cur ? list.indexOf(cur) + 1 : 0).find(x => !done[x.id]) || list.find(x => !done[x.id]) || null;
+      if (cur) { word = "Next topic"; why = "You marked Topic " + cur.num + " as done."; } else if (pick && g && g.topics.includes(pick) && pick !== list[0]) why = "The first topic of " + esc(g.name) + " you have not done.";
+    }
+    if (!pick) return `<div class="hstart"><p class="scount"><b>You marked every topic as done.</b> Pick any topic below to practice again.</p></div>`;
+    return `<div class="hstart"><button class="btn big primary hgo" data-act="topic" data-v="${pick.id}"><b>${word} &rarr;</b><span>Topic ${pick.num}. ${esc(stripTags(pick.title))}</span></button>
+      <p class="scount">${why ? why + " " : ""}Or pick any topic from the list below.</p></div>`;
+  }
+  function goPart(id) {
+    const secs = S.pageSecs || [], idx = partIdx(secs, id); if (!idx.length) return;
+    let k = idx[0];
+    if (id === "learn") { const seen = tpGet(S.topic).seen || {}, u = idx.find(i => !seen[secs[i].key]); if (u != null) k = u; }   // the first lesson not seen yet
+    S.tpart = id; goScreen(k, 0, true);
+  }
+  function goOrder() {
+    const secs = S.pageSecs || [], d = tpGet(S.topic), lastK = d.order && d.last ? secs.findIndex(x => x.key === d.last) : -1;
+    d.order = 1; store.set("tp." + S.topic, d); S.tpart = "order"; goScreen(Math.max(0, lastK), lastK > 0 ? +d.sub || 0 : 0, true);
+  }
+  function fixPart(t, secs) {   // S.tpart must fit the screen that is open (a link, a screen code, the menu at the side)
+    if (!menuOn()) { S.tpart = "order"; return; }
+    const key = secs[S.anchor] ? secs[S.anchor].key : "", fits = S.tpart === "order" || (S.tpart === "one" ? partOfKey(key) === "one" : S.tpart === partOfKey(key));
+    if (!fits || !S.tpart) S.tpart = partOfKey(key);
+  }
+  function startBody(t, secs) {   // the Tutor Website: the list of sections
     const d = tpGet(t.id), seen = d.seen || {}, lastK = d.last ? secs.findIndex(x => x.key === d.last) : -1;
     const nSeen = secs.filter(s => seen[s.key]).length;
     const cta = lastK >= 0
@@ -3665,11 +3896,18 @@ const TS = (() => {
       list: `<h2 class="sh slh">All sections</h2><ol class="slist">${rows}</ol>`};
   }
   function slimHead(t, secs) {
-    const k = S.anchor, n = secs.length, sn = subCount(secs[k]), pct = Math.max(4, Math.round(100 * (k + (sn > 1 ? (S.sub + 1) / sn : 1)) / n));
+    const k = S.anchor, n = secs.length, sn = subCount(secs[k]), mode = menuOn() ? (S.tpart || "order") : "order", frac = sn > 1 ? (S.sub + 1) / sn : 1;
+    let where, pct, now = k + 1, max = n, say = "Section " + (k + 1) + " of " + n;
+    if (mode === "order") { where = `<b>Topic ${t.num}</b> &middot; ${k + 1} of ${n}`; pct = 100 * (k + frac) / n; }
+    else {
+      const idx = partIdx(secs, mode, k), i = Math.max(0, idx.indexOf(k)), m = idx.length, p = partDef(mode);
+      const name = mode === "learn" ? `Lesson ${i + 1} of ${m}` : mode === "one" ? esc(secs[k].nav) : mode === "watch" ? (m > 1 ? `Watch ${i + 1} of ${m}` : "Watch") : p.label.replace(/^See worked/, "Worked");
+      where = `<span class="lg"><b>Topic ${t.num}</b> &middot; </span><b class="pw">${name}</b>`; pct = 100 * (i + frac) / m; now = i + 1; max = m; say = stripTags(name);
+    }
     return `<header class="thead slim"><h1 class="vh">${t.header.title}</h1>
-      <div class="snav"><button class="btn allsec" data-act="ts-start">&larr; All sections</button><p class="swhere"><b>Topic ${t.num}</b> &middot; ${k + 1} of ${n}</p>
+      <div class="snav"><button class="btn allsec" data-act="ts-start">&larr; ${menuOn() ? "Topic menu" : "All sections"}</button><p class="swhere">${where}</p>
         ${S.mode === "t" ? `<button class="btn" data-act="plan-open" data-v="${t.id}">Session plan</button>` : ""}</div>
-      <div class="sprog" role="progressbar" aria-label="How far you are in this topic" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${k + 1}" aria-valuetext="Section ${k + 1} of ${n}"><i style="width:${pct}%"></i></div>
+      <div class="sprog" role="progressbar" aria-label="How far you are" aria-valuemin="1" aria-valuemax="${max}" aria-valuenow="${now}" aria-valuetext="${esc(say)}"><i style="width:${Math.max(4, Math.round(pct))}%"></i></div>
       ${hdr("topic", t)}</header>`;
   }
   function page(t, secs, parts) {   // the whole topic page in the one-screen view
@@ -3678,8 +3916,8 @@ const TS = (() => {
       return slimHead(t, secs) +
         `<section class="tsec scard" id="s${k}" data-sec="${k}" data-key="${esc(s.key)}">${s.h ? `<h2 class="sh">${s.h}</h2>` : hasH ? "" : `<h2 class="sh">${esc(s.nav)}</h2>`}${s.html}</section><div id="sfoot"></div>`;
     }
-    const sb = startBody(t, secs);   // the Start button comes first, even above the tutor's box
-    return parts.head + sb.cta + parts.tutorTop + sb.list + parts.end +
+    const sb = menuOn() ? menuBody(t, secs) : startBody(t, secs);   // a student gets the menu of things to do; a tutor gets the Start button and the list
+    return parts.head + sb.cta + parts.tutorTop + sb.list + (menuOn() ? `<p class="tmrec"><button class="linkish" data-act="go-receipt">Done for now? Get your work receipt.</button></p>` : "") + parts.end +
       `<p class="allink"><button class="linkish" data-act="ts-all">Show everything on one page</button></p>`;
   }
   function allTop() {
@@ -3700,12 +3938,20 @@ const TS = (() => {
         subs.map((_, i) => `<button class="subdot${i === j ? " on" : ""}" data-act="ts-go" data-v="${k}" data-sub="${i}" aria-label="${word} ${i + 1} of ${n}"${i === j ? ' aria-current="step"' : ""}>${i + 1}</button>`).join("")}</span></div>`);
     }
     const word = SUBWORD[s.key] || "Part", nb = neighbors(t.id), rv = reviewOf(S.course), done = !!doneSet()[t.id];
+    const mode = menuOn() ? (S.tpart || "order") : "order", idx = partIdx(secs, mode, k), at = idx.indexOf(k), prevK = at > 0 ? idx[at - 1] : -1, nextK = at >= 0 && at < idx.length - 1 ? idx[at + 1] : -1;
     let back, next, fin = "";
     if (j > 0) back = `<button class="btn big bk" data-act="ts-go" data-v="${k}" data-sub="${j - 1}">&larr; Back</button>`;
-    else if (k > 0) back = `<button class="btn big bk" data-act="ts-go" data-v="${k - 1}" data-sub="${Math.max(0, subCount(secs[k - 1]) - 1)}">&larr; Back</button>`;
-    else back = `<button class="btn big bk" data-act="ts-start">&larr; Back</button>`;
+    else if (prevK >= 0) back = `<button class="btn big bk" data-act="ts-go" data-v="${prevK}" data-sub="${Math.max(0, subCount(secs[prevK]) - 1)}">&larr; Back</button>`;
+    else back = `<button class="btn big bk" data-act="ts-start">&larr; ${mode === "order" ? "Back" : "Topic menu"}</button>`;
     if (n > 1 && j < n - 1) next = `<button class="btn big primary nx" data-act="ts-go" data-v="${k}" data-sub="${j + 1}"><b>Next &rarr;</b><span>${word} ${j + 2} of ${n}</span></button>`;
-    else if (k < secs.length - 1) next = `<button class="btn big primary nx" data-act="ts-go" data-v="${k + 1}" data-sub="0"><b>Next &rarr;</b><span>${esc(secs[k + 1].nav)}</span></button>`;
+    else if (nextK >= 0) next = `<button class="btn big primary nx" data-act="ts-go" data-v="${nextK}" data-sub="0"><b>Next &rarr;</b><span>${esc(secs[nextK].nav)}</span></button>`;
+    else if (mode !== "order") {   // the end of one thing to do: the next thing, and the way back to the menu
+      const sg = suggest(t, secs, mode), p = partDef(mode), many = idx.length > 1 || n > 1;
+      next = sg ? `<button class="btn big primary nx" data-act="ts-part" data-v="${sg.id}"><b>Next: ${sg.label} &rarr;</b><span>${partLine(t, secs, sg.id)}</span></button>`
+        : `<button class="btn big primary nx" data-act="ts-start"><b>Topic menu</b><span>You did every part of this topic.</span></button>`;
+      if (many || !sg) fin = `<div class="sdone pend"><p><b>${many ? "That is the end of " + (p ? p.end : "this part") + "." : "You did every part of this topic."}</b></p>
+        ${sg ? `<button class="btn" data-act="ts-start">Back to the topic menu</button>` : `<button class="donebtn${done ? " on" : ""}" data-act="done" data-v="${t.id}" aria-pressed="${done}">${done ? "Done &#10003; (tap to undo)" : "Mark as done"}</button>`}</div>`;
+    }
     else {
       next = nb.next ? `<button class="btn big primary nx" data-act="topic" data-v="${nb.next.id}"><b>Next topic &rarr;</b><span>${nb.next.num}. ${esc(stripTags(nb.next.title))}</span></button>`
         : rv ? `<button class="btn big primary nx" data-act="rv-page" data-v="${rv.id}|0"><b>Next &rarr;</b><span>Final exam review</span></button>`
@@ -3717,21 +3963,55 @@ const TS = (() => {
     foot.outerHTML = `${fin}<nav class="sfoot" aria-label="Back and next">${back}${next}</nav>`;
     if (S.focusSec) { S.focusSec = false; const hd = sec.querySelector("h2.sh"); if (hd) { hd.tabIndex = -1; try { hd.focus({preventScroll: true}); } catch (e) {} } }
   }
-  function goSec(k, sub, fromUser) {
+  function goScreen(k, sub, fromUser) {
     if (P.item && (P.tries || P.result || P.shownSteps || S.pracSlot)) P.item = null;   // a problem that was worked is not shown again on the next screen
     S.pendingProb = null; S.focusSec = !!fromUser;
     go("topic", {anchor: k, tscreen: "sec", sub: sub || 0});
   }
+  const goSec = goScreen;   // from the menu at the side or a test: place() then picks the part this section belongs to
   const go0 = go;
   go = function (view, extra = {}) {   // a topic opens on its START screen, unless the caller names a screen
+    if (view === "topic" && extra.topic && extra.topic !== S.topic) { S.tpart = null; S.moreOpen = false; }   // a new topic starts on its menu
     if (view === "topic" && extra.topic && !isReviewId(extra.topic)) {
       if (extra.tscreen == null) extra.tscreen = S.jump && (S.jump.secKey || S.jump.ex != null) ? "sec" : "start";
       if (extra.sub == null) extra.sub = 0;
     }
-    return go0(view, extra);
+    const r = go0(view, extra);
+    navPush();
+    return r;
   };
+  /* Phase 3: the Back button of the browser (and the back swipe on a phone) goes to the screen before, inside the site.
+     Each new screen adds one step to the browser's history. The address does not change, so every link works as before.
+     NAVS holds what each step showed. Before this, Back left the site from any screen. */
+  const NAVS = []; let navAt = -1, navQuiet = false, navHash = false;
+  const navKey = p => [p.view, p.course, p.topic, p.sec, p.card, p.tscreen, p.anchor, p.sub, p.exam].join("|");
+  function navPush(how) {   // how: nothing = a new step; "first" = the page just opened; "link" = a link changed the address, so the browser already made the step
+    if (navQuiet) return;
+    try {
+      const p = snap();
+      if (how !== "link" && navAt >= 0 && NAVS[navAt] && navKey(NAVS[navAt]) === navKey(p)) return;
+      if (how === "first") {   // the page was loaded again (a reload, or a phone that put the tab to sleep): keep its place in the row of steps
+        const st = history.state;
+        if (st && typeof st.cauNav === "number" && st.cauNav > 0 && st.cauNav < 2000) navAt = st.cauNav - 1;
+      }
+      NAVS.length = navAt + 1; NAVS.push(p); navAt = NAVS.length - 1;
+      let keep = null; try { keep = JSON.parse(JSON.stringify(p)); } catch (e2) {}   // the step also remembers its screen, so Back still works after the page is loaded again
+      const st2 = {cauNav: navAt, cauAt: keep};
+      if (how || navAt === 0) history.replaceState(st2, ""); else history.pushState(st2, "");
+    } catch (e) {}
+  }
+  window.addEventListener("hashchange", () => { navHash = true; }, true);   // a link changed the address: the browser made its own step
+  window.addEventListener("popstate", e => {
+    const n = e.state && typeof e.state.cauNav === "number" ? e.state.cauNav : null;
+    const kept = n != null && e.state.cauAt && typeof e.state.cauAt === "object" && typeof e.state.cauAt.view === "string" ? e.state.cauAt : null;
+    const p = n == null ? null : (NAVS[n] || kept);
+    if (n == null || !p || n === navAt) return;
+    if (p.course && S.index && !S.index[p.course]) return;   // a step from another class: leave the screen as it is
+    NAVS[n] = p; navAt = n; navQuiet = true;
+    try { closeSheet(); closeMenu(); bigClose(true); go(p.view, Object.assign({}, p, {_back: true})); } catch (x) {} finally { navQuiet = false; }
+  });
   const snap0 = snap;
-  snap = function () { return Object.assign(snap0(), {tscreen: S.tscreen, sub: S.sub}); };   // Go back returns to the same screen
+  snap = function () { return Object.assign(snap0(), {tscreen: S.tscreen, sub: S.sub, tpart: S.tpart}); };   // Go back returns to the same screen
   const spy0 = spy;
   spy = function () { const a = S.anchor; spy0(); if (S.anchor !== a && S.pageSecs && S.pageSecs[S.anchor]) secSeen(S.topic, S.pageSecs[S.anchor].key); };
   const renderSide0 = renderSide;
@@ -3776,7 +4056,7 @@ const TS = (() => {
     if (S.tscreen === "start") return ok([tc, g, SC_START >> 4, SC_START & 15, 0, 0]);
     const k = Math.max(0, S.anchor || 0), t = S.cache["data/" + S.topic + ".json"];
     if (k >= SC_EXAM) return null;
-    let pt = 0, pi = Math.max(0, Math.min(SC_RADIX[5] - 1, +S.sub || 0));
+    let pt = 0, pi = Math.max(0, Math.min(SC_RADIX[5] - 1, subToCode(S.pageSecs[k], +S.sub || 0)));
     if (S.pageSecs[k] && S.pageSecs[k].key === "practice") {
       pi = 0;
       if (P.item && P.tid === S.topic && t && t.bank) { const kk = t.bank.types.indexOf(P.item.type); if (kk >= 0 && kk < 7 && P.item.idx < SC_RADIX[5]) { pt = kk + 1; pi = P.item.idx; } }
@@ -3826,7 +4106,7 @@ const TS = (() => {
     if (k >= SC_EXAM && k < SC_START) { S.pendingProb = null; openExam(d.course, k - SC_EXAM, d.ptype >= 0 ? {tid: d.topic, ptype: d.ptype, pidx: d.pidx} : null); return ""; }
     S.pendingProb = d.ptype >= 0 ? {ptype: d.ptype, pidx: d.pidx} : null;
     if (k === SC_START) go("topic", {course: d.course, topic: d.topic, sec: 0, card: 0, anchor: 0, tscreen: "start", sub: 0});
-    else { S.codeK = {topic: d.topic, k}; go("topic", {course: d.course, topic: d.topic, sec: 0, card: 0, anchor: k, tscreen: "sec", sub: d.ptype >= 0 ? 0 : d.pidx}); }   // place() turns the code's number into the section
+    else { S.codeK = {topic: d.topic, k, pi: d.ptype >= 0 ? null : d.pidx}; go("topic", {course: d.course, topic: d.topic, sec: 0, card: 0, anchor: k, tscreen: "sec", sub: d.ptype >= 0 ? 0 : d.pidx}); }   // place() turns the code's number into the section
     return "";
   };
 
@@ -4230,6 +4510,7 @@ const TS = (() => {
   render = function () {
     try { bigClose(true); } catch (e) {}
     render0();
+    try { if (S.index && S.view !== "door") { if (navAt < 0) navPush("first"); else if (navHash) { navHash = false; navPush("link"); } } } catch (e) {}   // the first screen, and a screen opened by a link
     try {
       if (S.view === "receipt") fillReceipt();
       if (S.view === "rcheck") { const ta = $("#rctext"); if (ta && S.rcText) { ta.value = S.rcText; checkReceipts(); } }
@@ -4240,7 +4521,10 @@ const TS = (() => {
     const act = el.dataset.act, v = el.dataset.v;
     switch (act) {
       case "fz": setFz(+v, el); break;
-      case "ts-go": goSec(+v, +el.dataset.sub || 0, true); break;
+      case "ts-go": if (el.dataset.ord) S.tpart = "order"; goScreen(+v, +el.dataset.sub || 0, true); break;
+      case "ts-part": goPart(v); break;
+      case "ts-one": S.tpart = "one"; goScreen(+v, 0, true); break;
+      case "ts-order": goOrder(); break;
       case "ts-start": go("topic", {tscreen: "start", sub: 0}); break;
       case "ts-all": if (S.mode === "t") store.set("onepage", 1); go("topic", {tscreen: "all"}); break;
       case "ts-steps": store.set("onepage", 0); go("topic", {tscreen: "start", sub: 0, anchor: 0}); break;
@@ -4265,7 +4549,8 @@ const TS = (() => {
     if (e.target.id === "rctext") S.rcText = e.target.value;
   });
 
-  const api = {withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
+  document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("tmmore")) S.moreOpen = e.target.open; }, true);
+  const api = {homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
   /* Local testing only, like ?selftest=1: the test rig (p1.js) opens the page with ?p1test=1 to reach the counters. */
   try { if (new URLSearchParams(location.search).get("p1test")) api._t = {tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
   return api;
