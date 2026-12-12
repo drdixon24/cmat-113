@@ -923,6 +923,23 @@ details.drop>.dropin{grid-template-columns:minmax(0,1fr)}
 /* the tag of the suggested button ("Start here", "Next") sits under its words: the words keep the full width, also at the largest text size */
 .tmb.sug .tmt{grid-column:2 / -1}
 .tmb.sug .tms.go{grid-column:2 / -1;justify-self:end}
+/* ---- phase 4 (Dec 12): start with a problem, a goal, keys for math signs, "Am I ready for Exam N?" ---- */
+.exline{margin:2px 0 8px;font-size:1rem;color:var(--ink2)}
+.fb .fbgo{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.fb .fbgo .btn{min-height:44px}
+.solnext{margin-top:12px}
+.solnext .btn{min-height:48px;padding:10px 20px}
+.mkeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:8px 0 2px;max-width:520px}
+.mkey{min-width:44px;min-height:44px;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:700 1.125rem/1 var(--ui);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.mkey:hover{border-color:var(--ink2)}
+.mkey:active{background:var(--paper)}
+.rdy{display:grid;gap:8px;margin:10px 0 6px;grid-template-columns:minmax(0,1fr)}
+.rdygo{display:grid;gap:2px;width:100%;justify-items:center;text-align:center;min-height:64px;border-radius:18px;padding:10px 18px}
+.rdygo b{font-size:1.2rem;line-height:1.2}
+.rdygo span{font-weight:400;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.rdylast{margin:2px 0 0;font-size:1rem;color:var(--ink2);text-align:center}
+.rdymiss{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rdymiss .btn{width:100%;min-height:44px;justify-content:flex-start;text-align:left;border-radius:12px;font-weight:600;overflow-wrap:anywhere;white-space:normal}
 </style>
 
 <div id="bar" class="topbar"></div>
@@ -1332,7 +1349,7 @@ function pickItemFor(tid, bank, typeId) {
 }
 function renderBank(t) {
   const bank = t.bank;
-  if (!P.item || P.tid !== t.id) { P.tid = t.id; P.item = pickItem(bank); P.tries = 0; P.input = ""; P.result = null; P.shownSteps = false; }
+  if (!P.item || P.tid !== t.id) { P.tid = t.id; P.item = TS.firstPick(t, bank) || pickItem(bank); P.tries = 0; P.input = ""; P.result = null; P.shownSteps = false; }
   const {type, it} = P.item;
   const stats = store.get("stats." + t.id, {right: 0, streak: 0});
   const chips = !S.pracSlot && bank.types.length > 1 ? `<label class="ptype small"><span class="muted">Problem type</span>
@@ -1346,10 +1363,10 @@ function renderBank(t) {
   } else {
     answerUI = `<div class="ans"><label for="ansbox" class="small muted">${esc(it.ans.prompt || "Your answer")}</label>
       <input id="ansbox" autocomplete="off" spellcheck="false" inputmode="text" placeholder="${esc(it.ans.placeholder || "Type your answer")}" value="${esc(P.input)}">
-      <div class="preview small" id="ansprev"></div></div>`;
+      <div class="preview small" id="ansprev"></div>${TS.keys()}</div>`;
   }
   return `<div class="pp">${chips}
-    <p class="small muted">${esc(type.title)}${type.ref ? " &middot; like " + esc(/^\d/.test(type.ref) ? "section " + type.ref : type.ref) + " in this topic" : ""}</p>
+    <p class="small muted">${esc(type.title)}${type.ref ? " &middot; like " + esc(/^\d/.test(type.ref) ? "section " + type.ref : type.ref) + " in this topic" : ""}</p>${TS.examLine(t.id)}
     <div class="q">${qTyping(it.q, it.ans)}</div>${answerUI}
     <div class="fb" id="fb" aria-live="polite"></div>
     <div class="row">
@@ -1584,7 +1601,7 @@ function checkAnswer(it, raw) {
       return tested > 1 || (tested > 0 && !plusC);
     }
     if (a.kind === "text") {
-      const n = s => s.toLowerCase().replace(/\s+/g, " ").trim().replace(/(\d) (?=\d)/g, "$1\u0001").replace(/ /g, "").replace(/\u0001/g, " ").replace(/infinity|inf/g, "oo");
+      const n = s => s.toLowerCase().replace(/\s+/g, " ").trim().replace(/(\d) (?=\d)/g, "$1\u0001").replace(/ /g, "").replace(/\u0001/g, " ").replace(/infinity|inf|∞/g, "oo");
       const n2 = s => n(s).replace(/\$/g, "").replace(/(\d),(\d{3})(?!\d)/g, "$1$2");   // "$8,000" = "8000"
       if ((a.accept || [a.value]).some(x => n(x) === n(v) || n2(x) === n2(v))) return true;
       if (sameMatrix(a.value || a.accept[0], v)) return true;
@@ -1606,7 +1623,7 @@ function onCheck() {
   if (ok) {
     P.result = "right";
     stats.right++; stats.streak++;
-    fb.className = "fb ok"; fb.innerHTML = "<b>Right.</b> " + (ok === "rounded" ? "Your decimal is correctly rounded. The exact answer is $" + esc(it.ans.show) + "$. " : it.ans.show ? "The answer is $" + esc(it.ans.show) + "$. " : "") + "Try a new one to keep it going.";
+    fb.className = "fb ok"; fb.innerHTML = "<b>Right.</b> " + (ok === "rounded" ? "Your decimal is correctly rounded. The exact answer is $" + esc(it.ans.show) + "$. " : it.ans.show ? "The answer is $" + esc(it.ans.show) + "$. " : "") + TS.rightTail(stats.right);
   } else {
     P.result = "wrong";
     stats.streak = 0;
@@ -1614,13 +1631,13 @@ function onCheck() {
     fb.innerHTML = "<b>Not yet.</b> " + (P.tries >= 2 ? "Open the steps and compare them with your work." : (it.hint ? "Try the hint, or check one step at a time." : "Check one step at a time."));
   }
   store.set(statKey(), stats);
-  examRecord(!!ok); actLog(!!ok); if (ok) celebrate(stats.streak); pzGoalRefresh();
+  examRecord(!!ok); actLog(!!ok); if (ok) celebrate(stats.streak); pzGoalRefresh(); TS.afterAnswer(!!ok, fb, stats.right);
   typeset(fb); liveSend();
 }
 function showSolution(open = true) {
   const it = P.item.it, box = $("#solbox"); if (!box) return;
   P.shownSteps = open;
-  box.innerHTML = `<div class="stepbox-wrap">${ansLine(it.ans) ? `<p class="small muted">Answer: ${ansLine(it.ans)}</p>` : ""}${renderSteps({rows: it.steps, say: false}, {})}</div>`;
+  box.innerHTML = `<div class="stepbox-wrap">${ansLine(it.ans) ? `<p class="small muted">Answer: ${ansLine(it.ans)}</p>` : ""}${renderSteps({rows: it.steps, say: false}, {})}</div>${TS.solTail()}`;
   typeset(box); liveSend();
 }
 
@@ -1974,8 +1991,8 @@ function viewStart() {
       <li><b>See the student's screen.</b> The student taps <b>Share my screen with a tutor</b> and reads you a code. Type it in <b>Open a student's screen</b>.</li>
     </ol>` : `<ol class="howlist">
       <li><b>Find your topic.</b> The menu${""} lists every topic, grouped by exam. On a phone, tap <b>Menu</b> at the top. Not sure which topic? Tap <b>Find my topic from a problem</b> and type the directions of your homework problem.</li>
-      <li><b>Pick what to do.</b> A topic opens on a short menu: <b>Watch</b>, <b>Practice</b>, <b>Learn it</b>, and more. Tap one. Tap <b>Next</b> to move on. Tap <b>Topic menu</b> to pick again.</li>
-      <li><b>Practice.</b> Type your answer and tap <b>Check</b>. Answers and solutions are always one tap behind a button, so you can try first.</li>
+      <li><b>Pick what to do.</b> A topic opens on a short menu: <b>Practice</b>, <b>Watch</b>, <b>Learn it</b>, and more. Tap one. Tap <b>Next</b> to move on. Tap <b>Topic menu</b> to pick again.</li>
+      <li><b>Practice first.</b> Type your answer and tap <b>Check</b>. The goal is <b>5 right</b> in a topic. Missed one? Tap <b>See how to do it</b>, then try one more like it.</li>
       <li><b>Mark it done.</b> At the bottom of a topic's menu, tap <b>Mark as done</b>. The menu counts what you have finished.</li>
       <li><b>Working with a tutor?</b> Tap <b>Share my screen with a tutor</b> at the top of any screen and read your code out loud.</li>
       <li><b>Show your work.</b> Tap <b>My work receipt</b>, copy it, and paste it in Canvas.</li>
@@ -2168,7 +2185,7 @@ function examTopics(c, block) {
   return block === "Final" ? gs.flatMap(g => g.topics) : gs.filter(g => g.name === block || g.name === block + " and Final").flatMap(g => g.topics);
 }
 function examFinish() {   // the end of a test; a review check also saves which topics were missed, for the study list
-  EX.test.done = true;
+  EX.test.done = true; TS.readySave();
   if (EX.test.check) store.set("rv." + EX.test.check + ".bank", EX.test.items.filter(Boolean).map(r => ({tid: r.tid, ok: !!r.ok})));
 }
 function examSimilar() {   // another problem of the same kind from the same topic (in a test it is practice only)
@@ -2225,7 +2242,7 @@ function celebrate(streak) {   // a right answer on a CMAT 107 page: a short bur
 function pzGoal(t, stats) {
   if (!compactCourse(t.course)) return "";
   const r = Math.min(stats.right || 0, 5);
-  return `<div class="pzgoal"><span>Topic goal: 5 right</span><div class="bar"><i style="width:${r * 20}%"></i></div><span>${r} of 5</span>${(stats.streak || 0) > 2 ? `<span class="pzrun">${PZICON.practice}${stats.streak} in a row</span>` : ""}</div>`;
+  return `<div class="pzgoal"><span>${r >= 5 ? "Goal met" : "Topic goal: 5 right"}</span><div class="bar"><i style="width:${r * 20}%"></i></div><span>${r} of 5</span>${(stats.streak || 0) > 2 ? `<span class="pzrun">${PZICON.practice}${stats.streak} in a row</span>` : ""}</div>`;
 }
 function pzGoalRefresh() {
   const g = document.querySelector(".pp .pzgoal"), t = S.view === "topic" && S.cache["data/" + S.topic + ".json"];
@@ -2287,7 +2304,7 @@ function examCard() {
   else if (it.ans.kind === "self") answerUI = `<p class="muted small">Work it on paper, then compare with the steps.</p>`;
   else answerUI = `<div class="ans"><label for="ansbox" class="small muted">${esc(it.ans.prompt || "Your answer")}</label>
       <input id="ansbox" autocomplete="off" spellcheck="false" inputmode="text" placeholder="${esc(it.ans.placeholder || "Type your answer")}" value="${esc(P.input)}">
-      <div class="preview small" id="ansprev"></div></div>`;
+      <div class="preview small" id="ansprev"></div>${TS.keys()}</div>`;
   return `<div class="pp">
     ${c.extra ? `<p class="pzlike">${inTest ? "A practice problem like question " + c.likeOf + ". It does not change your score." : "Another problem like the last one."}</p>` : ""}
     <p class="exsrc muted">From <b>Topic ${c.num}</b>: ${c.title} &middot; ${esc(type.title)}</p>
@@ -2306,7 +2323,7 @@ function examCard() {
 }
 function viewExam(app) {
   S.pageSecs = null;
-  const c = S.index[S.course], block = S.exam || "Final", all = examTopics(S.course, block), name = examName(block), isCheck = !!(EX.test && EX.test.check);
+  const c = S.index[S.course], block = S.exam || "Final", all = examTopics(S.course, block), name = examName(block), isCheck = !!(EX.test && EX.test.check), isReady = !!(EX.test && EX.test.ready);
   const lede = block === "Final" ? `The final is cumulative. It covers everything taught in ${esc(c.code)}: all ${all.length} topics.` : `${esc(block)} covers ${all.length} topics.`;
   const modes = `<div class="exmodes" role="group" aria-label="How to practice">
       <button class="btn" data-act="ex-mode" data-v="drill" aria-pressed="${EX.mode === "drill"}">One problem at a time</button>
@@ -2326,7 +2343,7 @@ function viewExam(app) {
       <div class="exbtns"><button class="btn big primary" data-act="ex-start" data-v="10">Start a 10-question test</button><button class="btn big" data-act="ex-start" data-v="20">Start a 20-question test</button></div>`;
   } else if (!EX.test.done) {
     const seg = `<div class="pzseg" aria-hidden="true">${Array.from({length: EX.test.n}, (_, k) => { const r = EX.test.items[k]; return `<i class="${k === EX.test.i ? "now" : r && r.ok === true ? "ok" : r && r.ok === false ? "no" : ""}"></i>`; }).join("")}</div>`;
-    body = `<p class="exbox-k">Question ${EX.test.i + 1} of ${EX.test.n}</p>${seg}${card()}<p class="small"><button class="linkish" data-act="ex-restart">${isCheck ? "Stop and see my results" : "Stop this test"}</button></p>`;
+    body = `<p class="exbox-k">Question ${EX.test.i + 1} of ${EX.test.n}</p>${seg}${card()}<p class="small"><button class="linkish" data-act="ex-restart">${isCheck ? "Stop and see my results" : isReady ? "Stop this check" : "Stop this test"}</button></p>`;
   } else {
     const items = EX.test.items.filter(Boolean), right = items.filter(r => r.ok).length, by = {};
     items.forEach(r => { const b = by[r.tid] || (by[r.tid] = {num: r.num, title: r.title, n: 0, ok: 0}); b.n++; if (r.ok) b.ok++; });
@@ -2334,16 +2351,16 @@ function viewExam(app) {
     const pct = items.length ? Math.round(100 * right / items.length) : 0, ck = EX.test.check;
     body = `<div class="pzscore"><svg class="pzring" viewBox="0 0 120 120" role="img" aria-label="${pct} percent right"><circle class="trk" cx="60" cy="60" r="50"></circle><circle class="val" cx="60" cy="60" r="50" style="stroke-dasharray:${(pct * 3.1416).toFixed(1)} 400"></circle><text x="60" y="69" text-anchor="middle">${pct}%</text></svg>
       <div><p class="exscore">${right} of ${items.length} right</p>
-      <p>${right === items.length ? "Every one right. Take another one to keep it sharp." : ck ? "Your study list is ready. It has every topic you missed." : "Study the topics marked below. Open each one, read a worked example, and do its practice. Then take a new test."}</p></div></div>
+      <p>${EX.test.ready ? TS.readyMsg(right, items.length, name) : right === items.length ? "Every one right. Take another one to keep it sharp." : ck ? "Your study list is ready. It has every topic you missed." : "Study the topics marked below. Open each one, read a worked example, and do its practice. Then take a new test."}</p></div></div>
       ${ck && right < items.length ? `<div class="exbtns"><button class="btn big primary" data-act="rv-page" data-v="${ck}|2">Go to Step 2: My study list</button></div>` : ""}
       <div class="exrows">${rows}</div>
-      <div class="exbtns">${ck ? `<button class="btn big" data-act="rv-bcheck" data-v="quick">Take a new quick check</button>` : `<button class="btn big primary" data-act="ex-start" data-v="${EX.test.n}">Take a new test</button>`}<button class="btn big" data-act="ex-mode" data-v="drill">Practice one problem at a time</button></div>`;
+      <div class="exbtns">${ck ? `<button class="btn big" data-act="rv-bcheck" data-v="quick">Take a new quick check</button>` : EX.test.ready ? TS.readyAgain(block) : `<button class="btn big primary" data-act="ex-start" data-v="${EX.test.n}">Take a new test</button>`}<button class="btn big" data-act="ex-mode" data-v="drill">Practice one problem at a time</button></div>`;
   }
   const others = examBlocks(S.course).filter(b => b !== block).map(b => `<button class="btn" data-act="go-exam" data-v="${b}">${b === "Final" ? "Final exam" : esc(b)}</button>`).join("");
   const ckLede = isCheck ? `One new problem from ${EX.test.plan && EX.test.plan.length >= all.length ? "each of the " + all.length + " topics" : "topics all across the course"}. The site checks each answer. Tap <b>Try one like this</b> any time for another problem of the same kind.` : "";
-  app.innerHTML = `<section class="page expage">${headRow()}<header class="pzhero"><p class="ptag">${esc(c.code)} &middot; ${isCheck ? "Final exam review" : "Practice exams"}</p><h1>${isCheck ? "Check yourself" : "Practice for " + esc(name)}</h1>
-    <p class="lede">${isCheck ? ckLede : lede + " Every problem is new to you: the site skips problems you have already done on this device."}</p>${TS.hdr("class")}</header>
-    ${isCheck ? "" : modes}${body}
+  app.innerHTML = `<section class="page expage">${headRow()}<header class="pzhero"><p class="ptag">${esc(c.code)} &middot; ${isCheck ? "Final exam review" : "Practice exams"}</p><h1>${isCheck ? "Check yourself" : isReady ? "Am I ready for " + esc(name) + "?" : "Practice for " + esc(name)}</h1>
+    <p class="lede">${isCheck ? ckLede : isReady ? TS.readyLede(EX.test.n) : lede + " Every problem is new to you: the site skips problems you have already done on this device."}</p>${TS.hdr("class")}</header>
+    ${isCheck || (isReady && !EX.test.done) ? "" : TS.readyBtn(block) + modes}${body}
     <h2 class="h2s">Other practice exams</h2><div class="exbtns">${others}</div></section>`;
   renderSide(); renderTop();
   typeset(app).then(() => glossify(app.querySelector("#exbox"), S.course));
@@ -2864,7 +2881,8 @@ const TOURS = {
   s: [
     ["Use the menu", "The menu on the left has everything for your class. On a phone, tap <b>Menu</b> at the top to open it, and <b>Close the menu</b> to put it away."],
     ["Pick a topic", "Topics are grouped by exam. Not sure which one you need? Tap <b>Find my topic from a problem</b> and type the directions of your homework problem."],
-    ["Pick what you want to do", "A topic opens on a short menu: <b>Watch</b>, <b>Practice</b>, <b>Learn it</b>, and more. Tap one. Each screen is small. Tap <b>Next</b> to move on."],
+    ["Pick what you want to do", "A topic opens on a short menu: <b>Practice</b>, <b>Watch</b>, <b>Learn it</b>, and more. Tap one. Each screen is small. Tap <b>Next</b> to move on."],
+    ["Get ready for an exam", "On the class home, tap <b>Am I ready for Exam 1?</b> You get one problem from each topic, then a short list of topics to do."],
     ["Study for the final", "Tap <b>Final exam review</b> in the menu. Take the short check, and the site makes your own study list."],
     ["Show your tutor your screen", "Tap <b>Share my screen with a tutor</b> at the top of any screen. Read your screen code out loud to your tutor."],
     ["Show your work", "Tap <b>My work receipt</b> in the menu. Type your name, copy the receipt, and paste it in Canvas. Make it before you close the page."]
@@ -2991,8 +3009,8 @@ document.addEventListener("click", async e => {
       P.result = ok ? "right" : "wrong"; P.input = it.ans.options[i].replace(/<[^>]+>/g, "");
       const stats = store.get(statKey(), {right: 0, streak: 0}); if (ok) { stats.right++; stats.streak++; } else stats.streak = 0; store.set(statKey(), stats); examRecord(ok);
       const fb = $("#fb"); fb.className = "fb " + (ok ? "ok" : "no"); const why = it.ans.why && it.ans.why[i] ? " " + it.ans.why[i] : "";
-      fb.innerHTML = ok ? "<b>Right.</b>" + why + " Try a new one." : "<b>Not yet.</b>" + (why || " Pick again, or open the steps.");
-      actLog(ok); if (ok) celebrate(stats.streak); pzGoalRefresh();
+      fb.innerHTML = ok ? "<b>Right.</b>" + why + " " + TS.rightTail(stats.right) : "<b>Not yet.</b>" + (why || " Pick again, or open the steps.");
+      actLog(ok); if (ok) celebrate(stats.streak); pzGoalRefresh(); TS.afterAnswer(ok, fb, stats.right);
       typeset(fb); liveSend(); break;
     }
     case "animplay": { const w = el.closest(".animwrap"), t = S.cache["data/" + S.topic + ".json"]; if (w && t) animPlay(w, t.anims[+w.dataset.ai]); break; }
@@ -3777,7 +3795,8 @@ const TS = (() => {
   }
   function subline(t, meta, secs) {   // the line under the title
     if (S.tscreen === "all") return (meta.minutes ? "About " + esc(meta.minutes) + " minutes" : "") + (meta.exam ? (meta.minutes ? " &middot; " : "") + esc(meta.exam) : "");
-    if (menuOn()) return meta.minutes ? "About " + esc(meta.minutes) + " minutes. Pick what you want to do." : "Pick what you want to do.";
+    if (menuOn()) { const r = +(store.get("stats." + t.id, {right: 0}).right) || 0, has = !!(t.bank && t.bank.types && t.bank.types.length);   // phase 4: the goal, not the minutes
+      return !has ? "Pick what you want to do." : r >= GOAL ? "Goal met: " + r + " right in this topic." : "Goal: " + GOAL + " right answers. Start with one problem."; }
     return (meta.minutes ? "About " + esc(meta.minutes) + " minutes &middot; " : "") + secs.length + " short parts";
   }
   function hintFor(s, t) {
@@ -3802,9 +3821,10 @@ const TS = (() => {
      is moving: inside one of the six ("watch", "practice", "lab", "learn", "examples", "mistakes"), inside one single
      section opened from More ("one"), or through everything in order ("order", the path of phases 1 and 2).
      The Tutor Website keeps the list of sections and the in-order path. */
-  const PARTS = [
-    {id: "watch", label: "Watch the videos", end: "the videos", ic: "play", has: k => k === "watch" || k === "see"},
+  const GOAL = 5;   // phase 4: right answers that meet the goal of a topic (the bar on the practice screen has said "Topic goal: 5 right" since the pilot)
+  const PARTS = [   // phase 4: Practice comes first. A student starts with a problem; the help is one tap away.
     {id: "practice", label: "Practice", end: "Practice", ic: "practice", has: k => k === "practice"},
+    {id: "watch", label: "Watch the videos", end: "the videos", ic: "play", has: k => k === "watch" || k === "see"},
     {id: "lab", label: "Move the graph", end: "Move the graph", ic: "skill", has: k => k === "lab"},
     {id: "learn", label: "Learn it", end: "the lessons", ic: "lesson", has: k => /^learn\d+$/.test(k)},
     {id: "examples", label: "See worked examples", end: "the worked examples", ic: "example", has: k => k === "examples"},
@@ -3815,16 +3835,18 @@ const TS = (() => {
   function partIdx(secs, id, k) { const p = partDef(id); return p ? secs.map((s, i) => p.has(s.key) ? i : -1).filter(i => i >= 0) : id === "one" && secs[k] ? [k] : secs.map((_, i) => i); }
   function partState(t, secs, id) {
     const seen = tpGet(t.id).seen || {}, idx = partIdx(secs, id), n = idx.length, ns = idx.filter(i => seen[secs[i].key]).length;
-    if (id === "practice") { const right = +(store.get("stats." + t.id, {right: 0}).right) || 0; return {n, ns, right, done: right > 0, some: ns > 0}; }
+    if (id === "practice") { const right = +(store.get("stats." + t.id, {right: 0}).right) || 0; return {n, ns, right, done: right >= GOAL, some: ns > 0 || right > 0}; }
     return {n, ns, done: n > 0 && ns === n, some: ns > 0};
   }
   function suggest(t, secs, not) { return PARTS.find(p => p.id !== not && partIdx(secs, p.id).length && !partState(t, secs, p.id).done) || null; }
   function partLine(t, secs, id) {   // the short line under a button: what it is and how much
     const n = partIdx(secs, id).length, nv = (t.videos || []).length, na = secs.some(s => s.key === "see") ? (t.anims || []).length : 0, pl = (k, w) => k + " " + w + (k === 1 ? "" : "s");
     if (id === "watch") return [nv ? pl(nv, "short video") + "." : "", na ? pl(na, "picture") + " that move" + (na === 1 ? "s" : "") + "." : ""].filter(Boolean).join(" ");
-    if (id === "practice") { const k = ((t.bank || {}).types || []).length; return "Problems that check your answer." + (k > 1 ? " " + k + " kinds." : ""); }
+    if (id === "practice") { const r = +(store.get("stats." + t.id, {right: 0}).right) || 0;
+      return r >= GOAL ? r + " right. Keep going if you want." : r ? (GOAL - r) + " more right " + (GOAL - r === 1 ? "answer" : "answers") + " to meet the goal." : "Start with one problem. Goal: " + GOAL + " right."; }
     if (id === "lab") return "Move a slider. Watch the graph change.";
-    if (id === "learn") return pl(n, "short lesson") + ".";
+    if (id === "learn") { const w = partIdx(secs, id).reduce((a, i) => a + wordsOf(secs[i].html), 0), m = Math.max(1, Math.round(w / 130));   // 130 words a minute: a slow, careful read
+      return pl(n, "short lesson") + ". About " + m + " min to read."; }
     if (id === "examples") { const k = examplesOf(t).length; return pl(k, "example") + ", one step at a time."; }
     if (id === "mistakes") { const k = trapsOf(t).length; return pl(k, "mistake") + " students make."; }
     return "";
@@ -3833,8 +3855,9 @@ const TS = (() => {
     const d = tpGet(t.id), seen = d.seen || {}, sug = suggest(t, secs), any = Object.keys(seen).length > 0;
     const big = PARTS.filter(p => partIdx(secs, p.id).length).map(p => {
       const st = partState(t, secs, p.id), isSug = sug && sug.id === p.id;
-      const tag = st.done ? `<span class="tms ok">${PZICON.check}<span>${p.id === "practice" ? st.right + " right" : "Done"}</span></span>`
-        : isSug ? `<span class="tms go">${any ? "Next" : "Start here"} &rsaquo;</span>`
+      const tag = st.done ? `<span class="tms ok">${PZICON.check}<span>${p.id === "practice" ? "Goal met" : "Done"}</span></span>`
+        : isSug ? `<span class="tms go">${p.id === "practice" && st.right ? st.right + " of " + GOAL + " right" : any ? "Next" : "Start here"} &rsaquo;</span>`
+        : p.id === "practice" && st.right ? `<span class="tms">${st.right} of ${GOAL}</span>`
         : p.id === "learn" && st.ns ? `<span class="tms">${st.ns} of ${st.n}</span>` : `<span class="tms" aria-hidden="true">&rsaquo;</span>`;
       return `<li><button class="tmb${isSug ? " sug sgo" : ""}${st.done ? " done" : ""}" data-act="ts-part" data-v="${p.id}"><span class="ic ic-${p.ic}" aria-hidden="true">${PZICON[p.ic] || ""}</span>
         <span class="tmt"><b>${p.label}</b><span class="d">${partLine(t, secs, p.id)}</span></span>${tag}</button></li>`; }).join("");
@@ -3853,6 +3876,122 @@ const TS = (() => {
         <details class="tmall"><summary>All ${secs.length} sections${nSeen ? " (" + nSeen + " seen)" : ""}</summary><ol class="slist">${rows}</ol></details>
       </details></div>`};
   }
+  /* ------------------------------------------------------------------ phase 4: for the student who has to be here
+     Start with a problem; a clear goal (GOAL right answers) and what to do after a miss; which exam covers the topic;
+     keys for the math signs a phone keyboard hides; a short "Am I ready for Exam N?" check. Nothing here leaves the phone. */
+  const pracOn = () => S.view === "topic" && menuOn();   // the student side, on a topic
+  function firstPick(t, bank) {   // the first problem of a topic nobody has solved on this phone: the first kind in the list, not a random kind
+    try {
+      if (!pracOn() || S.pracSlot || (P.type && P.type !== "mix") || S.pendingProb) return null;
+      if ((+(store.get("stats." + t.id, {right: 0}).right) || 0) > 0 || !bank || !bank.types || bank.types.length < 2) return null;
+      const ty = bank.types.find(x => x.items && x.items.length && x.items[0].ans && x.items[0].ans.kind !== "self");
+      return ty ? pickItemFor(t.id, bank, ty.id) : null;
+    } catch (e) { return null; }
+  }
+  function examLine(tid) {   // under the kind of problem: the exam this topic belongs to (the class plan says so; it is not a promise about one problem)
+    if (S.view !== "topic") return "";
+    const x = topicIn(tid), b = x && x.block ? String(x.block).replace(/ and Final$/, "") : "";
+    if (/^Exam \d/.test(b)) return `<p class="exline"><b>${esc(b)}</b> covers this topic. So does the final exam.</p>`;
+    if (b === "Final") return `<p class="exline">The <b>final exam</b> covers this topic.</p>`;
+    return "";
+  }
+  function rightTail(right) {   // what a right answer says after "Right."
+    if (!pracOn()) return "Try a new one to keep it going.";
+    const r = +right || 0;
+    return r < GOAL ? `<b>${r} of ${GOAL} right.</b> ${GOAL - r} more to meet the goal.` : r === GOAL ? `<b>Goal met: ${GOAL} right in this topic.</b>` : r + " right in this topic.";
+  }
+  function afterAnswer(ok, fb, right) {   // the next step is a button, right where the eyes are
+    if (!fb || !pracOn()) return;
+    const r = +right || 0; let h = "";
+    if (ok) h = r === GOAL ? `<button class="btn primary" data-act="go-receipt">Get my work receipt</button><button class="btn" data-act="ts-next">Keep practicing</button>` : `<button class="btn primary" data-act="ts-next">Next problem &rarr;</button>`;
+    else if (!P.shownSteps) h = `<button class="btn primary" data-act="showsteps">See how to do it</button>`;
+    if (h) fb.insertAdjacentHTML("beforeend", `<span class="fbgo">${h}</span>`);
+  }
+  function solTail() { return pracOn() ? `<div class="row solnext"><button class="btn primary" data-act="ts-again">Try one more like this</button></div>` : ""; }
+  function pracNext(same) {   // a new problem (of the same kind after the steps), with the question brought into view
+    const t = S.cache["data/" + S.topic + ".json"]; if (!t || !t.bank) return;
+    if (same && P.item) { P.item = pickItemFor(S.topic, t.bank, P.item.type.id); P.tries = 0; P.input = ""; P.result = null; P.shownSteps = false; } else P.item = null;
+    refreshBank();
+    try { const q = document.querySelector(".pp"); if (q) { const y = q.getBoundingClientRect().top; if (y < 70 || y > innerHeight * 0.6) window.scrollBy({top: y - 80}); } } catch (e) {}
+  }
+  /* keys for the signs that are hard to find on a phone keyboard. The checker already reads the real signs (normInput). */
+  const MK = {pow: ["x\u207f", "^", 0, "power"], frac: ["a/b", "/", 0, "fraction bar"], sqrt: ["\u221a", "\u221a()", 1, "square root"], pi: ["\u03c0", "\u03c0", 0, "pi"],
+    lp: ["(", "(", 0, "open parenthesis"], rp: [")", ")", 0, "close parenthesis"], inf: ["\u221e", "\u221e", 0, "infinity"], abs: ["|x|", "||", 1, "absolute value"],
+    ln: ["ln", "ln()", 1, "natural log"], theta: ["\u03b8", "\u03b8", 0, "theta"]};
+  const MKX = Object.create(null);
+  function mkExtra(t) {   // the extra keys a topic needs, found once from its stored answers
+    if (!t || !t.bank || !t.bank.types) return [];
+    if (MKX[t.id]) return MKX[t.id];
+    let s = ""; try { s = JSON.stringify(t.bank.types.map(ty => ty.items.map(it => [it.ans.value, it.ans.values, it.ans.accept, it.ans.show, it.ans.placeholder]))); } catch (e) {}
+    const x = [];
+    if (/\boo\b|infty|\u221e/.test(s)) x.push("inf");
+    if (/abs\(|\\\\left\||\\\\lvert/.test(s)) x.push("abs");
+    if (/\blog\(|\\\\ln\b/.test(s)) x.push("ln");
+    if (/theta/.test(s)) x.push("theta");
+    return (MKX[t.id] = x);
+  }
+  function keys() {
+    let t = null; try { const tid = S.view === "exam" ? (EX.cur && EX.cur.tid) : S.topic; t = tid && S.cache["data/" + tid + ".json"]; } catch (e) {}
+    const ks = ["pow", "frac", "sqrt", "pi", "lp", "rp"].concat(mkExtra(t));
+    return `<div class="mkeys" role="group" aria-label="Math keys">` + ks.map(k => `<button type="button" class="mkey" data-act="mkey" data-v="${k}" aria-label="${MK[k][3]}">${MK[k][0]}</button>`).join("") + `</div>`;
+  }
+  function mkey(k) {
+    const el = $("#ansbox"), d = MK[k]; if (!el || !d) return;
+    const v = el.value, a = el.selectionStart == null ? v.length : el.selectionStart, b = el.selectionEnd == null ? a : Math.max(a, el.selectionEnd), sel = v.slice(a, b);
+    const ins = d[2] && sel ? d[1].slice(0, -d[2]) + sel + d[1].slice(-d[2]) : d[1], pos = a + ins.length - (d[2] && !sel ? d[2] : 0);
+    el.value = v.slice(0, a) + ins + v.slice(b);
+    try { el.focus(); el.setSelectionRange(pos, pos); } catch (e) {}
+    el.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+  document.addEventListener("mousedown", e => { if (e.target && e.target.closest && e.target.closest(".mkey")) e.preventDefault(); }, true);   // the answer box keeps the cursor, so the phone keyboard stays up
+
+  /* "Am I ready for Exam N?": one new problem from each topic of the exam, the first answer counts, and the end is a short list of topics to do. */
+  const READY_MAX = 12;
+  function readyPlan(block) {
+    let ids = examTopics(S.course, block).filter(x => !isReviewTitle(x.title)).map(x => x.id);
+    if (ids.length > READY_MAX) { const pick = ids.slice().sort(() => Math.random() - 0.5).slice(0, 10); ids = ids.filter(id => pick.includes(id)); }
+    return ids;
+  }
+  function readyStart(block) {
+    const plan = readyPlan(block); if (!plan.length) return;
+    closeSheet(); EX.mode = "test"; EX.scope = "all"; EX.type = "mix"; EX.cur = null; EX.err = null;
+    EX.test = {n: plan.length, i: 0, items: [], done: false, plan, ready: block};
+    go("exam", {exam: block}); window.scrollTo({top: 0});
+  }
+  function readySave() {   // the end of a check: keep the score and the topics missed on this phone, for the class home
+    try {
+      const T = EX.test; if (!T || !T.ready) return;
+      const items = T.items.filter(Boolean), miss = items.filter(r => !r.ok).map(r => r.tid);
+      store.set("ready." + S.course + "." + T.ready, {day: todayISO(), n: items.length, right: items.length - miss.length, miss});
+    } catch (e) {}
+  }
+  function readyGet(block) { const d = store.get("ready." + S.course + "." + block, null); return d && typeof d === "object" && d.n > 0 && Array.isArray(d.miss) ? d : null; }
+  function readyMsg(right, n, name) {
+    const k = n - right;
+    return right === n ? "Every one right. You are in good shape for " + esc(name) + ". Check again any day: the problems will be new."
+      : "<b>Do " + (k === 1 ? "this topic" : "these " + k + " topics") + " before " + esc(name) + ".</b> Open each one marked below and get " + GOAL + " right. Then check again.";
+  }
+  function readyLede(n) { return "One new problem from each of " + n + " topics. Your first answer counts. At the end you get a short list of topics to do."; }
+  function readyWords(block) { const all = examTopics(S.course, block).filter(x => !isReviewTitle(x.title)).length, n = Math.min(all, all > READY_MAX ? 10 : all); return n + " problems, " + (n === all ? "one from each topic" : "from the " + all + " topics") + ". See which topics to do."; }
+  function readyBtn(block) {   // on the practice-exam page, when no test is running
+    if (S.mode === "t" || !/^Exam \d/.test(block) || EX.test) return "";   // not during a test, and not above its score
+    return `<div class="rdy"><button class="btn big primary rdygo" data-act="ts-ready" data-v="${esc(block)}"><b>Am I ready for ${esc(block)}?</b><span>${readyWords(block)}</span></button></div>`;
+  }
+  function readyAgain(block) { return `<button class="btn big primary" data-act="ts-ready" data-v="${esc(block)}">Check again</button>`; }
+  function readyCard(pick) {   // on the class home: the exam the class is working toward (by the exam dates when the site has them, else by the topic this student is on)
+    try {
+      if (S.mode === "t" || !EXAMPRAC.has(S.course)) return "";
+      const groups = courseGroups(S.course), exams = examBlocks(S.course).filter(b => /^Exam \d/.test(b));
+      let nb = String(nextBlock(S.course, groups.map(g => g.name)) || (pick && pick.block) || "").replace(/ and Final$/, "");
+      if (nb === "Start from zero") nb = exams[0] || "";
+      if (!/^Exam \d/.test(nb) || !examTopics(S.course, nb).length) return "";
+      const d = readyGet(nb); let last = "";
+      if (d) { const ms = d.miss.map(id => topicIn(id)).filter(Boolean);
+        last = `<p class="rdylast"><b>Your last check:</b> ${d.right} of ${d.n} right.${ms.length ? " Topics to do:" : " Nothing missed."}</p>` +
+          (ms.length ? `<ul class="rdymiss">${ms.map(x => `<li><button class="btn" data-act="topic" data-v="${x.id}">Topic ${x.num}. ${esc(stripTags(x.title))}</button></li>`).join("")}</ul>` : ""); }
+      return `<div class="rdy"><button class="btn big rdygo" data-act="ts-ready" data-v="${esc(nb)}"><b>Am I ready for ${esc(nb)}?</b><span>${readyWords(nb)}</span></button>${last}</div>`;
+    } catch (e) { return ""; }
+  }
   function homeStart() {   // the class home: one big button that says where to start
     if (S.mode === "t" || !S.index || !S.index[S.course]) return "";
     const done = doneSet(), groups = courseGroups(S.course), list = groups.flatMap(g => g.topics).filter(x => !isReviewTitle(x.title));
@@ -3864,9 +4003,9 @@ const TS = (() => {
       pick = (g && g.topics.find(x => !done[x.id] && !isReviewTitle(x.title))) || list.slice(cur ? list.indexOf(cur) + 1 : 0).find(x => !done[x.id]) || list.find(x => !done[x.id]) || null;
       if (cur) { word = "Next topic"; why = "You marked Topic " + cur.num + " as done."; } else if (pick && g && g.topics.includes(pick) && pick !== list[0]) why = "The first topic of " + esc(g.name) + " you have not done.";
     }
-    if (!pick) return `<div class="hstart"><p class="scount"><b>You marked every topic as done.</b> Pick any topic below to practice again.</p></div>`;
+    if (!pick) return `<div class="hstart"><p class="scount"><b>You marked every topic as done.</b> Pick any topic below to practice again.</p></div>` + readyCard(null);
     return `<div class="hstart"><button class="btn big primary hgo" data-act="topic" data-v="${pick.id}"><b>${word} &rarr;</b><span>Topic ${pick.num}. ${esc(stripTags(pick.title))}</span></button>
-      <p class="scount">${why ? why + " " : ""}Or pick any topic from the list below.</p></div>`;
+      <p class="scount">${why ? why + " " : ""}Or pick any topic from the list below.</p></div>` + readyCard(pick);
   }
   function goPart(id) {
     const secs = S.pageSecs || [], idx = partIdx(secs, id); if (!idx.length) return;
@@ -4525,6 +4664,10 @@ const TS = (() => {
       case "ts-part": goPart(v); break;
       case "ts-one": S.tpart = "one"; goScreen(+v, 0, true); break;
       case "ts-order": goOrder(); break;
+      case "ts-next": pracNext(false); break;
+      case "ts-again": pracNext(true); break;
+      case "ts-ready": readyStart(v); break;
+      case "mkey": mkey(v); break;
       case "ts-start": go("topic", {tscreen: "start", sub: 0}); break;
       case "ts-all": if (S.mode === "t") store.set("onepage", 1); go("topic", {tscreen: "all"}); break;
       case "ts-steps": store.set("onepage", 0); go("topic", {tscreen: "start", sub: 0, anchor: 0}); break;
@@ -4550,7 +4693,7 @@ const TS = (() => {
   });
 
   document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("tmmore")) S.moreOpen = e.target.open; }, true);
-  const api = {homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
+  const api = {firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
   /* Local testing only, like ?selftest=1: the test rig (p1.js) opens the page with ?p1test=1 to reach the counters. */
   try { if (new URLSearchParams(location.search).get("p1test")) api._t = {tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
   return api;
