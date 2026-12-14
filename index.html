@@ -940,6 +940,45 @@ details.drop>.dropin{grid-template-columns:minmax(0,1fr)}
 .rdylast{margin:2px 0 0;font-size:1rem;color:var(--ink2);text-align:center}
 .rdymiss{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .rdymiss .btn{width:100%;min-height:44px;justify-content:flex-start;text-align:left;border-radius:12px;font-weight:600;overflow-wrap:anywhere;white-space:normal}
+/* ---- phase 5A (Dec 14): the question first, and "Learn it" opens with the short version ---- */
+/* the word meanings sit one tap under the question */
+.qmean{border:1.5px solid var(--line);border-radius:12px;background:var(--paper)}
+.qmean>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:8px 12px;font-size:1rem;line-height:1.35;color:var(--ink)}
+.qmean>summary::-webkit-details-marker{display:none}
+.qmean>summary::before{content:"\25B8";flex:none;color:var(--accent);transition:transform .15s}
+.qmean[open]>summary::before{transform:rotate(90deg)}
+.qmean>summary b{font-weight:700}
+.qmean .qmo,.qmean .qmc{color:var(--ink2)}
+.qmean .qmc,.qmean[open] .qmo{display:none}
+.qmean[open] .qmc{display:inline}
+.qmin{padding:2px 14px 12px;font-size:1.0625rem;line-height:1.55;overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce){.qmean>summary::before{transition:none}}
+/* the short version: the first screen of Learn it */
+.shortlede{margin:0 0 12px;color:var(--ink2);font-size:1.0625rem}
+.shortv .minute{display:grid;gap:10px}
+.shortmore{margin-top:14px;border-top:1px solid var(--line)}
+.shortmore>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:1.0625rem;color:var(--accent)}
+.shortmore>.minute{margin-top:4px}
+.shortgo{margin-top:18px}
+.shortgo .shortp{display:grid;gap:2px;width:100%;justify-items:center;text-align:center;min-height:64px;border-radius:18px;padding:10px 18px}
+.shortgo .shortp b{font:800 1.3rem/1.2 var(--pz-disp)}
+.shortgo .shortp span{font-weight:400;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.shortpg .sfoot{margin-top:10px}
+
+/* ===================================================================== phase 5B: the new lab pictures (addon/labs.js). Keep this block last. */
+.labsvg .lc.edge{stroke:var(--ink2);stroke-width:2}
+.labsvg .lc.edge.thin{stroke-width:1.25}
+.labsvg .lc.shade{fill:var(--labc);fill-opacity:.15;stroke:none}
+.labsvg .lc.shade2{fill:var(--lab2);fill-opacity:.2;stroke:none}
+.labsvg .lc.main.dash{stroke-dasharray:11 8}
+.labsvg .lc.main.thin,.labsvg .lc.two.thin{stroke-width:2.25}
+.labsvg .lc.two.bar{fill:var(--lab2);fill-opacity:.16;stroke-width:2.5;stroke-dasharray:none}
+.labsvg .ld.open{fill:var(--card);stroke:var(--labc);stroke-width:3}
+.labsvg .ld.d2{fill:var(--lab2)}
+.labsvg .ld.gray{fill:var(--ink3)}
+.lab .labpick .chip{min-width:48px;justify-content:center}   /* a one-letter choice (the symbols <, >) is still a 44 px tap target */
+.labsvg .lc.parent.curve{stroke:var(--ink2);stroke-width:3;stroke-dasharray:none}   /* the fixed curve a point moves along */
+/* ===================================================================== end of the phase 5B block */
 </style>
 
 <div id="bar" class="topbar"></div>
@@ -1367,7 +1406,7 @@ function renderBank(t) {
   }
   return `<div class="pp">${chips}
     <p class="small muted">${esc(type.title)}${type.ref ? " &middot; like " + esc(/^\d/.test(type.ref) ? "section " + type.ref : type.ref) + " in this topic" : ""}</p>${TS.examLine(t.id)}
-    <div class="q">${qTyping(it.q, it.ans)}</div>${answerUI}
+    ${TS.q(it.q, it.ans)}${answerUI}
     <div class="fb" id="fb" aria-live="polite"></div>
     <div class="row">
       ${it.ans.kind !== "choice" && it.ans.kind !== "self" ? `<button class="btn primary" data-act="check">Check</button>` : ""}
@@ -1993,6 +2032,7 @@ function viewStart() {
       <li><b>Find your topic.</b> The menu${""} lists every topic, grouped by exam. On a phone, tap <b>Menu</b> at the top. Not sure which topic? Tap <b>Find my topic from a problem</b> and type the directions of your homework problem.</li>
       <li><b>Pick what to do.</b> A topic opens on a short menu: <b>Practice</b>, <b>Watch</b>, <b>Learn it</b>, and more. Tap one. Tap <b>Next</b> to move on. Tap <b>Topic menu</b> to pick again.</li>
       <li><b>Practice first.</b> Type your answer and tap <b>Check</b>. The goal is <b>5 right</b> in a topic. Missed one? Tap <b>See how to do it</b>, then try one more like it.</li>
+      <li><b>Short on time?</b> Tap <b>Learn it</b>. It opens with <b>The short version</b>: about 1 minute to read.</li>
       <li><b>Mark it done.</b> At the bottom of a topic's menu, tap <b>Mark as done</b>. The menu counts what you have finished.</li>
       <li><b>Working with a tutor?</b> Tap <b>Share my screen with a tutor</b> at the top of any screen and read your code out loud.</li>
       <li><b>Show your work.</b> Tap <b>My work receipt</b>, copy it, and paste it in Canvas.</li>
@@ -2308,7 +2348,7 @@ function examCard() {
   return `<div class="pp">
     ${c.extra ? `<p class="pzlike">${inTest ? "A practice problem like question " + c.likeOf + ". It does not change your score." : "Another problem like the last one."}</p>` : ""}
     <p class="exsrc muted">From <b>Topic ${c.num}</b>: ${c.title} &middot; ${esc(type.title)}</p>
-    <div class="q">${qTyping(it.q, it.ans)}</div>${answerUI}
+    ${TS.q(it.q, it.ans)}${answerUI}
     <div class="fb" id="fb" aria-live="polite"></div>
     <div class="row">
       ${it.ans.kind !== "choice" && it.ans.kind !== "self" ? `<button class="btn primary" data-act="check">Check</button>` : ""}
@@ -3140,7 +3180,7 @@ document.addEventListener("click", e => {
   box.innerHTML = `<div class="vframe"><iframe title="Video: ${esc(a.dataset.title || "")}" src="https://www.youtube.com/embed/${encodeURIComponent(a.dataset.yt)}?rel=0&autoplay=1${st ? "&start=" + st : ""}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>${a.dataset.title ? `<p class="vcap">${esc(a.dataset.title)}</p>` : ""}`;
   a.replaceWith(box);
 }, true);
-const LAB_CFG = {"cmat113-g01":{"after":"learn4","family":"shift","pick":{"id":"fn","label":"Parent graph:","options":[["sq","x<sup>2</sup>"],["abs","|x|"],["sqrt","&radic;x"]]},"sliders":[{"id":"a","label":"a: stretch, shrink or flip","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":1},{"id":"h","label":"c: move left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"d: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Move the graph left 2.","need":{"dx":-2}},{"say":"Move the graph up 3.","need":{"dy":3}},{"say":"Make the graph 2 times as tall.","need":{"tall":2}}],"notice":"The number next to x moves the graph sideways. A minus there moves it right. The number at the end moves it up or down."},"cmat113-g02":{"after":"learn2","family":"poly","opts":{"factors":[{"z":"r","m":1},{"z":"s","m":"m"}]},"sliders":[{"id":"a","label":"a: the leading number","values":[-2,-1,-0.5,0.5,1,2],"start":1},{"id":"r","label":"r: one zero","min":-4,"max":4,"step":1,"start":-2},{"id":"s","label":"s: another zero","min":-4,"max":4,"step":1,"start":1},{"id":"m","label":"m: how many times the zero at s repeats","values":[1,2,3],"start":2}],"goals":[{"say":"Make the right end go down.","need":{"right":"down"}},{"say":"Make both ends go up.","need":{"left":"up","right":"up"}},{"say":"Make the graph cross the x-axis at every zero.","need":{"touches":0}}],"notice":"The sign of the leading number and the degree set the two ends. A zero that repeats 2 times makes the graph touch and turn back."},"cmat113-g03":{"after":"learn2","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the vertical asymptote at x = 3.","need":{"va":3}},{"say":"Put the horizontal asymptote at y = &minus;2.","need":{"ha":-2}},{"say":"Make a negative. The graph flips.","need":{"neg":true}}],"notice":"The graph gets close to each asymptote. h moves the up-and-down one. k moves the flat one."},"cmat113-g05":{"after":"learn2","family":"exp","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-3,-2,-1,1,2,3],"start":1},{"id":"b","label":"b: the base","values":[0.3333333333333333,0.5,2,3],"start":2,"show":"frac"},{"id":"h","label":"h: move left or right","min":-4,"max":4,"step":1,"start":0},{"id":"k","label":"k: the asymptote moves up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the asymptote at y = &minus;3.","need":{"ha":-3}},{"say":"Make a graph that falls from left to right.","need":{"dir":"falls"}},{"say":"Make the graph cross the y-axis at (0, 4).","need":{"yint":4}}],"notice":"The curve gets close to its asymptote but does not touch it. k moves the asymptote."},"cmat113-g06":{"after":"learn5","family":"inverse","sliders":[{"id":"m","label":"m: the slope of f","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":2},{"id":"b","label":"b: where f crosses the y-axis","min":-5,"max":5,"step":1,"start":1}],"goals":[{"say":"Make f(x) = 2x &minus; 4.","need":{"fm":2,"fb":-4}},{"say":"Make the inverse cross the y-axis at 3.","need":{"ib":3}},{"say":"Make f and its inverse the same line.","need":{"same":true}}],"notice":"Each point (a, b) on f is the point (b, a) on the inverse."},"cmat113-g07":{"after":"learn6","family":"log","sliders":[{"id":"b","label":"b: the base","values":[0.5,2,3,10],"start":2,"show":"frac"},{"id":"h","label":"h: the asymptote moves left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the asymptote at x = &minus;3.","need":{"va":-3}},{"say":"Make the graph pass through (4, 2).","need":{"kx":4,"ky":2}},{"say":"Make a graph that falls from left to right.","need":{"dir":"falls"}}],"notice":"A log graph has an up-and-down asymptote. h moves it. The domain starts there."},"cmat113-g08":{"after":"learn3","family":"ucircle","sliders":[{"id":"t","label":"t: how far you go around","values":[-2.0,-1.8333333333333333,-1.75,-1.6666666666666667,-1.5,-1.3333333333333333,-1.25,-1.1666666666666667,-1.0,-0.8333333333333334,-0.75,-0.6666666666666666,-0.5,-0.3333333333333333,-0.25,-0.16666666666666666,0.0,0.16666666666666666,0.25,0.3333333333333333,0.5,0.6666666666666666,0.75,0.8333333333333334,1.0,1.1666666666666667,1.25,1.3333333333333333,1.5,1.6666666666666667,1.75,1.8333333333333333,2.0],"start":0.16666666666666666,"unit":"pi"}],"goals":[{"say":"Find the point where sin = 1.","need":{"sin":1}},{"say":"Find a point where cos = &minus;1/2.","need":{"cos":-0.5}},{"say":"Find a place where tan is not defined.","need":{"tanU":true}}],"notice":"The x-coordinate of the point is the cosine. The y-coordinate is the sine."},"cmat113-g09":{"after":"learn5","family":"shift","pick":{"id":"fn","label":"Parent graph:","options":[["sq","x<sup>2</sup>"],["abs","|x|"],["sqrt","&radic;x"]]},"sliders":[{"id":"a","label":"a: stretch, shrink or flip","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":1},{"id":"h","label":"h: move left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Move the graph right 3.","need":{"dx":3}},{"say":"Move the graph down 2.","need":{"dy":-2}},{"say":"Flip the graph over the x-axis.","need":{"flip":true}}],"notice":"The number next to x moves the graph sideways. A minus there moves it right. The number at the end moves it up or down."},"cmat113-g14":{"after":"learn1","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the vertical asymptote at x = 3.","need":{"va":3}},{"say":"Make a negative. The graph flips.","need":{"neg":true}},{"say":"Put the vertical asymptote at x = &minus;4 and keep a negative.","need":{"va":-4,"neg":true}}],"notice":"Near the vertical asymptote the graph shoots up or down. The limit there is infinity or &minus;infinity."},"cmat113-g15":{"after":"learn3","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Make the graph level off at y = 3.","need":{"ha":3}},{"say":"Make the graph level off at y = &minus;2.","need":{"ha":-2}},{"say":"Make the graph cross the x-axis at (3, 0).","need":{"xint":3}}],"notice":"Far to the right and far to the left, the graph gets close to the flat asymptote. That height is the limit at infinity."},"cmat113-g16":{"after":"learn0","family":"secant","sliders":[{"id":"x","label":"x: where the first point is","min":-3,"max":3,"step":0.5,"start":1},{"id":"h","label":"h: how far to the second point","values":[0.1,0.25,0.5,1,1.5,2],"start":1}],"goals":[{"say":"Make the secant slope 0.","need":{"slope":0}},{"say":"Make the secant slope &minus;4.","need":{"slope":-4}},{"say":"Make h = 0.1. The two points almost touch.","need":{"h":0.1}}],"notice":"When h gets small, the secant slope gets close to 2x."},"cmat113-g17":{"after":"learn0","family":"secant","sliders":[{"id":"x","label":"x: where the first point is","min":-3,"max":3,"step":0.5,"start":1},{"id":"h","label":"h: how far to the second point","values":[0.1,0.25,0.5,1,1.5,2],"start":1}],"goals":[{"say":"Make h = 0.1. The two points almost touch.","need":{"h":0.1}},{"say":"Keep h = 0.1. Move x until the slope is close to 4.","need":{"h":0.1,"slope":[3.9,4.3]}},{"say":"Keep h = 0.1. Find where the slope is close to 0.","need":{"h":0.1,"slope":[-0.2,0.2]}}],"notice":"When h gets small, the secant slope gets close to 2x. That number is the slope of the tangent line."},"cmat113-g33":{"after":"learn2","family":"riemann","lead":"Pick where each rectangle gets its height. Then change how many rectangles there are.","pick":{"id":"side","label":"Height from:","options":[["left","left end"],["right","right end"],["mid","middle"]]},"sliders":[{"id":"n","label":"n: how many rectangles","values":[1,2,3,6,12,24],"start":3}],"goals":[{"say":"Pick right end. Make the sum less than 10.","need":{"side":"right","sum":[9,10]}},{"say":"Pick left end. Make the sum more than 8.","need":{"side":"left","sum":[8,9]}},{"say":"Pick middle. Use only 3 rectangles.","need":{"side":"mid","n":3}}],"notice":"More rectangles give a sum closer to the exact area. This curve goes up, so left ends give too little and right ends give too much."},"cmat113-g38":{"after":"learn1","family":"model","sliders":[{"id":"s","label":"A<sub>0</sub>: the starting amount","values":[50,100,150,200],"start":100},{"id":"k","label":"k: the rate","min":-0.3,"max":0.3,"step":0.05,"start":0.1}],"goals":[{"say":"Make a model that decays.","need":{"kind":"decay"}},{"say":"Make the amount double before t = 4.","need":{"kind":"growth","T":[0,4]}},{"say":"Start at 200.","need":{"start":200}}],"notice":"A bigger k means faster growth. A negative k means decay."}};
+const LAB_CFG = {"cmat113-g01":{"after":"learn4","family":"shift","pick":{"id":"fn","label":"Parent graph:","options":[["sq","x<sup>2</sup>"],["abs","|x|"],["sqrt","&radic;x"]]},"sliders":[{"id":"a","label":"a: stretch, shrink or flip","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":1},{"id":"h","label":"c: move left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"d: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Move the graph left 2.","need":{"dx":-2}},{"say":"Move the graph up 3.","need":{"dy":3}},{"say":"Make the graph 2 times as tall.","need":{"tall":2}}],"notice":"The number next to x moves the graph sideways. A minus there moves it right. The number at the end moves it up or down."},"cmat113-g02":{"after":"learn2","family":"poly","opts":{"factors":[{"z":"r","m":1},{"z":"s","m":"m"}]},"sliders":[{"id":"a","label":"a: the leading number","values":[-2,-1,-0.5,0.5,1,2],"start":1},{"id":"r","label":"r: one zero","min":-4,"max":4,"step":1,"start":-2},{"id":"s","label":"s: another zero","min":-4,"max":4,"step":1,"start":1},{"id":"m","label":"m: how many times the zero at s repeats","values":[1,2,3],"start":2}],"goals":[{"say":"Make the right end go down.","need":{"right":"down"}},{"say":"Make both ends go up.","need":{"left":"up","right":"up"}},{"say":"Make the graph cross the x-axis at every zero.","need":{"touches":0}}],"notice":"The sign of the leading number and the degree set the two ends. A zero that repeats 2 times makes the graph touch and turn back."},"cmat113-g03":{"after":"learn2","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the vertical asymptote at x = 3.","need":{"va":3}},{"say":"Put the horizontal asymptote at y = &minus;2.","need":{"ha":-2}},{"say":"Make a negative. The graph flips.","need":{"neg":true}}],"notice":"The graph gets close to each asymptote. h moves the up-and-down one. k moves the flat one."},"cmat113-g05":{"after":"learn2","family":"exp","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-3,-2,-1,1,2,3],"start":1},{"id":"b","label":"b: the base","values":[0.3333333333333333,0.5,2,3],"start":2,"show":"frac"},{"id":"h","label":"h: move left or right","min":-4,"max":4,"step":1,"start":0},{"id":"k","label":"k: the asymptote moves up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the asymptote at y = &minus;3.","need":{"ha":-3}},{"say":"Make a graph that falls from left to right.","need":{"dir":"falls"}},{"say":"Make the graph cross the y-axis at (0, 4).","need":{"yint":4}}],"notice":"The curve gets close to its asymptote but does not touch it. k moves the asymptote."},"cmat113-g06":{"after":"learn5","family":"inverse","sliders":[{"id":"m","label":"m: the slope of f","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":2},{"id":"b","label":"b: where f crosses the y-axis","min":-5,"max":5,"step":1,"start":1}],"goals":[{"say":"Make f(x) = 2x &minus; 4.","need":{"fm":2,"fb":-4}},{"say":"Make the inverse cross the y-axis at 3.","need":{"ib":3}},{"say":"Make f and its inverse the same line.","need":{"same":true}}],"notice":"Each point (a, b) on f is the point (b, a) on the inverse."},"cmat113-g07":{"after":"learn6","family":"log","sliders":[{"id":"b","label":"b: the base","values":[0.5,2,3,10],"start":2,"show":"frac"},{"id":"h","label":"h: the asymptote moves left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the asymptote at x = &minus;3.","need":{"va":-3}},{"say":"Make the graph pass through (4, 2).","need":{"kx":4,"ky":2}},{"say":"Make a graph that falls from left to right.","need":{"dir":"falls"}}],"notice":"A log graph has an up-and-down asymptote. h moves it. The domain starts there."},"cmat113-g08":{"after":"learn3","family":"ucircle","sliders":[{"id":"t","label":"t: how far you go around","values":[-2.0,-1.8333333333333333,-1.75,-1.6666666666666667,-1.5,-1.3333333333333333,-1.25,-1.1666666666666667,-1.0,-0.8333333333333334,-0.75,-0.6666666666666666,-0.5,-0.3333333333333333,-0.25,-0.16666666666666666,0.0,0.16666666666666666,0.25,0.3333333333333333,0.5,0.6666666666666666,0.75,0.8333333333333334,1.0,1.1666666666666667,1.25,1.3333333333333333,1.5,1.6666666666666667,1.75,1.8333333333333333,2.0],"start":0.16666666666666666,"unit":"pi"}],"goals":[{"say":"Find the point where sin = 1.","need":{"sin":1}},{"say":"Find a point where cos = &minus;1/2.","need":{"cos":-0.5}},{"say":"Find a place where tan is not defined.","need":{"tanU":true}}],"notice":"The x-coordinate of the point is the cosine. The y-coordinate is the sine."},"cmat113-g09":{"after":"learn5","family":"shift","pick":{"id":"fn","label":"Parent graph:","options":[["sq","x<sup>2</sup>"],["abs","|x|"],["sqrt","&radic;x"]]},"sliders":[{"id":"a","label":"a: stretch, shrink or flip","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":1},{"id":"h","label":"h: move left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Move the graph right 3.","need":{"dx":3}},{"say":"Move the graph down 2.","need":{"dy":-2}},{"say":"Flip the graph over the x-axis.","need":{"flip":true}}],"notice":"The number next to x moves the graph sideways. A minus there moves it right. The number at the end moves it up or down."},"cmat113-g10":{"after":"learn2","family":"limit","opts":{"fn":"hole10"},"sliders":[{"id":"x","label":"x: the input, moving toward 2","values":[1,1.5,1.9,1.99,1.999,2,2.001,2.01,2.1,2.5,3],"start":1,"show":"n4"}],"goals":[{"say":"Get within 0.001 of x = 2 from the left.","need":{"side":-1,"dist":[0,0.001]}},{"say":"Get within 0.001 of x = 2 from the right.","need":{"side":1,"dist":[0,0.001]}},{"say":"Try x = 2 itself.","need":{"def":false}}],"notice":"The limit is where f(x) is heading. It can exist even when f(2) does not.","lead":"Move x closer and closer to a. Watch f(x)."},"cmat113-g11":{"after":"learn2","family":"limit","opts":{"fn":"sub11"},"sliders":[{"id":"x","label":"x: the input, moving toward 2","values":[1,1.5,1.9,1.99,1.999,2,2.001,2.01,2.1,2.5,3],"start":1,"show":"n4"}],"goals":[{"say":"Get within 0.01 of x = 2 from the left.","need":{"side":-1,"dist":[0,0.01]}},{"say":"Get within 0.01 of x = 2 from the right.","need":{"side":1,"dist":[0,0.01]}},{"say":"Put x at 2. Substitution gives the limit.","need":{"side":0}}],"notice":"For a polynomial, the limit at 2 is just f(2). That is direct substitution.","lead":"Move x closer and closer to a. Watch f(x)."},"cmat113-g12":{"after":"learn2","family":"limit","opts":{"fn":"root12"},"sliders":[{"id":"x","label":"x: the input, moving toward 0","values":[-1,-0.5,-0.1,-0.01,-0.001,0,0.001,0.01,0.1,0.5,1],"start":-1,"show":"n4"}],"goals":[{"say":"Get within 0.001 of x = 0 from the left.","need":{"side":-1,"dist":[0,0.001]}},{"say":"Get within 0.001 of x = 0 from the right.","need":{"side":1,"dist":[0,0.001]}},{"say":"Try x = 0 itself.","need":{"def":false}}],"notice":"Putting in 0 gives 0/0. That means keep working: the values near 0 show the limit is 1/4.","lead":"Move x closer and closer to a. Watch f(x)."},"cmat113-g13":{"after":"learn4","family":"limit","opts":{"fn":"k13"},"sliders":[{"id":"k","label":"k: the number added in the first piece","min":-2,"max":4,"step":1,"start":0},{"id":"x","label":"x: the input, moving toward 1","values":[0,0.5,0.9,0.99,0.999,1,1.001,1.01,1.1,1.5,2],"start":0,"show":"n4"}],"goals":[{"say":"Make f continuous at x = 1.","need":{"cont":true}},{"say":"Make the left piece end 3 below the right piece.","need":{"gap":-3}},{"say":"With f continuous, come within 0.01 of x = 1 from the left.","need":{"cont":true,"side":-1,"dist":[0,0.01]}}],"notice":"f is continuous at 1 when the left limit, the right limit, and f(1) are all the same number.","lead":"Move k until the two pieces meet. Move x toward 1."},"cmat113-g14":{"after":"learn1","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the vertical asymptote at x = 3.","need":{"va":3}},{"say":"Make a negative. The graph flips.","need":{"neg":true}},{"say":"Put the vertical asymptote at x = &minus;4 and keep a negative.","need":{"va":-4,"neg":true}}],"notice":"Near the vertical asymptote the graph shoots up or down. The limit there is infinity or &minus;infinity."},"cmat113-g15":{"after":"learn3","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Make the graph level off at y = 3.","need":{"ha":3}},{"say":"Make the graph level off at y = &minus;2.","need":{"ha":-2}},{"say":"Make the graph cross the x-axis at (3, 0).","need":{"xint":3}}],"notice":"Far to the right and far to the left, the graph gets close to the flat asymptote. That height is the limit at infinity."},"cmat113-g16":{"after":"learn0","family":"secant","sliders":[{"id":"x","label":"x: where the first point is","min":-3,"max":3,"step":0.5,"start":1},{"id":"h","label":"h: how far to the second point","values":[0.1,0.25,0.5,1,1.5,2],"start":1}],"goals":[{"say":"Make the secant slope 0.","need":{"slope":0}},{"say":"Make the secant slope &minus;4.","need":{"slope":-4}},{"say":"Make h = 0.1. The two points almost touch.","need":{"h":0.1}}],"notice":"When h gets small, the secant slope gets close to 2x."},"cmat113-g17":{"after":"learn0","family":"secant","sliders":[{"id":"x","label":"x: where the first point is","min":-3,"max":3,"step":0.5,"start":1},{"id":"h","label":"h: how far to the second point","values":[0.1,0.25,0.5,1,1.5,2],"start":1}],"goals":[{"say":"Make h = 0.1. The two points almost touch.","need":{"h":0.1}},{"say":"Keep h = 0.1. Move x until the slope is close to 4.","need":{"h":0.1,"slope":[3.9,4.3]}},{"say":"Keep h = 0.1. Find where the slope is close to 0.","need":{"h":0.1,"slope":[-0.2,0.2]}}],"notice":"When h gets small, the secant slope gets close to 2x. That number is the slope of the tangent line."},"cmat113-g18":{"after":"learn2","family":"slope","opts":{"fn":"q110"},"sliders":[{"id":"x","label":"x: where the point is","min":-1,"max":5,"step":0.5,"start":1}],"goals":[{"say":"Make the slope 2.","need":{"slope":2}},{"say":"Find where the tangent line is flat.","need":{"flat":true}},{"say":"Make the slope &minus;4.","need":{"slope":-4}}],"notice":"f'(a) is the slope of the tangent line at x = a. The power rule gives f'(x) = 2x &minus; 4.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g19":{"after":"learn2","family":"slope","opts":{"fns":{"P":"prod110","Q":"quot110"}},"pick":{"id":"fn","label":"Function:","options":[["P","Product"],["Q","Quotient"]]},"sliders":[{"id":"x","label":"x: where the point is","min":-2,"max":2,"step":0.25,"start":0}],"goals":[{"say":"Pick the product. Make the slope 2.","need":{"fn":"P","slope":2}},{"say":"Pick the quotient. Find its highest point.","need":{"fn":"Q","top":true}},{"say":"Pick the quotient. Find its lowest point.","need":{"fn":"Q","low":true}}],"notice":"The product and quotient rules give the slope at every x. Where the slope is 0, the tangent line is flat.","lead":"Pick a function. Move the point."},"cmat113-g20":{"after":"learn1","family":"slope","opts":{"fn":"gp110"},"sliders":[{"id":"x","label":"x: where the point is","min":-6,"max":6,"step":0.5,"start":2}],"goals":[{"say":"Make the slope 0.8.","need":{"slope":0.8}},{"say":"Find the lowest point.","need":{"low":true}},{"say":"Find a point where f is falling.","need":{"up":-1}}],"notice":"The chain rule: bring down the power, keep the inside, then multiply by the inside's slope.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g23":{"after":"learn4","family":"slope","opts":{"fn":"sin113"},"sliders":[{"id":"x","label":"x: where the point is","values":[0.0,0.16666666666666666,0.3333333333333333,0.5,0.6666666666666666,0.8333333333333334,1.0,1.1666666666666667,1.3333333333333333,1.5,1.6666666666666667,1.8333333333333333,2.0],"start":0.16666666666666666,"unit":"pi"}],"goals":[{"say":"Make the slope 1/2.","need":{"slope":0.5}},{"say":"Find the highest point.","need":{"top":true}},{"say":"Make the slope &minus;1.","need":{"slope":-1}}],"notice":"The slope of sin(x) is cos(x). Where sin is highest, its slope is 0.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g24":{"after":"learn3","family":"slope","opts":{"fns":{"E":"e110","L":"ln113"}},"pick":{"id":"fn","label":"Function:","options":[["E","e<sup>x</sup>"],["L","ln(x)"]]},"sliders":[{"id":"x","label":"x: where the point is","byKey":"fn","by":{"E":[-3,-2,-1,-0.5,0,0.5,1,1.5,2,2.5],"L":[0.25,0.5,1,2,3,4,6,8]},"start":1}],"goals":[{"say":"Pick e<sup>x</sup>. Find where the slope is 1.","need":{"fn":"E","slope":1}},{"say":"Pick ln(x). Make the slope 1/2.","need":{"fn":"L","slope":0.5}},{"say":"Pick ln(x). Find where ln(x) = 0.","need":{"fn":"L","y":0}}],"notice":"The slope of e<sup>x</sup> is e<sup>x</sup>: its own height. The slope of ln(x) is 1/x.","lead":"Pick a function. Move the point."},"cmat113-g25":{"after":"learn2","family":"slope","opts":{"fn":"c24"},"sliders":[{"id":"x","label":"x: where the point is","min":0,"max":3,"step":0.25,"start":0.5}],"goals":[{"say":"Find the absolute maximum on the interval.","need":{"amax":true}},{"say":"Find the absolute minimum on the interval.","need":{"amin":true}},{"say":"Find the flat point that is a high point.","need":{"top":true}}],"notice":"The highest value can be at an end, not at a flat point. Check the ends and the critical numbers.","lead":"Move the point from x = 0 to x = 3. Compare the heights."},"cmat113-g26":{"after":"learn2","family":"slope","opts":{"fn":"c21"},"sliders":[{"id":"x","label":"x: where the point is","min":-3,"max":5,"step":0.5,"start":1}],"goals":[{"say":"Find the critical number where f has a high point.","need":{"top":true}},{"say":"Find the critical number where f has a low point.","need":{"low":true}},{"say":"Find a point where f is rising.","need":{"up":1}}],"notice":"At a high point, f' changes from + to &minus;. At a low point, from &minus; to +.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g27":{"after":"learn1","family":"slope","opts":{"fn":"c22","bend":true},"sliders":[{"id":"x","label":"x: where the point is","min":-0.5,"max":4.5,"step":0.25,"start":3.5}],"goals":[{"say":"Find the inflection point.","need":{"inflect":true}},{"say":"Find a point where the graph bends down.","need":{"bend":-1}},{"say":"Find a point where the graph bends up but is falling.","need":{"bend":1,"up":-1}}],"notice":"The sign of f'' tells the bend. Where f'' changes sign, the bend changes.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g29":{"after":"learn1","family":"limit","opts":{"fn":"sinc29"},"sliders":[{"id":"x","label":"x: the input, moving toward 0","values":[-1,-0.5,-0.1,-0.01,-0.001,0,0.001,0.01,0.1,0.5,1],"start":-1,"show":"n4"}],"goals":[{"say":"Get within 0.01 of x = 0 from the left.","need":{"side":-1,"dist":[0,0.01]}},{"say":"Get within 0.001 of x = 0 from the right.","need":{"side":1,"dist":[0,0.001]}},{"say":"Try x = 0 itself.","need":{"def":false}}],"notice":"sin(x)/x is 0/0 at 0. L'Hopital's Rule and the table agree: the limit is 1.","lead":"Move x closer and closer to a. Watch f(x)."},"cmat113-g31":{"after":"learn2","family":"logistic","set":{"N0":10},"sliders":[{"id":"r","label":"r: the growth rate","min":0.2,"max":1,"step":0.1,"start":0.3},{"id":"K","label":"K: the carrying capacity","min":200,"max":1000,"step":100,"start":800}],"goals":[{"say":"Make the population level off at 500.","need":{"K":500}},{"say":"Make the growth fastest before t = 5.","need":{"tstar":[0,5]}},{"say":"Make the fastest growth rate 50.","need":{"peak":50}}],"notice":"Both curves start the same way. The logistic one slows down as it nears K, and grows fastest at K/2.","lead":"Both populations start at 10. Move r and K."},"cmat113-g33":{"after":"learn2","family":"riemann","lead":"Pick where each rectangle gets its height. Then change how many rectangles there are.","pick":{"id":"side","label":"Height from:","options":[["left","left end"],["right","right end"],["mid","middle"]]},"sliders":[{"id":"n","label":"n: how many rectangles","values":[1,2,3,6,12,24],"start":3}],"goals":[{"say":"Pick right end. Make the sum less than 10.","need":{"side":"right","sum":[9,10]}},{"say":"Pick left end. Make the sum more than 8.","need":{"side":"left","sum":[8,9]}},{"say":"Pick middle. Use only 3 rectangles.","need":{"side":"mid","n":3}}],"notice":"More rectangles give a sum closer to the exact area. This curve goes up, so left ends give too little and right ends give too much."},"cmat113-g34":{"after":"learn2","family":"area","opts":{"fn":"q110"},"set":{"a":0},"sliders":[{"id":"b","label":"b: where the area stops","min":0,"max":5,"step":0.5,"start":0.5}],"goals":[{"say":"Make the integral 0, with b bigger than 0.","need":{"int":0,"b":[0.5,9]}},{"say":"Make the integral 4/3.","need":{"int":1.333333333333}},{"say":"Make the integral bigger than 5.","need":{"int":[5,1000]}}],"notice":"Signed area: area above the axis counts plus, area below counts minus.","lead":"Move b. Watch the area from 0 to b."},"cmat113-g35":{"after":"learn1","family":"area","opts":{"fn":"q113"},"set":{"a":0},"sliders":[{"id":"b","label":"b: where the area stops","min":0,"max":5,"step":0.5,"start":0.5}],"goals":[{"say":"Find a b where the integral is shrinking.","need":{"rate":[-99,-0.01]}},{"say":"Find a b where the integral stops growing: f(b) = 0.","need":{"rate":0,"b":[0.5,9]}},{"say":"Make the integral 0 again.","need":{"int":0,"b":[0.5,9]}}],"notice":"The integral from 0 to b changes at the rate f(b). Where the curve is below the axis, the integral goes down.","lead":"Move b. Watch how fast the integral changes."},"cmat113-g38":{"after":"learn1","family":"model","sliders":[{"id":"s","label":"A<sub>0</sub>: the starting amount","values":[50,100,150,200],"start":100},{"id":"k","label":"k: the rate","min":-0.3,"max":0.3,"step":0.05,"start":0.1}],"goals":[{"say":"Make a model that decays.","need":{"kind":"decay"}},{"say":"Make the amount double before t = 4.","need":{"kind":"growth","T":[0,4]}},{"say":"Start at 200.","need":{"start":200}}],"notice":"A bigger k means faster growth. A negative k means decay."},"cmat113-g39":{"after":"learn3","family":"seqsum","opts":{"kind":"pow"},"sliders":[{"id":"r","label":"r: the number you raise to the power n","values":[-1.2,-1,-0.8,-0.5,0.5,0.8,1,1.2],"start":0.5},{"id":"n","label":"n: how many terms","min":1,"max":20,"step":1,"start":5}],"goals":[{"say":"Make terms that flip sign but still go to 0.","need":{"r":[-0.99,-0.01]}},{"say":"Make a sequence that diverges.","need":{"conv":false}},{"say":"With r = 0.8, find a term below 0.02.","need":{"r":0.8,"an":[-1,0.02]}}],"notice":"r<sup>n</sup> goes to 0 when r is between &minus;1 and 1. It goes to 1 when r = 1. Otherwise it has no limit.","lead":"Move r and n. Watch the terms."},"cmat113-g40":{"after":"learn2","family":"steps","set":{"N0":20,"K":100},"pick":{"id":"fn","label":"Model:","options":[["geo","N(t+1) = R&middot;N(t)"],["bh","Beverton-Holt"]]},"sliders":[{"id":"R","label":"R: the growth factor","values":[0.5,0.8,1,1.2,1.5,2],"start":1.2},{"id":"t","label":"t: the number of steps","min":0,"max":12,"step":1,"start":3}],"goals":[{"say":"Pick N(t+1) = R&middot;N(t). Make the population pass 1000.","need":{"fn":"geo","N":[1000,1000000000000.0]}},{"say":"Pick Beverton-Holt. Get within 1 of K = 100.","need":{"fn":"bh","dK":[0,1]}},{"say":"Make the population shrink below 10.","need":{"N":[0,9.999]}}],"notice":"Multiplying by R each step grows without end. Beverton-Holt slows down near K and settles there.","lead":"The population starts at 20. Pick a model. Move R and t."}};
 /* ===================================================================== phase 2: slider labs ("Move the graph") (site2/addon/labs.js)
    One engine and a set of graph families. Each topic's lab is a small config (addon/labs/cmatNNN.json) that names a
    family, its sliders, its goals and its "What to notice" line. build_sites.py puts the configs of one class in LAB_CFG.
@@ -3173,6 +3213,104 @@ const LAB = (() => {
   }
   const quadOf = d => { d = ((d % 360) + 360) % 360; return d % 90 === 0 ? 0 : Math.floor(d / 90) + 1; };   // 0 means on an axis
   const txt = h => { const e = document.createElement("span"); e.innerHTML = h; return e.textContent; };
+  /* ---------- phase 5B: money, percents, and small tools for the new pictures */
+  const comma = s => s.replace(/\B(?=(\d{3})+$)/g, ",");
+  function big(v) { if (Math.abs(v) < 5e-7) v = 0; const s = String(+Math.abs(v).toFixed(2)).split("."); return (v < 0 ? MN : "") + comma(s[0]) + (s[1] ? "." + s[1] : ""); }
+  function usd(v) { if (Math.abs(v) < 0.005) v = 0; const s = Math.abs(v).toFixed(2).replace(/\.00$/, "").split("."); return (v < 0 ? MN : "") + "$" + comma(s[0]) + (s[1] ? "." + s[1] : ""); }
+  const pc = v => num(v) + "%", cents = v => Math.round(v * 100 + 1e-7) / 100;
+  const isEq = v => Math.abs(v - +(+v).toFixed(2)) < 1e-9, eqs = v => (isEq(v) ? "= " : "&asymp; ") + num(v);   // "= 2.5" or "about 3.16" with the wavy equals sign
+  const mview = c => Object.assign({xf: big, yf: big}, c.opts.view);   // money pictures: axis numbers with commas
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  const lin = (m, b, x) => m === 0 ? num(b) : coef(m) + (x || "x") + plus(b);   // 2x + 1
+  function strip(G, v, d, at, end) {   // a bar from 0 to "end": shaded up to v, cut into d equal parts, with a dashed mark at "at"
+    const a = 0.22, b = 0.92, e = end || 1;
+    G.path([[0, a], [v, a], [v, b], [0, b], [0, a]], "main bar", "fill"); G.path([[0, a], [e, a], [e, b], [0, b], [0, a]], "edge", "whole");
+    for (let i = 1; i < d; i++) G.seg(e * i / d, a, e * i / d, b, "edge thin", "cut");
+    G.seg(at, a - 0.12, at, b + 0.12, "parent", "parent");
+  }
+  function clip(poly, a, b, c) {   // the part of a polygon where ax + by <= c
+    const out = [], side = q => a * q[0] + b * q[1] - c;
+    poly.forEach((q, i) => { const r = poly[(i + 1) % poly.length], s = side(q), t = side(r);
+      if (s <= 1e-12) out.push(q);
+      if ((s < -1e-12 && t > 1e-12) || (s > 1e-12 && t < -1e-12)) { const u = s / (s - t); out.push([+(q[0] + u * (r[0] - q[0])).toFixed(9), +(q[1] + u * (r[1] - q[1])).toFixed(9)]); } });
+    return out;
+  }
+  /* ---------- phase 5B: the curves of the "slope" labs (a point that moves along a curve). nm: the function's letter; eq: its
+     equation line; f, d, d2: the function and its first and second derivative; dt, d2t: the rule's answer, as shown; v: the window;
+     money: values in dollars (what: the word, unit: what x counts); lo: where the graph starts; ends: a closed interval, crit: its
+     flat points; pw: the pieces of a piecewise function. */
+  const eqx = v => nice(v) != null ? "= " + nn(v) : "&asymp; " + num(v);   // "= 4/3", "= 2.5" or "about 1.41" with the wavy equals sign
+  const VX = (x, y, xs, ys, names) => ({x, y, xs, ys, names});
+  const M13 = VX([-7, 127], [-900, 3700], 20, 1000, ["items", "$"]), CART = VX([-15, 262], [-450, 1400], 50, 500, ["drinks", "$"]);
+  const SLF = {
+    cartC: {nm: "C", what: "cost", unit: "drinks", money: 1, eq: "C(x) = 300 + 2x", f: x => 300 + 2 * x, v: CART},
+    cartR: {nm: "R", what: "revenue", unit: "drinks", money: 1, eq: "R(x) = 5x", f: x => 5 * x, v: CART},
+    cartP: {nm: "P", what: "profit", unit: "drinks", money: 1, eq: "P(x) = 3x &minus; 300", f: x => 3 * x - 300, v: CART},
+    root110: {nm: "g", eq: "g(x) = &radic;(x &minus; 2) + 1", f: x => x < 2 ? NaN : Math.sqrt(x - 2) + 1, lo: 2, undef: "The inside, x &minus; 2, is negative. A negative number has no square root here.",
+      dom: "Domain: x &ge; 2. Range: y &ge; 1.", v: VX([-3.5, 12.5], [-1.2, 5.5], 2, 1)},
+    pw110: {nm: "f", f: x => x < 2 ? x + 1 : 6 - x, v: VX([-3.5, 7.5], [-2.5, 6.5], 1, 1),
+      pw: [{f: x => x + 1, a: -Infinity, b: 2, eq: "x + 1", when: "x &lt; 2", say: "less than 2"}, {f: x => 6 - x, a: 2, b: Infinity, eq: "6 &minus; x", when: "x &ge; 2", say: "2 or more"}]},
+    q110: {nm: "f", eq: "f(x) = x<sup>2</sup> &minus; 4x + 5", f: x => x * x - 4 * x + 5, d: x => 2 * x - 4, dt: "2x &minus; 4", v: VX([-1.6, 5.6], [-1.5, 11], 1, 2)},
+    m110R: {nm: "R", what: "revenue", unit: "items", money: 1, eq: "R(x) = 60x &minus; 0.3x<sup>2</sup>", f: x => 60 * x - 0.3 * x * x, d: x => 60 - 0.6 * x, dt: "60 &minus; 0.6x", v: M13},
+    m110C: {nm: "C", what: "cost", unit: "items", money: 1, eq: "C(x) = 600 + 12x", f: x => 600 + 12 * x, d: () => 12, dt: "12", v: M13},
+    m110P: {nm: "P", what: "profit", unit: "items", money: 1, eq: "P(x) = &minus;0.3x<sup>2</sup> + 48x &minus; 600", f: x => -0.3 * x * x + 48 * x - 600, d: x => 48 - 0.6 * x, dt: "48 &minus; 0.6x", v: M13},
+    prod110: {nm: "h", eq: "h(x) = (5x + 1)(x<sup>2</sup> &minus; 3)", f: x => (5 * x + 1) * (x * x - 3), d: x => 5 * (x * x - 3) + (5 * x + 1) * 2 * x, dt: "5(x<sup>2</sup> &minus; 3) + (5x + 1)(2x)", v: VX([-2.3, 2.3], [-16, 24], 1, 8)},
+    quot110: {nm: "f", eq: "f(x) = x/(x<sup>2</sup> + 1)", f: x => x / (x * x + 1), d: x => (1 - x * x) / ((x * x + 1) * (x * x + 1)), dt: "((x<sup>2</sup> + 1) &minus; x(2x))/(x<sup>2</sup> + 1)<sup>2</sup>", v: VX([-5.3, 5.3], [-0.9, 0.9], 1, 0.5)},
+    avg110: {nm: "C", what: "cost", unit: "items", money: 1, eq: "C(x) = 0.02x<sup>2</sup> + 5x + 800", f: x => 0.02 * x * x + 5 * x + 800, d: x => 0.04 * x + 5, dt: "0.04x + 5", v: VX([-20, 420], [-500, 7200], 100, 2000, ["items", "$"])},
+    gp110: {nm: "f", eq: "f(x) = &radic;(x<sup>2</sup> + 9)", f: x => Math.sqrt(x * x + 9), d: x => x / Math.sqrt(x * x + 9), dt: "(1/2)(x<sup>2</sup> + 9)<sup>&minus;1/2</sup> &middot; 2x", v: VX([-6.5, 6.5], [-1, 8], 2, 2)},
+    e110: {nm: "f", eq: "f(x) = e<sup>x</sup>", f: Math.exp, d: Math.exp, dt: "e<sup>x</sup>", v: VX([-3.3, 2.7], [-1, 13], 1, 2)},
+    ln110: {nm: "f", eq: "f(x) = ln(x)", f: x => x > 0 ? Math.log(x) : NaN, d: x => 1 / x, dt: "1/x", lo: 0, v: VX([-0.5, 8.5], [-3.2, 3.2], 1, 1)},
+    dem110: {nm: "R", what: "revenue", unit: "items", money: 1, eq: "R(x) = x(50 &minus; 0.5x)", f: x => x * (50 - 0.5 * x), d: x => 50 - x, dt: "(50 &minus; 0.5x) + x(&minus;0.5)", v: VX([-6, 106], [-150, 1400], 20, 500, ["items", "$"])},
+    c21: {nm: "f", eq: "f(x) = x<sup>3</sup> &minus; 3x<sup>2</sup> &minus; 9x + 5", f: x => x * x * x - 3 * x * x - 9 * x + 5, d: x => 3 * x * x - 6 * x - 9, dt: "3x<sup>2</sup> &minus; 6x &minus; 9", v: VX([-3.3, 5.3], [-26, 14], 1, 10)},
+    c22: {nm: "f", eq: "f(x) = x<sup>3</sup> &minus; 6x<sup>2</sup> + 9x + 1", f: x => x * x * x - 6 * x * x + 9 * x + 1, d: x => 3 * x * x - 12 * x + 9, d2: x => 6 * x - 12, dt: "3x<sup>2</sup> &minus; 12x + 9", d2t: "6x &minus; 12", v: VX([-0.7, 4.7], [-3, 7], 1, 1)},
+    c24: {nm: "f", eq: "f(x) = 2x<sup>3</sup> &minus; 9x<sup>2</sup> + 12x, for 0 &le; x &le; 3", f: x => 2 * x * x * x - 9 * x * x + 12 * x, d: x => 6 * x * x - 18 * x + 12, dt: "6x<sup>2</sup> &minus; 18x + 12", ends: [0, 3], crit: [1, 2], v: VX([-0.4, 3.4], [-1.5, 10.5], 1, 2)},
+    o25R: {nm: "R", what: "revenue", unit: "items", money: 1, eq: "R(x) = 60x &minus; 0.15x<sup>2</sup>", f: x => 60 * x - 0.15 * x * x, d: x => 60 - 0.3 * x, dt: "60 &minus; 0.3x", v: VX([-12, 245], [-700, 7400], 50, 2000, ["items", "$"])},
+    o25P: {nm: "P", what: "profit", unit: "items", money: 1, eq: "P(x) = R(x) &minus; C(x) = &minus;0.25x<sup>2</sup> + 50x &minus; 2250", f: x => -0.25 * x * x + 50 * x - 2250, d: x => 50 - 0.5 * x, dt: "50 &minus; 0.5x", v: VX([-12, 245], [-5000, 900], 50, 1000, ["items", "$"])},
+    o25A: {nm: "A", what: "average cost", unit: "items", money: 1, eq: "A(x) = C(x)/x = 2250/x + 10 + 0.1x", f: x => 2250 / x + 10 + 0.1 * x, d: x => 0.1 - 2250 / (x * x), dt: "&minus;2250/x<sup>2</sup> + 0.1", v: VX([-12, 245], [-15, 145], 50, 20, ["items", "$"])}
+  };
+  /* the curves of the "area" labs: f, its antiderivative F, its zeros z (where the sign can change), the text ex inside the integral */
+  const ARF = {
+    q110: {f: x => x * x - 4 * x + 3, F: x => x * x * x / 3 - 2 * x * x + 3 * x, z: [1, 3], ex: "x<sup>2</sup> &minus; 4x + 3", v: VX([-0.5, 5.5], [-2, 9], 1, 2)}
+  };
+  /* ---------- phase 5B, CMAT 112: more tables */
+  const pin = q => Math.abs(q) < 1e-12 ? "0" : (ratio(q, 24) ? piS(q) + " &asymp; " : "&asymp; ") + num(q * PI);   // q times pi: "3&pi;/2 = about 4.71"
+  Object.assign(ARF, {
+    inv2: {f: x => 1 / (x * x), F: x => -1 / x, z: [], ex: "1/x<sup>2</sup>", log: 1, lim: "As b grows, the area gets close to 1. The integral converges to 1.", v: VX([-0.4, 10.5], [-0.15, 1.15], 1, 0.25)},
+    inv1: {f: x => 1 / x, F: Math.log, z: [], ex: "1/x", log: 1, lim: "As b grows, the area keeps growing. The integral diverges.", v: VX([-0.4, 10.5], [-0.15, 1.15], 1, 0.25)},
+    bt20: {f: x => x + 2, g: x => x * x, F: x => x * x / 2 + 2 * x - x * x * x / 3, z: [-1, 2], ex: "(x + 2) &minus; x<sup>2</sup>", two: "f(x) = x + 2 (the line), g(x) = x<sup>2</sup> (the parabola)",
+      w: ["Where the line is on top", "Where the parabola is on top"], key: "Gray: the line y = x + 2 and the parabola y = x<sup>2</sup>. Red: the line is on top. Teal: the parabola is on top. Solid: the end, x = b.", v: VX([-1.6, 3.4], [-1, 9.5], 1, 2)}
+  });
+  const PF = {   // parametric curves: x(t), y(t), their t-derivatives, and the words
+    c24: {x: t => t * t, y: t => t * t * t - 3 * t, dx: t => 2 * t, dy: t => 3 * t * t - 3, xt: "t<sup>2</sup>", yt: "t<sup>3</sup> &minus; 3t", dxt: "2t", dyt: "3t<sup>2</sup> &minus; 3", t: [-2, 2], v: VX([-0.6, 4.6], [-2.8, 2.8], 1, 1)},
+    r25: {x: t => 2 * Math.cos(t), y: t => 2 * Math.sin(t), dx: t => -2 * Math.sin(t), dy: t => 2 * Math.cos(t), xt: "2cos(t)", yt: "2sin(t)", t: [0, 2 * PI], v: Object.assign({square: true}, VX([-2.6, 2.6], [-2.6, 2.6], 1, 1))}
+  };
+  const POF = {   // polar curves r(theta), and the area swept from 0 to theta
+    card: {r: t => 1 + Math.cos(t), rt: "1 + cos(&theta;)", A: t => 3 * t / 4 + Math.sin(t) + Math.sin(2 * t) / 8},
+    circ: {r: t => 2 * Math.sin(t), rt: "2sin(&theta;)", A: t => t - Math.sin(2 * t) / 2}
+  };
+  const fact = k => k < 2 ? 1 : k * fact(k - 1);
+  const TF = {   // power series: the k-th term's coefficient and power, the function, where it converges (R)
+    geo: {f: x => 1 / (1 - x), c: k => 1, pw: k => k, ft: "1/(1 &minus; x)", R: 1, v: VX([-1.6, 1.6], [-2.5, 6.5], 0.5, 1)},
+    sub: {f: x => 1 / (1 + x * x), c: k => k % 2 ? -1 : 1, pw: k => 2 * k, ft: "1/(1 + x<sup>2</sup>)", R: 1, v: VX([-1.9, 1.9], [-1.6, 2.4], 0.5, 0.5)},
+    sin: {f: Math.sin, c: k => (k % 2 ? -1 : 1) / fact(2 * k + 1), d: k => fact(2 * k + 1), pw: k => 2 * k + 1, ft: "sin(x)", R: Infinity, v: VX([-6.6, 6.6], [-3, 3], 2, 1)},
+    cos: {f: Math.cos, c: k => (k % 2 ? -1 : 1) / fact(2 * k), d: k => fact(2 * k), pw: k => 2 * k, ft: "cos(x)", R: Infinity, v: VX([-6.6, 6.6], [-3, 3], 2, 1)},
+    exp: {f: Math.exp, c: k => 1 / fact(k), d: k => fact(k), pw: k => k, ft: "e<sup>x</sup>", R: Infinity, v: VX([-3.3, 3.3], [-1.5, 12], 1, 2)}
+  };
+  const ZETA = {1.5: 2.612375348685488, 2: PI * PI / 6, 3: 1.2020569031595942};
+  /* ---------- phase 5B, CMAT 113: limits; more curves for the slope and area labs */
+  Object.assign(SLF, {
+    sin113: {nm: "f", eq: "f(x) = sin(x)", f: Math.sin, d: Math.cos, dt: "cos(x)", pi: 1, v: {x: [-0.35, 2.1 * PI], y: [-1.6, 1.6], xs: PI / 2, xq: 0.5, xpi: true, ys: 0.5}},
+    ln113: Object.assign({}, SLF.ln110, {undef: "ln(x) needs x bigger than 0."})
+  });
+  ARF.q113 = Object.assign({}, ARF.q110, {ftc: 1});
+  const LMF = {   // a = where x is heading; f, or pieces pw (k: the slider k); L and R: the limits from the left and the right; why: why f(a) is not defined
+    hole10: {a: 2, eq: "f(x) = (x<sup>2</sup> &minus; 4)/(x &minus; 2)", f: x => x === 2 ? NaN : x + 2, L: () => 4, R: () => 4, why: "The bottom, x &minus; 2, is 0 there.", v: VX([-0.6, 4.6], [-0.6, 7], 1, 1)},
+    jump10: {a: 1, pw: [{f: x => x * x, eq: () => "x<sup>2</sup>", when: "x &lt; 1"}, {f: x => x + 2, eq: () => "x + 2", when: "x &ge; 1"}], L: () => 1, R: () => 3, v: VX([-1.6, 3.6], [-0.6, 6], 1, 1)},
+    sub11: {a: 2, eq: "f(x) = x<sup>2</sup> &minus; 3x + 5", f: x => x * x - 3 * x + 5, L: () => 3, R: () => 3, v: VX([-0.6, 4.6], [-0.6, 9], 1, 1)},
+    root12: {a: 0, eq: "f(x) = (&radic;(x + 4) &minus; 2)/x", f: x => x === 0 ? NaN : 1 / (Math.sqrt(x + 4) + 2), L: () => 0.25, R: () => 0.25, why: "The bottom, x, is 0 there.", v: VX([-2.3, 2.3], [-0.1, 0.55], 1, 0.1)},
+    k13: {a: 1, k: 1, pw: [{f: (x, k) => x + k, eq: k => "x" + plus(k), when: "x &lt; 1"}, {f: x => x * x + 2, eq: () => "x<sup>2</sup> + 2", when: "x &ge; 1"}], L: k => 1 + k, R: () => 3, v: VX([-1.6, 3.6], [-3.5, 8], 1, 1)},
+    sinc29: {a: 0, eq: "f(x) = sin(x)/x", f: x => x === 0 ? NaN : Math.sin(x) / x, L: () => 1, R: () => 1, why: "It is 0/0 there. L'Hopital's Rule: the limit of cos(x)/1 is 1.", v: VX([-4.3, 4.3], [-0.5, 1.3], 1, 0.25)}
+  };
 
   /* ---------- the drawing board */
   let uid = 0;
@@ -3188,11 +3326,11 @@ const LAB = (() => {
       const kx = [], ky = [];
       for (let k = Math.ceil(x0 / xs - 1e-9); k <= Math.floor(x1 / xs + 1e-9); k++) kx.push(k);
       for (let k = Math.ceil(y0 / ys - 1e-9); k <= Math.floor(y1 / ys + 1e-9); k++) ky.push(k);
-      kx.forEach(k => back.push(`<line class="lg" x1="${r2(X(k * xs))}" y1="${r2(pt0)}" x2="${r2(X(k * xs))}" y2="${r2(pt0 + ph)}"/>`));
-      ky.forEach(k => back.push(`<line class="lg" x1="${r2(pl)}" y1="${r2(Y(k * ys))}" x2="${r2(pl + pw)}" y2="${r2(Y(k * ys))}"/>`));
-      back.push(`<line class="la" x1="${r2(pl)}" y1="${r2(ay)}" x2="${r2(pl + pw)}" y2="${r2(ay)}"/><line class="la" x1="${r2(ax)}" y1="${r2(pt0)}" x2="${r2(ax)}" y2="${r2(pt0 + ph)}"/>`);
+      if (!v.nogrid) { kx.forEach(k => back.push(`<line class="lg" x1="${r2(X(k * xs))}" y1="${r2(pt0)}" x2="${r2(X(k * xs))}" y2="${r2(pt0 + ph)}"/>`));
+        ky.forEach(k => back.push(`<line class="lg" x1="${r2(pl)}" y1="${r2(Y(k * ys))}" x2="${r2(pl + pw)}" y2="${r2(Y(k * ys))}"/>`)); }
+      back.push(`<line class="la" x1="${r2(pl)}" y1="${r2(ay)}" x2="${r2(pl + pw)}" y2="${r2(ay)}"/>` + (v.noy ? "" : `<line class="la" x1="${r2(ax)}" y1="${r2(pt0)}" x2="${r2(ax)}" y2="${r2(pt0 + ph)}"/>`));
       if (v.nonum) return;
-      const xl = k => v.xpi ? piS(k * v.xq) : num(k * xs), yl = k => v.yq ? piS(k * v.yq) : num(k * ys);
+      const xl = k => v.xf ? v.xf(+(k * xs).toFixed(9)) : v.xpi ? piS(k * v.xq) : num(k * xs), yl = k => v.yf ? v.yf(+(k * ys).toFixed(9)) : v.yq ? piS(k * v.yq) : num(k * ys);
       const wmax = Math.max(...kx.map(k => tw(xl(k))), rem), stepx = Math.max(1, Math.ceil((wmax + rem * 0.7) / (pw * xs / (x1 - x0)))), stepy = Math.max(1, Math.ceil(rem * 1.5 / (ph * ys / span)));
       const below = ay + rem * 1.25 <= pt0 + ph, ly = below ? ay + rem * 1.05 : ay - rem * 0.45;
       kx.forEach(k => { if (k === 0 || k % stepx) return; const s = xl(k), w = tw(s); let px = X(k * xs);
@@ -3223,13 +3361,13 @@ const LAB = (() => {
           if (py != null && pen && ((py > y1 && y < y0) || (py < y0 && y > y1))) { pen = false; off = 0; }   // an asymptote sits between these two
           put(x, y);
         }
-        mid.push(`<path class="lc ${cls}" data-c="${cls}" d="${d}"/>`);
+        mid.push(`<path class="lc ${cls}" data-c="${cls.split(" ")[0]}" d="${d}"/>`);
       },
       path(pts, cls, name) { mid.push(`<path class="lc ${cls}" data-c="${name || cls}" d="${pts.map((p, i) => (i ? "L" : "M") + r2(X(p[0])) + " " + r2(Y(p[1]))).join("")}"/>`); },
       seg(xa, ya, xb, yb, cls, name) { mid.push(`<line class="lc ${cls}" data-c="${name || cls}" x1="${r2(X(xa))}" y1="${r2(Y(ya))}" x2="${r2(X(xb))}" y2="${r2(Y(yb))}"/>`); },
       vline(x, cls, name) { if (x > x0 && x < x1) G.seg(x, y0, x, y1, cls || "asym", name || "asym-x"); },
       hline(y, cls, name) { if (y > y0 && y < y1) G.seg(x0, y, x1, y, cls || "asym", name || "asym-y"); },
-      dot(x, y, name) { if (x >= x0 && x <= x1 && y >= y0 && y <= y1) top.push(`<circle class="ld" data-c="${name || "dot"}" cx="${r2(X(x))}" cy="${r2(Y(y))}" r="${r2(Math.max(5, rem * 0.36))}"/>`); },
+      dot(x, y, name, look) { if (x >= x0 - 1e-9 && x <= x1 + 1e-9 && y >= y0 - 1e-9 && y <= y1 + 1e-9) top.push(`<circle class="ld${look ? " " + look : ""}" data-c="${name || "dot"}" cx="${r2(X(x))}" cy="${r2(Y(y))}" r="${r2(Math.max(5, rem * 0.36))}"/>`); },
       word(x, y, s, anchor, dy) { top.push(`<text class="lt lw" x="${r2(Math.max(pl + 2, Math.min(pl + pw - 2, X(x))))}" y="${r2(Math.max(pt0 + rem, Math.min(pt0 + ph - 4, Y(y) + (dy || 0) * rem)))}" text-anchor="${anchor || "middle"}">${s}</text>`); },
       svg(label) {
         return `<svg class="labsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}" data-win="${x0},${x1},${y0},${y1}" data-box="${r2(pl)},${r2(pt0)},${r2(pw)},${r2(ph)}">
@@ -3435,6 +3573,420 @@ const LAB = (() => {
       draw(p, G) { G.curve(x => x * x, "parent", 0, 3); FAM.riemann.rects(p).forEach(r => G.path([[r[0], 0], [r[0], r[2]], [r[1], r[2]], [r[1], 0]], "main bar", "rect")); },
       say: (p, F) => [["n", p.n === 1 ? "1 rectangle. It is 3 wide." : p.n + " rectangles. Each one is " + n4(F.dx) + " wide."], ["sum", "The rectangles add up to " + n4(F.sum) + "."], ["exact", "The exact area is 9."],
         ["gap", F.over === 0 ? "The sum is the exact area." : "The sum is " + n4(F.gap) + (F.over > 0 ? " too big." : " too small.")]]
+    },
+    /* ===================== phase 5B families (CMAT 104 first): bars, two lines, regions, money, data ===================== */
+    fracbar: {   // a bar cut into d equal parts with n shaded. opts.kind: "frac" (lowest terms) or "pct" (fraction, decimal, percent)
+      view: (p, c) => ({x: [-0.06, 1.06], y: [-0.62, 1.1], xs: 0.25, ys: 9, nogrid: true, noy: true, ratio: 0.5, xf: c.opts.kind === "pct" ? (v => pc(100 * v)) : frac}),
+      key: () => "Shaded: your fraction. Thin lines: the cuts. Dashed gray: the half mark.",
+      facts(p) { const g = gcd(p.n, p.d), ld = p.d / g; let t = ld; while (t % 2 === 0) t /= 2; while (t % 5 === 0) t /= 5;
+        return {n: p.n, d: p.d, value: p.n / p.d, pct: 100 * p.n / p.d, k: g, ln: p.n / g, ld, low: g === 1, rep: t !== 1, half: Math.sign(2 * p.n - p.d)}; },
+      eq(p, c) { const F = FAM.fracbar.facts(p), f = p.n + "/" + p.d, e = F.rep ? " &asymp; " : " = ";
+        return [["main", c.opts.kind === "pct" ? f + e + n4(F.value) + e + pc(F.pct) : f + (F.low && F.ld > 1 ? "" : " = " + (F.ld === 1 ? F.ln : F.ln + "/" + F.ld))]]; },
+      draw(p, G, F) { strip(G, F.value, p.d, 0.5); },
+      say(p, F, c) { const f = p.n + "/" + p.d;
+        if (c.opts.kind === "pct") return [["parts", p.n + " of " + p.d + " equal parts " + (p.n === 1 ? "is" : "are") + " shaded."],
+          ["dec", "Divide the top by the bottom: " + p.n + " &divide; " + p.d + (F.rep ? " &asymp; " + n4(F.value) + ". The digits never end." : " = " + n4(F.value) + ".")],
+          ["pct", F.rep ? "As a percent: about " + pc(F.pct) + "." : "Move the point two places to the right: " + pc(F.pct) + "."]];
+        return [["parts", "The bar is cut into " + p.d + " equal parts. " + p.n + (p.n === 1 ? " is" : " are") + " shaded."],
+          ["low", p.n === 0 ? "Nothing is shaded. " + f + " is 0." : p.n === p.d ? "All of it is shaded. " + f + " is 1 whole." : F.low ? f + " is in lowest terms. Only 1 divides both " + p.n + " and " + p.d + "." : "Divide the top and the bottom by " + F.k + ": " + f + " = " + F.ln + "/" + F.ld + "."],
+          ["half", F.half > 0 ? "That is more than half." : F.half < 0 ? "That is less than half." : "That is exactly half."]]; }
+    },
+    partbar: {   // a percent of a whole: part = percent x whole
+      view: () => ({x: [-0.06, 1.06], y: [-0.62, 1.1], xs: 0.25, ys: 9, nogrid: true, noy: true, ratio: 0.5, xf: v => pc(100 * v)}),
+      key: () => "The whole bar: all of it, 100%. Shaded: the part. Thin lines: every 10%. Dashed gray: the half mark.",
+      facts: p => ({pct: p.p, whole: p.w, part: p.p / 100 * p.w, rest: p.w - p.p / 100 * p.w}),
+      eq: p => [["main", pc(p.p) + " of " + num(p.w) + " = " + num(p.p / 100 * p.w)]],
+      draw(p, G) { strip(G, p.p / 100, 10, 0.5); },
+      say: (p, F) => [["eqn", "Write " + pc(p.p) + " as " + num(p.p / 100) + ". Then " + num(p.p / 100) + " &times; " + num(p.w) + " = " + num(F.part) + "."],
+        ["ten", "10% of " + num(p.w) + " is " + num(p.w / 10) + ". Move the point one place to the left."],
+        ["rest", "Not shaded: " + num(F.rest) + ". That is " + pc(100 - p.p) + " of " + num(p.w) + "."]]
+    },
+    changebar: {   // percent change: new = old x (1 + r). The picture counts in percents of the old price
+      view: () => ({x: [-0.1, 2.2], y: [-0.62, 1.1], xs: 1, ys: 9, nogrid: true, noy: true, ratio: 0.5, xf: v => pc(100 * v)}),
+      key: () => "Dashed gray: the old price, 100%. Shaded: the new price. Thin lines: every 10%.",
+      facts: p => ({r: p.r, old: p.o, mult: 1 + p.r / 100, now: p.o * (1 + p.r / 100), diff: p.o * p.r / 100}),
+      eq: p => [["main", usd(p.o) + " &times; " + num(1 + p.r / 100) + " = " + usd(p.o * (1 + p.r / 100))]],
+      draw(p, G, F) { strip(G, F.mult, 20, 1, 2); },
+      say(p, F) { const a = Math.abs(p.r);
+        return [["mult", p.r === 0 ? "No change. Multiply by 1." : p.r < 0 ? "A " + pc(a) + " decrease. You keep 100% " + MN + " " + pc(a) + " = " + pc(100 - a) + ". Multiply by " + num(F.mult) + "." : "A " + pc(a) + " increase. You get 100% + " + pc(a) + " = " + pc(100 + a) + ". Multiply by " + num(F.mult) + "."],
+          ["diff", p.r === 0 ? "The price stays " + usd(p.o) + "." : "The price goes " + (p.r < 0 ? "down" : "up") + " by " + usd(Math.abs(F.diff)) + ", from " + usd(p.o) + " to " + usd(F.now) + "."]]; }
+    },
+    roundline: {   // rounding on a number line from opts.lo to opts.lo + 1
+      view: (p, c) => ({x: [c.opts.lo - 0.06, c.opts.lo + 1.06], y: [-0.62, 1.1], xs: 0.1, ys: 9, noy: true, ratio: 0.5}),
+      key: () => "Dot: your number. Long dashes: the jump to the nearest tenth. Dashed gray: the halfway mark.",
+      facts(p, c) { const lo = c.opts.lo, K = Math.round((p.x - lo) * 100), t = Math.floor((K + 5) / 10);
+        return {x: p.x, tenth: lo + t / 10, whole: lo + Math.floor((K + 50) / 100), h: K % 10, t: Math.floor(K / 10) % 10, upT: K % 10 >= 5, exact: K % 10 === 0}; },
+      eq: (p, c) => [["main", num(p.x) + " rounds to " + num(FAM.roundline.facts(p, c).tenth)]],
+      draw(p, G, F, c) { const lo = c.opts.lo; G.seg(lo + 0.5, -0.1, lo + 0.5, 1, "parent", "parent"); G.seg(p.x, 0, p.x, 0.55, "main", "main"); if (!F.exact) G.seg(p.x, 0.55, F.tenth, 0.55, "two", "jump"); G.dot(F.tenth, 0, "to", "d2"); G.dot(p.x, 0.55, "pt"); },
+      say(p, F) { const k = Math.floor(p.x + 1e-9);
+        return [["tenth", "Nearest tenth: " + num(F.tenth) + ". The hundredths digit is " + F.h + ". " + (F.upT ? "That is 5 or more, so add 1 to the tenths digit." : "That is 4 or less, so the tenths digit stays.")],
+          ["whole", "Nearest whole number: " + num(F.whole) + ". The tenths digit is " + F.t + ". " + (F.t >= 5 ? "That is 5 or more, so add 1 to the " + k + "." : "That is 4 or less, so the " + k + " stays.")]]; }
+    },
+    rate: {   // a unit rate: y = r x through (0, 0), and one point on it. opts.one, opts.many: the words for the thing counted
+      view: (p, c) => mview(c), f: p => x => p.r * x,
+      key: () => "Dashed gray: where the line started. Solid: your line. Dots: the unit rate at 1, and your point.",
+      eq: (p, c) => [["main", usd(p.r * p.x) + " for " + num(p.x) + " = " + usd(p.r) + " for 1"]],
+      facts: p => ({rate: p.r, x: p.x, y: p.r * p.x}),
+      marks(p, G, F) { G.seg(p.x, 0, p.x, F.y, "guide", "up"); G.seg(0, F.y, p.x, F.y, "guide", "over"); G.dot(1, p.r, "unit", "d2"); G.dot(p.x, F.y, "pt"); },
+      say: (p, F, c) => [["unit", "Unit rate: " + usd(p.r) + " for each " + c.opts.one + "."], ["pt", num(p.x) + " " + (p.x === 1 ? c.opts.one : c.opts.many) + " cost " + usd(F.y) + "."],
+        ["div", usd(F.y) + " &divide; " + num(p.x) + " = " + usd(p.r) + ". Every point on the line gives the same unit rate."]]
+    },
+    cross: {   // two lines and where they meet. opts.kind: "sys" (a system), "biz" (revenue and cost), "plans" (two price plans), "market" (demand and supply)
+      view: (p, c) => c.opts.view ? mview(c) : std, f: p => x => p.m1 * x + p.b1,
+      NM: {sys: ["the line you move", "the other line", "y = ", "y = ", "x"], biz: ["revenue", "cost", "R = ", "C = ", "x"], plans: ["Plan A", "Plan B", "A: y = ", "B: y = ", "x"], market: ["demand", "supply", "Demand: p = ", "Supply: p = ", "q"]},
+      key(p, c) { const n = FAM.cross.NM[c.opts.kind]; return "Solid: " + n[0] + ". Long dashes: " + n[1] + ". Dashed gray: where the solid line started."; },
+      eq(p, c) { const n = FAM.cross.NM[c.opts.kind]; return [["main", n[2] + lin(p.m1, p.b1, n[4])], ["two", n[3] + lin(p.m2, p.b2, n[4])]]; },
+      facts(p) { const same = p.m1 === p.m2, F = {m1: p.m1, b1: p.b1, m2: p.m2, b2: p.b2, sols: same ? (p.b1 === p.b2 ? "all" : "none") : "one", x: null, y: null, gap: p.m1 - p.m2};
+        if (!same) { F.x = (p.b2 - p.b1) / (p.m1 - p.m2); F.y = p.m1 * F.x + p.b1; }
+        F.be = F.x != null && F.x > 1e-9 ? F.x : null; F.none = F.be == null; return F; },
+      marks(p, G, F) { G.curve(x => p.m2 * x + p.b2, "two"); if (F.x != null) { G.seg(F.x, 0, F.x, F.y, "guide", "drop"); G.dot(F.x, F.y, "hit"); } },
+      say(p, F, c) { const k = c.opts.kind, many = c.opts.many || "items";
+        if (k === "biz") return F.none ? [["be", "There is no break-even point."], ["each", "Each item sells for " + usd(p.m1) + " and costs " + usd(p.m2) + " to make. Nothing is left to pay off the fixed cost."]]
+          : [["be", "Break-even: " + ab(F.x) + nn(F.x) + " items. There, revenue and cost are both " + usd(F.y) + "."], ["each", "Each item sells for " + usd(p.m1) + " and costs " + usd(p.m2) + " to make. That leaves " + usd(F.gap) + " to pay off the fixed cost."], ["side", "Fewer items than that: a loss. More items: a profit."]];
+        if (k === "plans") { const lowFee = p.b1 < p.b2 ? "A" : "B", lowRate = p.m1 < p.m2 ? "A" : "B";
+          return F.sols === "all" ? [["same", "The two plans are the same."]] : F.none ? [["same", "The plans never cost the same."], ["low", "Plan " + (F.sols === "none" ? lowFee : lowRate) + " always costs less."]]
+            : [["same", "The plans cost the same at " + ab(F.x) + nn(F.x) + " " + many + ": " + usd(F.y) + " each."], ["low", "Fewer " + many + " than that: Plan " + lowFee + " costs less. More " + many + ": Plan " + lowRate + " costs less."]]; }
+        if (k === "market") return [["eq", "Equilibrium: quantity " + ab(F.x) + nn(F.x) + ", price " + usd(F.y) + "."], ["why", "At that price, buyers want as many as sellers offer."]];
+        return F.sols === "one" ? [["sol", "The lines cross at " + pt(F.x, F.y) + ". That point is the one solution."], ["chk", "Check: put x = " + nn(F.x) + " in each equation. Both give " + ab(F.x, F.y) + "y = " + nn(F.y) + "."]]
+          : F.sols === "none" ? [["sol", "The lines are parallel. Both have slope " + num(p.m1) + ". They never cross, so there is no solution."]] : [["sol", "The two equations give the same line. Every point on it is a solution."]]; }
+    },
+    halfplane: {   // a linear inequality: the boundary line and the shaded side
+      view: () => std, SYM: {lt: "&lt;", le: "&le;", gt: "&gt;", ge: "&ge;"},
+      key: () => "Shaded: every point that makes it true. Dot: the test point (0, 0). Dashed gray: where the boundary line started.",
+      eq: p => [["main", "y " + FAM.halfplane.SYM[p.sym] + " " + lin(p.m, p.b)]],
+      facts(p) { const above = p.sym[0] === "g", solid = p.sym[1] === "e", on = p.b === 0; return {m: p.m, b: p.b, sym: p.sym, above, solid, on, origin: on ? solid : above ? 0 > p.b : 0 < p.b}; },
+      draw(p, G, F, c, p0) { const f = x => p.m * x + p.b, far = F.above ? 99 : -99;
+        G.curve(x => p0.m * x + p0.b, "parent"); G.path([[-8, f(-8)], [8, f(8)], [8, far], [-8, far]], "shade", "side"); G.curve(f, F.solid ? "main" : "main dash"); G.dot(0, 0, "test", F.origin ? "" : "open"); },
+      say: (p, F) => [["line", "Boundary line: y = " + lin(p.m, p.b) + ". It is " + (F.solid ? "solid. Points on the line count." : "dashed. Points on the line do not count.")],
+        ["side", "The shading is " + (F.above ? "above the line. There y is bigger." : "below the line. There y is smaller.")],
+        ["test", F.on ? "(0, 0) is on the boundary line. Use another test point." : "Test (0, 0): 0 " + FAM.halfplane.SYM[p.sym] + " " + num(p.b) + " is " + (F.origin ? "true. So (0, 0) is shaded." : "false. So (0, 0) is not shaded.")]]
+    },
+    lp: {   // linear programming: a fixed feasible region (opts.cons: ax + by <= c, with x and y at least 0) and the sliding line P = ax + by
+      view: (p, c) => mview(c),
+      key: () => "Shaded: the feasible region. Dashed gray: its edge lines. Solid: the line for your P. Dots: the corners.",
+      corners(c) { let poly = [[0, 0], [99, 0], [99, 99], [0, 99]]; c.opts.cons.forEach(q => { poly = clip(poly, q[0], q[1], q[2]); }); return poly; },
+      eq: p => [["main", "P = " + (p.a === 1 ? "" : num(p.a)) + "x + " + (p.b === 1 ? "" : num(p.b)) + "y = " + num(p.k)]],
+      facts(p, c) { const cs = FAM.lp.corners(c), vals = cs.map(q => p.a * q[0] + p.b * q[1]), best = Math.max(...vals), at = cs.filter((q, i) => near(vals[i], best));
+        return {a: p.a, b: p.b, k: p.k, best, touch: p.k <= best + 1e-9, atMax: near(p.k, best), atMin: p.k === 0, tie: at.length > 1, bx: at[0][0], by: at[0][1], cs, vals}; },
+      draw(p, G, F, c) { c.opts.cons.forEach(q => G.curve(x => (q[2] - q[0] * x) / q[1], "parent")); G.path(F.cs.concat([F.cs[0]]), "shade", "region");
+        G.curve(x => (p.k - p.a * x) / p.b, "main"); F.cs.forEach((q, i) => G.dot(q[0], q[1], "corner", near(F.vals[i], p.k) ? "" : "gray")); },
+      say(p, F) { const P = "The line P = " + num(p.k);
+        return [["corners", "At the corners: " + F.cs.map((q, i) => "(" + num(q[0]) + ", " + num(q[1]) + ") gives " + num(F.vals[i])).join(". ") + "."],
+          ["touch", !F.touch ? P + " has left the region. No allowed point gives that much." : F.atMin ? P + " touches the region only at (0, 0). That is the minimum." : !F.atMax ? P + " crosses the region. You can still do better."
+            : F.tie ? P + " lies along one edge. Every point on that edge gives the maximum." : P + " touches the region at one corner only: (" + num(F.bx) + ", " + num(F.by) + "). That is the maximum."]]; }
+    },
+    simple: {   // simple interest: A = P(1 + rt), a straight line
+      view: (p, c) => mview(c), f: p => t => p.P * (1 + p.r / 100 * t),
+      key: () => "Dashed gray: where the line started. Solid: the amount as the years go by. Dot: the year you picked.",
+      eq: p => [["main", "A = " + num(p.P) + "(1 + " + n4(p.r / 100) + " &middot; " + num(p.t) + ") = " + usd(p.P * (1 + p.r / 100 * p.t))]],
+      facts: p => ({P: p.P, r: p.r, t: p.t, I: p.P * p.r / 100 * p.t, A: p.P * (1 + p.r / 100 * p.t), year: p.P * p.r / 100}),
+      marks(p, G, F) { G.seg(p.t, 0, p.t, F.A, "guide", "up"); G.dot(0, p.P, "start", "gray"); G.dot(p.t, F.A, "pt"); },
+      say: (p, F) => [["int", "Interest: " + usd(p.P) + " &times; " + n4(p.r / 100) + " &times; " + num(p.t) + " = " + usd(F.I) + "."], ["year", "Each year adds the same " + usd(F.year) + ". So the graph is a straight line."],
+        ["fv", "Future value: " + usd(p.P) + " + " + usd(F.I) + " = " + usd(F.A) + "."]]
+    },
+    compound: {   // compound interest against simple interest. P is fixed ("set")
+      view: (p, c) => mview(c), A: (p, t) => p.P * Math.pow(1 + p.r / 100 / p.n, p.n * t),
+      key: p => "Solid: compound interest. Long dashes: simple interest at the same rate. Dashed gray: the " + usd(p.P) + " you start with.",
+      eq: p => [["main", "A = " + num(p.P) + "(1 + " + n4(p.r / 100) + (p.n === 1 ? "" : "/" + p.n) + ")<sup>" + (p.n === 1 ? "" : p.n + " &middot; ") + num(p.t) + "</sup> = " + usd(FAM.compound.A(p, p.t))]],
+      facts(p) { const A = FAM.compound.A(p, p.t), S = p.P * (1 + p.r / 100 * p.t); return {A, I: A - p.P, simple: S, extra: A - S, r: p.r, n: p.n, t: p.t, N: p.n * p.t}; },
+      draw(p, G, F) { G.hline(p.P, "parent", "parent"); G.curve(t => p.P * (1 + p.r / 100 * t), "two"); G.curve(t => FAM.compound.A(p, t), "main"); G.dot(p.t, F.simple, "s", "d2"); G.dot(p.t, F.A, "pt"); },
+      say: (p, F) => [["amt", "After " + num(p.t) + (p.t === 1 ? " year: " : " years: ") + usd(F.A) + "."], ["int", "Interest earned: " + usd(F.I) + "."],
+        ["simple", "Simple interest would give " + usd(F.simple) + ". Compounding adds " + usd(F.extra) + " more."], ["times", "Interest is added " + p.n + (p.n === 1 ? " time" : " times") + " a year. That is " + num(F.N) + " times in all."]]
+    },
+    annuity: {   // the future value of equal payments at the end of each year. PMT is fixed ("set")
+      view: (p, c) => mview(c), FV: (p, k) => p.PMT * (Math.pow(1 + p.r / 100, k) - 1) / (p.r / 100),
+      key: () => "Bars: the money in the account at the end of each year. Dashed gray: the money you put in yourself.",
+      eq: p => [["main", "FV = " + num(p.PMT) + " &middot; (" + n4(1 + p.r / 100) + "<sup>" + p.t + "</sup> " + MN + " 1) / " + n4(p.r / 100) + " = " + usd(FAM.annuity.FV(p, p.t))]],
+      facts(p) { const FV = FAM.annuity.FV(p, p.t), put = p.PMT * p.t; return {FV, put, int: FV - put, more: FV - put > put, r: p.r, t: p.t}; },
+      draw(p, G, F) { G.curve(x => p.PMT * x, "parent"); for (let k = 1; k <= p.t; k++) { const h = FAM.annuity.FV(p, k); G.path([[k - 0.4, 0], [k - 0.4, h], [k + 0.4, h], [k + 0.4, 0]], "main bar", "rect"); } G.dot(p.t, F.FV, "pt"); },
+      say: (p, F) => [["put", "You put in " + p.t + (p.t === 1 ? " payment" : " payments") + " of " + usd(p.PMT) + ". That is " + usd(F.put) + "."], ["fv", "Future value: " + usd(F.FV) + "."],
+        ["int", "Interest earned: " + usd(F.FV) + " " + MN + " " + usd(F.put) + " = " + usd(F.int) + "."]]
+    },
+    loan: {   // paying off a loan with equal monthly payments. PV is fixed ("set")
+      view: (p, c) => mview(c),
+      key: p => "Solid: what you still owe. Long dashes: what you have paid so far. Dashed gray: the " + usd(p.PV) + " you borrowed. Thick dashes: the interest.",
+      facts(p) { const i = p.r / 1200, N = 12 * p.t, raw = p.PV * i / (1 - Math.pow(1 + i, -N)), PMT = cents(raw), total = cents(PMT * N); return {PMT, N, total, int: total - p.PV, r: p.r, t: p.t, i, raw}; },
+      eq(p) { const F = FAM.loan.facts(p); return [["main", "PMT = " + num(p.PV) + " &middot; " + n4(F.i) + " / (1 " + MN + " " + n4(1 + F.i) + "<sup>" + MN + F.N + "</sup>) = " + usd(F.PMT)]]; },
+      draw(p, G, F) { const i = F.i; G.hline(p.PV, "parent", "parent"); G.curve(x => F.PMT * 12 * x, "two", 0, p.t); G.curve(x => { const g = Math.pow(1 + i, 12 * x); return p.PV * g - F.raw * (g - 1) / i; }, "main", 0, p.t);
+        G.seg(p.t, p.PV, p.t, F.total, "guide thick", "int"); G.dot(p.t, F.total, "paid", "d2"); G.dot(p.t, 0, "end"); },
+      say: (p, F) => [["pay", F.N + " payments of " + usd(F.PMT) + "."], ["total", "Total paid: " + F.N + " &times; " + usd(F.PMT) + " = " + usd(F.total) + "."], ["int", "Total interest: " + usd(F.total) + " " + MN + " " + usd(p.PV) + " = " + usd(F.int) + "."]]
+    },
+    dots: {   // a small data set as dots on a number line; one value moves. opts.kind: "center" (mean, median, mode) or "spread" (range, standard deviation of a sample)
+      view: (p, c) => Object.assign({y: [-1.7, 5.3], ys: 9, noy: true, ratio: 0.62}, c.opts.view),
+      key: (p, c) => "Open dots: the data. Filled dot: the value you move. Solid line: the mean. " + (c.opts.kind === "spread" ? "Shaded band: one standard deviation each way." : "Long dashes: the median.") + " Dashed gray: where the mean started.",
+      st(c, x) { const d = c.opts.data.concat([x]).sort((u, w) => u - w), n = d.length, sum = d.reduce((a, b) => a + b, 0), mean = sum / n, ss = d.reduce((a, b) => a + (b - mean) * (b - mean), 0), cnt = {};
+        d.forEach(v => { cnt[v] = (cnt[v] || 0) + 1; }); const top = Math.max(...Object.values(cnt)), modes = top < 2 ? [] : Object.keys(cnt).map(Number).filter(v => cnt[v] === top).sort((u, w) => u - w);
+        return {d, n, sum, mean, median: n % 2 ? d[(n - 1) / 2] : (d[n / 2 - 1] + d[n / 2]) / 2, ss, vari: ss / (n - 1), sd: Math.sqrt(ss / (n - 1)), range: d[n - 1] - d[0], modes, nmodes: modes.length}; },
+      facts(p, c) { const F = FAM.dots.st(c, p.x); F.x = p.x; F.gap = F.mean - F.median; return F; },
+      eq(p, c) { const F = FAM.dots.st(c, p.x); return c.opts.kind === "spread" ? [["main", "s " + eqs(F.sd)]] : [["main", "mean " + eqs(F.mean)], ["two", "median = " + num(F.median)]]; },
+      draw(p, G, F, c, p0) { const m0 = FAM.dots.st(c, p0.x).mean, seen = {}, put = (v, me) => { seen[v] = (seen[v] || 0) + 1; G.dot(v, seen[v] * 0.8 - 0.1, me ? "you" : "data", me ? "" : "open"); };
+        G.seg(m0, -0.4, m0, 5, "parent", "parent");
+        if (c.opts.kind === "spread") G.path([[F.mean - F.sd, 0], [F.mean - F.sd, 4.6], [F.mean + F.sd, 4.6], [F.mean + F.sd, 0]], "main bar", "band"); else G.seg(F.median, 0, F.median, 4.6, "two", "median");
+        G.seg(F.mean, 0, F.mean, 4.6, "main", "mean"); c.opts.data.forEach(v => put(v, false)); put(p.x, true); },
+      say(p, F, c) { const n = F.n, abt = v => isEq(v) ? "" : "about ";
+        if (c.opts.kind === "spread") return [["range", "Range: " + num(F.d[n - 1]) + " " + MN + " " + num(F.d[0]) + " = " + num(F.range) + "."], ["mean", "Mean: " + abt(F.mean) + num(F.mean) + "."],
+          ["vari", "Square each distance from the mean and add: " + abt(F.ss) + num(F.ss) + ". Divide by " + (n - 1) + ": the variance is " + abt(F.vari) + num(F.vari) + "."], ["sd", "Take the square root: s " + eqs(F.sd) + "."]];
+        return [["sum", "The " + n + " values add up to " + num(F.sum) + ". " + num(F.sum) + " &divide; " + n + " " + eqs(F.mean) + "."],
+          ["med", "In order: " + F.d.map(num).join(", ") + ". " + (n % 2 ? "The middle value is " + num(F.median) + "." : "The two middle values are " + num(F.d[n / 2 - 1]) + " and " + num(F.d[n / 2]) + ". Halfway between them is " + num(F.median) + ".")],
+          ["mode", F.nmodes === 0 ? "No mode. No value repeats." : F.nmodes === 1 ? "Mode: " + num(F.modes[0]) + ". It shows up most." : "Modes: " + F.modes.map(num).join(" and ") + "."]]; }
+    },
+    zline: {   // a z-score: how many standard deviations a value is from the mean. The mean m is fixed ("set")
+      view: (p, c) => Object.assign({y: [-0.62, 1.1], ys: 9, noy: true, nogrid: true, ratio: 0.5}, c.opts.view),
+      key: () => "Dashed gray: the mean. Thin lines: 1 and 2 standard deviations each way. Solid: from the mean to your value.",
+      facts: p => ({x: p.x, s: p.s, z: (p.x - p.m) / p.s, dist: p.x - p.m}),
+      eq: p => [["main", "z = (" + num(p.x) + " " + MN + " " + num(p.m) + ") / " + num(p.s) + " " + eqs((p.x - p.m) / p.s)]],
+      draw(p, G) { G.seg(p.m, -0.1, p.m, 1, "parent", "parent"); [-2, -1, 1, 2].forEach(k => G.seg(p.m + k * p.s, 0, p.m + k * p.s, 0.8, "guide", "sd")); G.seg(p.m, 0.4, p.x, 0.4, "main", "main"); G.dot(p.x, 0.4, "pt"); },
+      say(p, F) { const a = Math.abs(F.dist), w = F.dist > 0 ? "above" : "below";
+        return F.dist === 0 ? [["dist", num(p.x) + " is the mean."], ["z", "So z = 0."]] : [["dist", num(p.x) + " is " + num(a) + " " + w + " the mean, " + num(p.m) + "."],
+          ["z", "One standard deviation is " + num(p.s) + ". " + num(a) + " &divide; " + num(p.s) + " " + eqs(a / p.s) + ". So the value is " + (isEq(a / p.s) ? "" : "about ") + num(a / p.s) + " standard deviations " + w + " the mean."]]; }
+    },
+    hist: {   // a histogram of fixed data (opts.data, whole numbers from opts.lo to opts.hi) plus one value that moves; the class width changes
+      view: (p, c) => mview(c),
+      key: () => "Bars: how many values fall in each class. Dashed gray: the histogram at the start. Dot: your value.",
+      st(p, c) { const lo = c.opts.lo, k = Math.ceil((c.opts.hi - lo + 1) / p.w), f = Array(k).fill(0); c.opts.data.concat([p.x]).forEach(v => { f[Math.floor((v - lo) / p.w)]++; }); return {k, f}; },
+      facts(p, c) { const S = FAM.hist.st(p, c), top = Math.max(...S.f), j = Math.floor((p.x - c.opts.lo) / p.w); return {k: S.k, w: p.w, f: S.f, top, ntop: S.f.filter(v => v === top).length, jtop: S.f.indexOf(top), x: p.x, xj: j, xlo: c.opts.lo + j * p.w, n: c.opts.data.length + 1}; },
+      eq: (p, c) => [["main", FAM.hist.st(p, c).k + " classes, each " + p.w + " wide"]],
+      tops(p, c) { const S = FAM.hist.st(p, c), lo = c.opts.lo, out = [[lo - 0.5, 0]]; S.f.forEach((v, j) => { out.push([lo + j * p.w - 0.5, v], [lo + (j + 1) * p.w - 0.5, v]); }); out.push([lo + S.k * p.w - 0.5, 0]); return out; },
+      draw(p, G, F, c, p0) { const lo = c.opts.lo; G.path(FAM.hist.tops(p0, c), "parent"); F.f.forEach((v, j) => G.path([[lo + j * p.w - 0.5, 0], [lo + j * p.w - 0.5, v], [lo + (j + 1) * p.w - 0.5, v], [lo + (j + 1) * p.w - 0.5, 0]], "main bar", "rect")); G.dot(p.x, 0, "you"); },
+      say(p, F, c) { const lo = c.opts.lo, cl = j => (lo + j * p.w) + "&ndash;" + (lo + (j + 1) * p.w - 1);
+        return [["cls", "Class width " + p.w + ". The first class is " + cl(0) + ". There are " + F.k + " classes."], ["tall", F.ntop > 1 ? F.ntop + " bars tie for tallest. Each holds " + F.top + " values." : "The tallest bar is " + cl(F.jtop) + ". It holds " + F.top + " values."],
+          ["you", "Your value " + p.x + " is counted in the class " + cl(F.xj) + "."], ["all", "All the bars together hold " + F.n + " values."]]; }
+    },
+    /* ===================== phase 5B families (CMAT 110 first): a point on a curve, area, surplus, Lorenz curve ===================== */
+    slope: {   // a point that moves along a fixed curve: its value, the tangent line, rising or falling, the bend. opts.fn or the pick (through opts.fns) names the curve
+      T: (p, c) => SLF[c.opts.fns ? c.opts.fns[p.fn] : c.opts.fn],
+      view(p, c) { const T = FAM.slope.T(p, c); return Object.assign(T.money ? {xf: big, yf: big} : {}, T.v); },
+      key(p, c) { const T = FAM.slope.T(p, c), o = c.opts; return "Gray: the graph of " + T.nm + "." + (o.tan === false ? " Solid: from x up to your point." : " Solid: the tangent line at your point.") + (o.avg ? " Long dashes: the line from (0, 0) to your point." : "") + (T.ends ? " Thin lines: the ends of the interval." : ""); },
+      facts(p, c) { const T = FAM.slope.T(p, c), x = T.pi ? p.x * PI : p.x, y = T.f(x), F = {fn: p.fn || c.opts.fn, x, def: typeof y === "number" && isFinite(y)};
+        if (!F.def) return F;
+        F.y = Math.abs(y) < 1e-9 ? 0 : y; if (T.pw) F.piece = T.pw.findIndex(q => x >= q.a && x < q.b) + 1;
+        if (T.d) { const m = T.d(x), z = Math.abs(m) < 1e-9, l = T.d(x - 1e-4), r = T.d(x + 1e-4); F.slope = z ? 0 : m; F.up = z ? 0 : Math.sign(m); F.flat = z; F.top = z && l > 0 && r < 0; F.low = z && l < 0 && r > 0; }
+        if (T.d2) { const k = T.d2(x), z = Math.abs(k) < 1e-9; F.k = z ? 0 : k; F.bend = z ? 0 : Math.sign(k); F.inflect = z && T.d2(x - 1e-4) * T.d2(x + 1e-4) < 0; }
+        if (c.opts.avg) { F.avg = y / x; const g = F.slope - F.avg; F.avgUp = Math.abs(g) < 1e-9 ? 0 : Math.sign(g); }
+        if (T.ends) { const vs = T.ends.concat(T.crit || []).map(T.f); F.end = x === T.ends[0] || x === T.ends[1]; F.amax = y >= Math.max(...vs) - 1e-9; F.amin = y <= Math.min(...vs) + 1e-9; }
+        return F; },
+      eq(p, c) { const T = FAM.slope.T(p, c); return T.pw ? T.pw.map((q, i) => [i ? "two" : "main", T.nm + "(x) = " + q.eq + ", if " + q.when]) : [["main", T.eq]]; },
+      draw(p, G, F, c) { const T = FAM.slope.T(p, c), x = T.pi ? p.x * PI : p.x;
+        if (T.pw) T.pw.forEach((q, i) => { G.curve(q.f, "parent curve", q.a, q.b); if (i) { G.dot(q.a, T.pw[i - 1].f(q.a), "hole", "open"); G.dot(q.a, q.f(q.a), "start", "gray"); } });
+        else G.curve(T.f, "parent curve", T.ends ? T.ends[0] : T.lo, T.ends ? T.ends[1] : null, T.lo != null ? 1200 : 400);
+        if (T.ends) T.ends.forEach(u => G.vline(u, "asym", "end"));
+        if (!F.def) { G.dot(x, 0, "in", "open"); return; }
+        if (c.opts.tan === false) { G.seg(x, 0, x, F.y, "main", "up"); G.seg(0, F.y, x, F.y, "guide", "over"); } else G.curve(u => F.slope * (u - x) + F.y, "main");
+        if (c.opts.avg) G.seg(0, 0, x, F.y, "two", "avg");
+        G.dot(x, F.y, "pt"); },
+      say(p, F, c) { const T = FAM.slope.T(p, c), X = T.pi ? piS(p.x) : num(p.x), nm = T.nm, M = v => (isEq(v) ? "" : "about ") + usd(v), W = T.money ? T.what[0].toUpperCase() + T.what.slice(1) : nm;
+        if (!F.def) return [["val", nm + "(" + X + ") is not defined. " + T.undef]].concat(T.dom ? [["dom", T.dom]] : []);
+        const out = [["val", T.money ? "At " + X + " " + T.unit + ": " + nm + "(" + X + ") = " + M(F.y) + "." : nm + "(" + X + ") " + eqx(F.y) + "."]];
+        if (T.pw) out.push(["piece", "x = " + X + " is " + T.pw[F.piece - 1].say + ". So use the " + (F.piece === 1 ? "first" : "second") + " piece."]);
+        if (T.dom) out.push(["dom", T.dom]);
+        if (c.opts.tan === false) return out;
+        out.push(["slope", T.money ? "Marginal " + T.what + ": " + nm + "'(" + X + ") = " + M(F.slope) + "." : "Slope of the tangent line: " + nm + "'(" + X + ") " + eqx(F.slope) + "."]);
+        if (T.money) out.push(["next", F.flat ? "One more item hardly changes the " + T.what + "." : "One more item " + (F.up > 0 ? "adds about " + usd(F.slope) + " to the " : "takes about " + usd(-F.slope) + " away from the ") + T.what + "."]);
+        if (T.dt) out.push(["rule", "The rule gives " + nm + "'(x) = " + T.dt + "."]);
+        if (T.d2t) out.push(["rule2", "And " + nm + "''(x) = " + T.d2t + "."]);
+        out.push(["dir", F.flat ? "The tangent line is flat here. " + (F.top ? "This is a high point." : F.low ? "This is a low point." : "This is not a high or low point.") : W + " is " + (F.up > 0 ? "rising" : "falling") + " here."]);
+        if (c.opts.bend) out.push(["bend", nm + "''(" + X + ") " + eqx(F.k) + ". " + (F.bend > 0 ? "The graph bends up here, like a cup." : F.bend < 0 ? "The graph bends down here, like a cap." : F.inflect ? "The bend changes here. This is an inflection point." : "But the bend does not change here.")]);
+        if (c.opts.avg) out.push(["avg", "Average cost: " + nm + "(" + X + ")/" + X + " = " + M(F.avg) + " per item. That is the slope of the long-dashed line."],
+          ["cmp", F.avgUp === 0 ? "The next item costs the same as the average. Here the average cost is lowest." : "The next item costs " + (F.avgUp < 0 ? "less" : "more") + " than the average. So the average cost is going " + (F.avgUp < 0 ? "down." : "up.")]);
+        if (T.ends) out.push(["end", F.end ? "x = " + X + " is an end of the interval. Check its value too." : "x = " + X + " is inside the interval."]);
+        return out; }
+    },
+    area: {   // the integral of f from a to b. Area above the x-axis counts plus, below counts minus. opts.fn names the curve in ARF
+      T: (p, c) => ARF[c.opts.fns ? c.opts.fns[p.fn] : c.opts.fn], view: (p, c) => FAM.area.T(p, c).v,
+      key: (p, c) => FAM.area.T(p, c).key || "Gray: the graph of f. Red shading: area above the x-axis (it counts plus). Teal shading: area below the x-axis (it counts minus). Solid: the end, x = b.",
+      facts(p, c) { const T = FAM.area.T(p, c), a = p.a, b = p.b, zs = [a].concat(T.z.filter(z => z > a && z < b)).concat([b]); let A = 0, B = 0;
+        for (let i = 1; i < zs.length; i++) { const v = T.F(zs[i]) - T.F(zs[i - 1]); if (v > 0) A += v; else B -= v; }
+        const z = v => Math.abs(v) < 1e-9 ? 0 : v; return {fn: p.fn || c.opts.fn, a, b, plus: z(A), minus: z(B), int: z(A - B), tot: z(A + B), rate: T.f(b)}; },
+      eq(p, c) { const T = FAM.area.T(p, c); return [["main", "&int;<sub>" + num(p.a) + "</sub><sup>" + num(p.b) + "</sup> (" + T.ex + ") dx " + eqx(FAM.area.facts(p, c).int)]].concat(T.two ? [["two", T.two]] : []); },
+      draw(p, G, F, c) { const T = FAM.area.T(p, c), n = 240, g = T.g || (() => 0), xs = Array.from({length: n + 1}, (_, i) => T.log ? p.a * Math.pow(p.b / p.a, i / n) : p.a + (p.b - p.a) * i / n);
+        if (T.g) { const hi = xs.map(x => [x, Math.max(T.f(x), g(x))]), lo = xs.map(x => [x, Math.min(T.f(x), g(x))]).reverse();
+          if (p.b > p.a) { G.path(xs.map(x => [x, T.f(x) >= g(x) ? T.f(x) : g(x)]).concat(xs.map(x => [x, g(x)]).reverse()), "shade", "plus"); G.path(xs.map(x => [x, g(x) >= T.f(x) ? g(x) : T.f(x)]).concat(xs.map(x => [x, T.f(x)]).reverse()), "shade2", "minus"); }
+          G.curve(T.f, "parent curve"); G.curve(g, "parent curve"); G.seg(p.b, g(p.b), p.b, T.f(p.b), "main", "end"); G.dot(p.b, 0, "b"); return; }
+        const up = [[p.a, 0]], dn = [[p.a, 0]];
+        xs.forEach(x => { const y = T.f(x); up.push([x, Math.max(y, 0)]); dn.push([x, Math.min(y, 0)]); });
+        up.push([p.b, 0]); dn.push([p.b, 0]); if (p.b > p.a) { G.path(up, "shade", "plus"); G.path(dn, "shade2", "minus"); }
+        G.curve(T.f, "parent curve", null, null, T.log ? 1200 : null); G.seg(p.b, 0, p.b, T.f(p.b), "main", "end"); G.dot(p.b, 0, "b"); },
+      say(p, F, c) { const T = FAM.area.T(p, c);
+        if (T.w) return [["plus", F.plus ? T.w[0] + ": area " + eqx(F.plus) + "." : T.w[0] + ": no area yet."], ["minus", F.minus ? T.w[1] + ": area " + eqx(F.minus) + "." : T.w[1] + ": no area yet."],
+          ["int", "The integral of (top at the start " + MN + " other) is " + nn(F.plus) + " " + MN + " " + nn(F.minus) + " " + eqx(F.int) + "."], ["tot", "The area between the curves is " + nn(F.plus) + " + " + nn(F.minus) + " " + eqx(F.tot) + "."]];
+        return [["plus", F.plus ? "Above the x-axis: area " + eqx(F.plus) + ". It counts plus." : "No area above the x-axis."],
+          ["minus", F.minus ? "Below the x-axis: area " + eqx(F.minus) + ". It counts minus." : "No area below the x-axis."], ["int", "The integral is " + nn(F.plus) + " " + MN + " " + nn(F.minus) + " " + eqx(F.int) + "."]].concat(T.lim ? [["lim", T.lim]] : [])
+          .concat(T.ftc ? [["rate", "As b moves right, the integral changes at the rate f(" + num(p.b) + ") " + eqx(T.f(p.b)) + ". That is the Fundamental Theorem."]] : []); }
+    },
+    surplus: {   // demand p = a - x and supply p = c + 0.5x (the lesson's curves are a = 10, c = 1). Consumers' and producers' surplus
+      view: () => ({x: [-0.7, 12.7], y: [-1.1, 16.5], xs: 2, ys: 2, names: ["x", "p"]}),
+      key: () => "Solid: demand. Long dashes: supply. Dashed gray: demand and supply at the start. Red: consumers' surplus. Teal: producers' surplus.",
+      facts(p) { const xe = (p.a - p.c) / 1.5, pe = p.c + 0.5 * xe; return {xe, pe, cs: xe * (p.a - pe) / 2, ps: xe * (pe - p.c) / 2}; },
+      eq: p => [["main", "Demand: p = " + num(p.a) + " " + MN + " x"], ["two", "Supply: p = " + (p.c ? num(p.c) + " + " : "") + "0.5x"]],
+      draw(p, G, F, c, p0) { G.curve(x => p0.a - x, "parent"); G.curve(x => p0.c + 0.5 * x, "parent");
+        G.path([[0, F.pe], [0, p.a], [F.xe, F.pe]], "shade", "cs"); G.path([[0, p.c], [0, F.pe], [F.xe, F.pe]], "shade2", "ps");
+        G.curve(x => p.a - x, "main"); G.curve(x => p.c + 0.5 * x, "two"); G.seg(0, F.pe, F.xe, F.pe, "guide", "price"); G.seg(F.xe, 0, F.xe, F.pe, "guide", "drop"); G.dot(F.xe, F.pe, "eq"); },
+      say: (p, F) => [["eq", "The curves cross at " + pt(F.xe, F.pe) + ". At a price of " + nn(F.pe) + " dollars, buyers want " + nn(F.xe) + " items, and sellers offer " + nn(F.xe) + "."],
+        ["cs", "Consumers' surplus: the red triangle. Its area is (1/2)(" + nn(F.xe) + ")(" + nn(p.a - F.pe) + ") = " + nn(F.cs) + " dollars."],
+        ["ps", "Producers' surplus: the teal triangle. Its area is (1/2)(" + nn(F.xe) + ")(" + nn(F.pe - p.c) + ") = " + nn(F.ps) + " dollars."]]
+    },
+    lorenz: {   // L(x) = x^k and the Gini index
+      view: () => ({x: [-0.1, 1.1], y: [-0.14, 1.1], xs: 0.25, ys: 0.25, square: true}),
+      key: () => "Dashed gray: the line of complete equality, y = x. Solid: the Lorenz curve. Shaded: the gap between them.",
+      facts: p => ({k: p.k, G: (p.k - 1) / (p.k + 1), half: Math.pow(0.5, p.k)}),
+      eq: p => [["main", "L(x) = x" + (p.k === 1 ? "" : "<sup>" + num(p.k) + "</sup>")]],
+      draw(p, G, F) { const pts = []; for (let i = 0; i <= 200; i++) pts.push([i / 200, Math.pow(i / 200, p.k)]);
+        G.curve(x => x, "parent", 0, 1); G.path(pts, "shade", "gap"); G.curve(x => Math.pow(x, p.k), "main", 0, 1); G.seg(0.5, 0, 0.5, F.half, "guide", "up"); G.dot(0.5, F.half, "half"); },
+      say: (p, F) => [["half", "The poorest half of the families earn " + (isEq(100 * F.half) ? "" : "about ") + pc(100 * F.half) + " of all the income."],
+        ["gini", "The shaded area is " + nn(F.G / 2) + ". Gini index: G = 2 &times; " + nn(F.G / 2) + " " + eqx(F.G) + "."],
+        ["mean", F.G === 0 ? "G = 0: every family earns the same share." : "The bigger the gap, the bigger G, and the less even the incomes."]]
+    },
+    /* ===================== phase 5B families (CMAT 112): numerical integration, solids, arc length, parametric, polar, series ===================== */
+    numint: {   // Midpoint, Trapezoid and Simpson for 1/x on [1, 3] (the lesson's interval). The pick is the rule
+      f: x => 1 / x, view: () => ({x: [0.6, 3.4], y: [-0.15, 1.25], xs: 0.5, ys: 0.25}),
+      key: p => "Gray: y = 1/x. Shaded: the " + ({mid: "midpoint rectangles", trap: "trapezoids", simp: "parabola pieces"})[p.rule] + ", from x = 1 to x = 3.",
+      est(p) { const f = FAM.numint.f, h = 2 / p.n, x = i => 1 + i * h; let s = 0;
+        if (p.rule === "mid") for (let i = 0; i < p.n; i++) s += h * f(x(i + 0.5));
+        else if (p.rule === "trap") for (let i = 0; i < p.n; i++) s += h * (f(x(i)) + f(x(i + 1))) / 2;
+        else for (let i = 0; i < p.n; i += 2) s += h / 3 * (f(x(i)) + 4 * f(x(i + 1)) + f(x(i + 2)));
+        return s; },
+      facts(p) { const s = FAM.numint.est(p), e = Math.log(3); return {rule: p.rule, n: p.n, dx: 2 / p.n, est: s, err: Math.abs(s - e), over: s > e ? 1 : -1}; },
+      eq: p => [["main", ({mid: "M", trap: "T", simp: "S"})[p.rule] + "<sub>" + p.n + "</sub> = " + n4(FAM.numint.est(p))]],
+      draw(p, G) { const f = FAM.numint.f, h = 2 / p.n, x = i => 1 + i * h; G.curve(f, "parent curve");
+        if (p.rule !== "simp") for (let i = 0; i < p.n; i++) { const m = f(x(i + 0.5)); G.path(p.rule === "mid" ? [[x(i), 0], [x(i), m], [x(i + 1), m], [x(i + 1), 0]] : [[x(i), 0], [x(i), f(x(i))], [x(i + 1), f(x(i + 1))], [x(i + 1), 0]], "main bar", "rect"); }
+        else for (let i = 0; i < p.n; i += 2) { const a = x(i), m = x(i + 1), b = x(i + 2), q = u => f(a) * (u - m) * (u - b) / ((a - m) * (a - b)) + f(m) * (u - a) * (u - b) / ((m - a) * (m - b)) + f(b) * (u - a) * (u - m) / ((b - a) * (b - m)), pts = [[a, 0]];
+          for (let k = 0; k <= 24; k++) pts.push([a + (b - a) * k / 24, q(a + (b - a) * k / 24)]); pts.push([b, 0]); G.path(pts, "main bar", "piece"); } },
+      say: (p, F) => [["n", p.n + " strips. Each is " + n4(F.dx) + " wide."], ["est", "The estimate is " + n4(F.est) + "."], ["exact", "The exact value is ln 3 &asymp; 1.0986."],
+        ["err", "The estimate is " + n4(F.err) + (F.over > 0 ? " too big." : " too small.")]]
+    },
+    solid: {   // one slice of a solid, as a flat picture. opts.kind "disk": y = sqrt x on 0..4 spun about the x-axis; "shell": y = 2x - x^2 on 0..2 spun about the y-axis
+      view: (p, c) => c.opts.kind === "disk" ? {x: [-0.4, 4.4], y: [-2.6, 2.6], xs: 1, ys: 1} : {x: [-2.4, 2.4], y: [-0.5, 1.6], xs: 0.5, ys: 0.5},
+      key: (p, c) => c.opts.kind === "disk" ? "Gray: y = &radic;x and its mirror picture. Shaded: the solid from 0 to x. Solid line: the disk at x, seen from the side." : "Gray: y = 2x &minus; x<sup>2</sup> and its mirror picture. Shaded: the region from 0 to x. Solid line: the shell at x. Long dashes: the other side of the same shell.",
+      h: x => 2 * x - x * x,
+      facts(p, c) { const x = p.x; if (c.opts.kind === "disk") return {x, R: Math.sqrt(x), sq: x, vq: x * x / 2};
+        const h = FAM.solid.h(x); return {x, h, sq: 2 * x * h, vq: 2 * (2 * x * x * x / 3 - x * x * x * x / 4), tall: x === 1}; },
+      eq: (p, c) => [["main", c.opts.kind === "disk" ? "y = &radic;x from x = 0 to x = 4, spun about the x-axis" : "y = 2x &minus; x<sup>2</sup> from x = 0 to x = 2, spun about the y-axis"]],
+      draw(p, G, F, c) { const x = p.x, n = 120, pts = [];
+        if (c.opts.kind === "disk") { G.curve(Math.sqrt, "parent curve", 0, 4); G.curve(u => -Math.sqrt(u), "parent", 0, 4);
+          for (let i = 0; i <= n; i++) pts.push([x * i / n, Math.sqrt(x * i / n)]); for (let i = n; i >= 0; i--) pts.push([x * i / n, -Math.sqrt(x * i / n)]);
+          if (x > 0) G.path(pts, "shade", "done"); G.seg(x, -F.R, x, F.R, "main", "slice"); G.dot(x, F.R, "pt"); return; }
+        const h = FAM.solid.h; G.curve(h, "parent curve", 0, 2); G.curve(u => h(-u), "parent", -2, 0);
+        pts.push([0, 0]); for (let i = 0; i <= n; i++) pts.push([x * i / n, h(x * i / n)]); pts.push([x, 0]); if (x > 0) G.path(pts, "shade", "done");
+        G.seg(-x, 0, -x, F.h, "two", "mirror"); G.seg(x, 0, x, F.h, "main", "shell"); G.dot(x, F.h, "pt"); },
+      say(p, F, c) { const X = num(p.x);
+        if (c.opts.kind === "disk") return [["r", "At x = " + X + ", the radius is the height of the curve: &radic;" + X + " " + eqx(F.R) + "."],
+          ["slice", "The slice is a disk. Its area is &pi; times the radius squared: " + pin(F.sq) + "."], ["vol", "Adding the slices from 0 to " + X + " gives a volume of " + pin(F.vq) + "."]];
+        return [["r", "At x = " + X + ", the shell's radius is " + X + ". Its height is 2x &minus; x<sup>2</sup> " + eqx(F.h) + "."],
+          ["slice", "Cut open and laid flat, the shell is a thin slab: 2&pi; &times; radius &times; height = " + pin(F.sq) + ", times its thickness."], ["vol", "Adding the shells from 0 to " + X + " gives a volume of " + pin(F.vq) + "."]]; }
+    },
+    arclen: {   // the curve y = (2/3) x^(3/2) from 0 to 3 against n straight pieces. Exact length 14/3
+      f: x => 2 / 3 * Math.pow(x, 1.5), view: () => ({x: [-0.3, 3.3], y: [-0.4, 3.8], xs: 1, ys: 1}),
+      key: () => "Gray: the curve. Solid: the straight pieces. Dots: where the pieces meet the curve.",
+      facts(p) { const f = FAM.arclen.f, h = 3 / p.n; let s = 0; for (let i = 0; i < p.n; i++) s += Math.hypot(h, f((i + 1) * h) - f(i * h)); return {n: p.n, len: s, gap: 14 / 3 - s}; },
+      eq: () => [["main", "y = (2/3)x<sup>3/2</sup>, from x = 0 to x = 3"]],
+      draw(p, G) { const f = FAM.arclen.f, pts = []; for (let i = 0; i <= p.n; i++) pts.push([3 * i / p.n, f(3 * i / p.n)]); G.curve(f, "parent curve", 0, 3); G.path(pts, "main", "pieces"); pts.forEach(q => G.dot(q[0], q[1], "node")); },
+      say: (p, F) => [["n", p.n + (p.n === 1 ? " straight piece. Its length is " : " straight pieces. Their lengths add up to ") + n4(F.len) + "."], ["exact", "The exact arc length is 14/3 &asymp; 4.6667."], ["gap", "The pieces are " + n4(F.gap) + " shorter than the curve."]]
+    },
+    param: {   // a point moving along x = x(t), y = y(t). PF[opts.fn]; opts.pi: the slider holds t as a multiple of pi; opts.len: the length traveled
+      T: (p, c) => PF[c.opts.fn], view: (p, c) => FAM.param.T(p, c).v,
+      key: (p, c) => c.opts.len ? "Gray: the whole path. Solid: the part traveled since t = 0. Dot: the point at your t." : "Gray: the path. Solid: the tangent line at your point.",
+      facts(p, c) { const T = FAM.param.T(p, c), t = c.opts.pi ? p.t * PI : p.t, z = v => Math.abs(v) < 1e-9 ? 0 : v, dx = z(T.dx(t)), dy = z(T.dy(t));
+        return {t: p.t, X: z(T.x(t)), Y: z(T.y(t)), dx, dy, vert: dx === 0 && dy !== 0, flat: dy === 0 && dx !== 0, slope: dx === 0 ? null : dy / dx, lq: 2 * p.t}; },
+      eq: (p, c) => { const T = FAM.param.T(p, c); return [["main", "x = " + T.xt + ", y = " + T.yt]]; },
+      draw(p, G, F, c) { const T = FAM.param.T(p, c), t = c.opts.pi ? p.t * PI : p.t, path = (a, b) => Array.from({length: 241}, (_, i) => { const u = a + (b - a) * i / 240; return [T.x(u), T.y(u)]; });
+        G.path(path(T.t[0], T.t[1]), "parent curve", "parent");
+        if (c.opts.len) { if (t > 0) G.path(path(0, t), "main", "trace"); }
+        else if (F.vert) G.seg(F.X, G.y0, F.X, G.y1, "main", "main"); else G.curve(u => F.slope * (u - F.X) + F.Y, "main");
+        G.dot(F.X, F.Y, "pt"); },
+      say(p, F, c) { const T = FAM.param.T(p, c), tn = c.opts.pi ? piS(p.t) : num(p.t), out = [["pt", "t = " + tn + ": the point is " + pt(F.X, F.Y) + "."]];
+        if (c.opts.len) return out.concat([["speed", "Speed: &radic;((dx/dt)<sup>2</sup> + (dy/dt)<sup>2</sup>) = 2. The point moves 2 units for each 1 of t."], ["len", "Length traveled from t = 0: 2t = " + pin(F.lq) + "."]]);
+        return out.concat([["rates", "dx/dt = " + T.dxt + " " + eqx(F.dx) + ". dy/dt = " + T.dyt + " " + eqx(F.dy) + "."],
+          ["slope", F.vert ? "dx/dt = 0, so the tangent line is straight up and down." : F.flat ? "dy/dt = 0, so the tangent line is flat: dy/dx = 0." : "Slope: dy/dx = (dy/dt)/(dx/dt) " + eqx(F.slope) + "."]]); }
+    },
+    polar: {   // a point on the polar curve r = f(theta). The pick names the curve (POF); opts.area: the area swept so far
+      view: () => ({x: [-1.9, 2.4], y: [-1.6, 2.6], xs: 1, ys: 1, square: true}),
+      key: (p, c) => "Gray: the whole curve. Solid: the part traced from &theta; = 0." + ((c.opts || {}).area ? " Shaded: the area swept." : "") + " Dashed: the ray at your angle.",
+      facts(p) { const T = POF[p.fn], th = p.t * PI, z = v => Math.abs(v) < 1e-9 ? 0 : v, r = z(T.r(th)); return {fn: p.fn, t: p.t, r, X: z(r * Math.cos(th)), Y: z(r * Math.sin(th)), neg: r < 0, zero: r === 0, aq: T.A(th) / PI}; },
+      eq: p => [["main", "r = " + POF[p.fn].rt]],
+      draw(p, G, F, c) { const T = POF[p.fn], th = p.t * PI, pt = u => [T.r(u) * Math.cos(u), T.r(u) * Math.sin(u)], path = (a, b) => Array.from({length: 241}, (_, i) => pt(a + (b - a) * i / 240));
+        G.path(path(0, 2 * PI), "parent curve", "parent");
+        if ((c.opts || {}).area && th > 0) G.path([[0, 0]].concat(path(0, th)), "shade", "swept");
+        if (th > 0) G.path(path(0, th), "main", "trace");
+        G.seg(0, 0, 2.3 * Math.cos(th), 2.3 * Math.sin(th), "guide", "ray"); G.dot(F.X, F.Y, "pt"); },
+      say(p, F, c) { const out = [["r", "&theta; = " + piS(p.t) + ": r = " + POF[p.fn].rt.replace("&theta;", piS(p.t)) + " " + eqx(F.r) + "."], ["xy", "x = r cos(&theta;) " + eqx(F.X) + ", y = r sin(&theta;) " + eqx(F.Y) + "."],
+          ["sign", F.zero ? "r = 0. The point is at the center." : F.neg ? "r is negative. So the point is on the other side of the center from the ray." : "r is positive. The point is on the ray."]];
+        return (c.opts || {}).area ? out.concat([["area", "Area swept from &theta; = 0: (1/2)&int; r<sup>2</sup> d&theta; = " + pin(F.aq) + "."]]) : out; }
+    },
+    seqsum: {   // terms or partial sums against n. opts.kind: "pow" (a_n = r^n), "geo" (1 + r + r^2 + ...), "p" (1 + 1/2^p + 1/3^p + ...), "alt" (1 - 1/2 + 1/3 - ...)
+      view: (p, c) => ({pow: {x: [-0.6, 21], y: [-2.2, 2.2], xs: 5, ys: 1}, geo: {x: [-0.6, 21], y: [-0.7, 11], xs: 5, ys: 2}, p: {x: [-4, 104], y: [-0.5, 6.5], xs: 20, ys: 1}, alt: {x: [-0.6, 31], y: [-0.1, 1.1], xs: 5, ys: 0.25}})[c.opts.kind],
+      key: (p, c) => c.opts.kind === "pow" ? "Dots: the terms. Solid: the limit, when there is one. Dashed gray: the limit at the start." : c.opts.kind === "alt" ? "Dots: the partial sums. Solid: the sum, ln 2." : "Dots: the partial sums. Solid: the sum, when there is one. Dashed gray: the sum at the start.",
+      vals(p, c) { const k = c.opts.kind, out = []; let s = 0;
+        for (let j = 1; j <= p.n; j++) { if (k === "pow") { out.push(Math.pow(p.r, j)); continue; } s += k === "geo" ? Math.pow(p.r, j - 1) : k === "p" ? Math.pow(j, -p.p) : (j % 2 ? 1 : -1) / j; out.push(s); }
+        return out; },
+      lim(p, c) { const k = c.opts.kind; return k === "pow" ? (p.r > -1 && p.r < 1 ? 0 : p.r === 1 ? 1 : null) : k === "geo" ? (Math.abs(p.r) < 1 ? 1 / (1 - p.r) : null) : k === "p" ? (p.p > 1 ? ZETA[p.p] : null) : Math.LN2; },
+      facts(p, c) { const v = FAM.seqsum.vals(p, c), last = v[v.length - 1], L = FAM.seqsum.lim(p, c); return {r: p.r, p: p.p, n: p.n, last, S: last, an: last, conv: L != null, sum: L, gap: L == null ? null : Math.abs(last - L), err: L == null ? null : Math.abs(last - L), above: L != null && last > L ? 1 : 0}; },
+      eq(p, c) { const k = c.opts.kind; return [["main", k === "pow" ? "a<sub>n</sub> = (" + num(p.r) + ")<sup>n</sup>" : k === "geo" ? "1 + (" + num(p.r) + ") + (" + num(p.r) + ")<sup>2</sup> + (" + num(p.r) + ")<sup>3</sup> + &hellip;" : k === "p" ? "1 + 1/2<sup>" + num(p.p) + "</sup> + 1/3<sup>" + num(p.p) + "</sup> + &hellip;" : "1 &minus; 1/2 + 1/3 &minus; 1/4 + &hellip;"]]; },
+      draw(p, G, F, c, p0) { const L0 = FAM.seqsum.lim(p0, c); G.hline(L0, "parent", "parent"); if (F.conv) G.hline(F.sum, "main", "lim"); FAM.seqsum.vals(p, c).forEach((v, i) => G.dot(i + 1, v, "term")); },
+      say(p, F, c) { const k = c.opts.kind, n = p.n;
+        if (k === "pow") return [["an", "a<sub>" + n + "</sub> = (" + num(p.r) + ")<sup>" + n + "</sup> " + eqx(F.an) + "."],
+          ["lim", p.r === 1 ? "r = 1: every term is 1. The limit is 1." : F.conv ? "r is between " + MN + "1 and 1: the terms shrink to 0. The sequence converges to 0." : p.r === -1 ? "r = " + MN + "1: the terms flip between " + MN + "1 and 1. There is no limit." : "r is bigger than 1 or smaller than " + MN + "1: the terms grow without end. The sequence diverges."]]
+          .concat(F.conv ? [["dist", "Distance from the limit: " + eqx(F.gap) + "."]] : []);
+        const sums = ["sn", "The first " + n + (n === 1 ? " term adds" : " terms add") + " up to " + n4(F.S) + "."];
+        if (k === "alt") return [sums, ["err", "That is " + n4(F.err) + (F.above ? " above" : " below") + " ln 2 &asymp; 0.6931."], ["next", "The next term is 1/" + (n + 1) + " " + eqx(1 / (n + 1)) + ". The error is smaller than it."]];
+        if (k === "geo") return [sums, ["sum", F.conv ? "r is between " + MN + "1 and 1, so the series converges. Its sum is 1/(1 " + MN + " r) " + eqx(F.sum) + "." : "r is not between " + MN + "1 and 1. The terms do not shrink to 0, so the series diverges."]]
+          .concat(F.conv ? [["gap", "The partial sum is " + n4(F.gap) + (F.above ? " above" : " below") + " the sum."]] : []);
+        return [sums, ["sum", F.conv ? "p = " + num(p.p) + " is bigger than 1, so the series converges. Its sum is about " + n4(F.sum) + "." : "p = " + num(p.p) + " is not bigger than 1, so the series diverges. The sums keep growing."]]
+          .concat(F.conv ? [["gap", "The partial sum is " + n4(F.gap) + " below the sum."]] : []); }
+    },
+    taylor: {   // a power series cut off after n terms, against its function. The pick (or opts.fn) names it in TF; x is the point
+      T: (p, c) => TF[p.fn || c.opts.fn], view: (p, c) => FAM.taylor.T(p, c).v,
+      key: () => "Gray: the function. Solid: the polynomial. Dots: their values at your x.",
+      P: (T, n, x) => { let s = 0; for (let k = 0; k < n; k++) s += T.c(k) * Math.pow(x, T.pw(k)); return s; },
+      facts(p, c) { const T = FAM.taylor.T(p, c), P = FAM.taylor.P(T, p.n, p.x), f = T.f(p.x); return {fn: p.fn || c.opts.fn, n: p.n, x: p.x, P, f, err: Math.abs(P - f), conv: Math.abs(p.x) < T.R}; },
+      eq(p, c) { const T = FAM.taylor.T(p, c), term = k => { const a = T.pw(k), d = T.d ? T.d(k) : 1, xp = a === 0 ? "" : a === 1 ? "x" : "x<sup>" + a + "</sup>"; return a === 0 ? "1" : d === 1 ? xp : xp + "/" + d; };
+        return [["main", "P(x) = " + Array.from({length: p.n}, (_, k) => (k ? (T.c(k) < 0 ? " " + MN + " " : " + ") : (T.c(0) < 0 ? MN : "")) + term(k)).join("")], ["two", "f(x) = " + T.ft]]; },
+      draw(p, G, F, c) { const T = FAM.taylor.T(p, c); G.curve(T.f, "parent curve", null, null, 600); G.curve(x => FAM.taylor.P(T, p.n, x), "main", null, null, 600); G.seg(p.x, F.P, p.x, F.f, "guide", "gap"); G.dot(p.x, F.f, "f", "gray"); G.dot(p.x, F.P, "pt"); },
+      say(p, F, c) { const T = FAM.taylor.T(p, c);
+        return [["val", "At x = " + num(p.x) + ", the polynomial gives " + n4(F.P) + ". The function gives " + n4(F.f) + "."], ["err", "The error is " + n4(F.err) + "."],
+          ["conv", T.R === Infinity ? "This series works for every x. More terms get closer." : F.conv ? "x is between " + MN + "1 and 1, so the series converges here. More terms get closer." : "x is not between " + MN + "1 and 1, so the series diverges here. More terms do not help."]]; }
+    },
+    /* ===================== phase 5B families (CMAT 113): limits, logistic growth, populations in steps ===================== */
+    limit: {   // x creeps up on a from the left and from the right. LMF[opts.fn]; a piecewise function may have a slider k in its first piece
+      T: (p, c) => LMF[c.opts.fn], view: (p, c) => FAM.limit.T(p, c).v,
+      key: (p, c) => (FAM.limit.T(p, c).k ? "Long dashes: the graph. Dashed gray: the graph at the start." : "Gray: the graph.") + " Thin dashed line: x = a. Open dot: a point that is not on the graph. Solid: from x up to f(x).",
+      fn: (T, k) => T.pw ? (x => x < T.a ? T.pw[0].f(x, k) : T.pw[1].f(x, k)) : T.f,
+      facts(p, c) { const T = FAM.limit.T(p, c), f = FAM.limit.fn(T, p.k), a = T.a, y = f(p.x), fa = f(a), L = T.L(p.k), R = T.R(p.k), def = typeof y === "number" && isFinite(y), fdef = typeof fa === "number" && isFinite(fa);
+        return {x: p.x, k: p.k, side: Math.sign(+(p.x - a).toFixed(9)), dist: Math.abs(+(p.x - a).toFixed(9)), y, def, L, R, gap: L - R, lim: near(L, R) ? L : null, fdef, cont: fdef && near(L, R) && near(fa, L)}; },
+      eq(p, c) { const T = FAM.limit.T(p, c); return T.pw ? T.pw.map((q, i) => [i ? "two" : "main", "f(x) = " + q.eq(p.k) + ", if " + q.when]) : [["main", T.eq]]; },
+      draw(p, G, F, c, p0) { const T = FAM.limit.T(p, c), a = T.a, f = FAM.limit.fn(T, p.k), cls = T.k ? "two" : "parent curve";
+        if (T.k) { G.curve(x => T.pw[0].f(x, p0.k), "parent", null, a); G.curve(x => T.pw[1].f(x, p0.k), "parent", a, null); }
+        if (T.pw) { G.curve(x => T.pw[0].f(x, p.k), cls, null, a); G.curve(x => T.pw[1].f(x, p.k), cls, a, null); } else G.curve(f, "parent curve", null, null, 600);
+        G.vline(a, "asym", "at");
+        if (!F.fdef || !near(F.L, f(a))) G.dot(a, F.L, "hole", "open"); if (!F.fdef ? false : T.pw ? true : false) G.dot(a, f(a), "fa", "gray"); if (!F.fdef && !near(F.L, F.R)) G.dot(a, F.R, "hole", "open");
+        if (F.def) { G.seg(p.x, 0, p.x, F.y, "main", "up"); G.dot(p.x, F.y, "pt"); } else G.dot(p.x, 0, "in", "open"); },
+      say(p, F, c) { const T = FAM.limit.T(p, c), a = num(T.a), X = n4(p.x);
+        return [["val", F.def ? "f(" + X + ") = " + n4(F.y) + "." : "f(" + X + ") is not defined. " + T.why],
+          ["near", F.side === 0 ? "x is exactly " + a + "." : "x is " + n4(F.dist) + " to the " + (F.side < 0 ? "left" : "right") + " of " + a + "."],
+          ["lim", F.lim != null ? "From both sides, f(x) gets close to " + nn(F.L) + ". So the limit as x goes to " + a + " is " + nn(F.L) + "." : "From the left, f(x) gets close to " + nn(F.L) + ". From the right, it gets close to " + nn(F.R) + ". The sides do not agree, so there is no limit."],
+          ["fa", !F.fdef ? "f(" + a + ") is not defined. So f is not continuous at x = " + a + "." : "f(" + a + ") = " + nn(FAM.limit.fn(T, p.k)(T.a)) + ". " + (F.cont ? "It equals the limit, so f is continuous at x = " + a + "." : F.lim == null ? "But there is no limit, so f is not continuous at x = " + a + "." : "It is not the limit, so f is not continuous at x = " + a + ".")]]; }
+    },
+    logistic: {   // exponential growth N0 e^(rt) against logistic growth K/(1 + A e^(-rt)), A = (K - N0)/N0. N0 is fixed ("set")
+      view: () => ({x: [-0.8, 20.8], y: [-70, 1150], xs: 5, ys: 200, names: ["t", "N"]}),
+      key: () => "Solid: logistic growth. Long dashes: exponential growth. Dashed gray: the logistic curve at the start. Thin line: the carrying capacity K. Dot: where the logistic curve grows fastest.",
+      lg: p => t => p.K / (1 + (p.K - p.N0) / p.N0 * Math.exp(-p.r * t)),
+      facts(p) { const A = (p.K - p.N0) / p.N0; return {r: p.r, K: p.K, A, tstar: Math.log(A) / p.r, half: p.K / 2, peak: p.r * p.K / 4, texp: Math.log(p.K / p.N0) / p.r}; },
+      eq(p) { const F = FAM.logistic.facts(p); return [["main", "Logistic: N(t) = " + num(p.K) + "/(1 + " + num(F.A) + "e<sup>" + MN + num(p.r) + "t</sup>)"], ["two", "Exponential: N(t) = " + num(p.N0) + "e<sup>" + num(p.r) + "t</sup>"]]; },
+      draw(p, G, F, c, p0) { G.curve(FAM.logistic.lg(p0), "parent"); G.hline(p.K, "asym", "cap"); G.curve(t => p.N0 * Math.exp(p.r * t), "two"); G.curve(FAM.logistic.lg(p), "main"); G.dot(F.tstar, F.half, "fast"); },
+      say: (p, F) => [["cap", "The logistic curve levels off at K = " + num(p.K) + "."], ["fast", "It grows fastest when N = K/2 = " + num(F.half) + ". That happens at t " + eqx(F.tstar) + "."],
+        ["peak", "There the growth rate is rK/4 = " + num(F.peak) + " per unit of time."], ["exp", "The exponential curve never levels off. It passes " + num(p.K) + " at t " + eqx(F.texp) + "."]]
+    },
+    steps: {   // a population counted once a step: N(t+1) = R N(t) (pick "geo") or the Beverton-Holt model (pick "bh"). N0 and K are fixed ("set")
+      view: () => ({x: [-0.5, 12.5], y: [-18, 330], xs: 2, ys: 50, names: ["t", "N"]}),
+      key: () => "Dots and solid line: the population after each step. Dashed gray: the model at the start. Thin line: K = 100 (Beverton-Holt only).",
+      run(p) { const out = [p.N0]; for (let t = 1; t <= 12; t++) { const n = out[t - 1]; out.push(p.fn === "geo" ? p.R * n : p.R * n / (1 + (p.R - 1) / p.K * n)); } return out; },
+      facts(p) { const N = FAM.steps.run(p)[p.t]; return {fn: p.fn, R: p.R, t: p.t, N, dK: Math.abs(N - p.K)}; },
+      eq: p => [["main", "N<sub>t+1</sub> = " + coef(p.R) + "N<sub>t</sub>" + (p.fn === "geo" || p.R === 1 ? "" : "/(1" + plus((p.R - 1) / p.K, n4) + "N<sub>t</sub>)") + ", N<sub>0</sub> = " + num(p.N0)]],
+      draw(p, G, F, c, p0) { const v = FAM.steps.run(p).slice(0, p.t + 1), v0 = FAM.steps.run(Object.assign({}, p0, {fn: p.fn}));
+        G.path(v0.map((n, i) => [i, n]), "parent", "parent"); if (p.fn === "bh") G.hline(p.K, "asym", "cap"); if (p.t > 0) G.path(v.map((n, i) => [i, n]), "main thin", "main"); v.forEach((n, i) => G.dot(i, n, "pop")); },
+      say(p, F) { const dir = p.R > 1 ? "grows" : p.R < 1 ? "shrinks" : "stays the same";
+        return [["now", "After " + p.t + (p.t === 1 ? " step" : " steps") + ": N<sub>" + p.t + "</sub> " + eqx(F.N) + "."],
+          p.fn === "geo" ? ["rule", "Each step multiplies by R = " + num(p.R) + ". So N<sub>t</sub> = " + num(p.N0) + " &middot; " + num(p.R) + "<sup>t</sup>, and the population " + dir + " without end."]
+            : ["rule", p.R === 1 ? "R = 1, so N<sub>t+1</sub> = N<sub>t</sub>: every value is a fixed point, and the population stays the same." : "The fixed points are 0 and K = " + num(p.K) + ". " + (p.R > 1 ? "R is bigger than 1, so the population moves toward " + num(p.K) + "." : "R is less than 1, so the population moves toward 0.")]]; }
     }
   };
 
@@ -3442,7 +3994,7 @@ const LAB = (() => {
   const LABS = new Map();   // the labs that are on the page now, by their element
   function cfgOf(tid) { return typeof LAB_CFG === "object" && LAB_CFG ? LAB_CFG[tid] : null; }
   function vals(s, p) { if (s.by) return s.by[p[s.byKey]] || s.by[Object.keys(s.by)[0]]; if (s.values) return s.values; const out = []; for (let v = s.min; v <= s.max + 1e-9; v += s.step) out.push(+v.toFixed(6)); return out; }
-  function shown(s, v) { return s.unit === "pi" ? piS(v) : s.unit === "deg" ? num(v) + DG : s.show === "frac" ? frac(v) : s.show === "exact" ? exact(v) : num(v); }
+  function shown(s, v) { return s.unit === "usd" ? usd(v) : s.unit === "pct" ? pc(v) : s.show === "n4" ? n4(v) : s.unit === "pi" ? piS(v) : s.unit === "deg" ? num(v) + DG : s.show === "frac" ? frac(v) : s.show === "exact" ? exact(v) : num(v); }
   function need(x) { if (typeof x !== "string") return x; const m = /^(-?)(\d*)pi(?:\/(\d+))?$/.exec(x); return m ? (m[1] ? -1 : 1) * (m[2] ? +m[2] : 1) * PI / (m[3] ? +m[3] : 1) : x; }
   function met(goal, F) {
     return Object.keys(goal.need).every(k => { const w = need(goal.need[k]), v = F[k];
@@ -3483,11 +4035,11 @@ const LAB = (() => {
     const el = L.el, c = L.c, fam = L.fam, p = params(L), fig = el.querySelector(".labfig"); if (!fig) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, W = Math.max(240, Math.round(fig.clientWidth || 320)), v = fam.view(p, c);
     const vh = window.innerHeight || 800;   // on a short screen the graph is shorter, so the sliders stay in view under it
-    const H = v.square ? Math.round(Math.min(W, 460, Math.max(230, vh * 0.45))) : Math.round(Math.max(230, Math.min(W * (W < 480 ? 0.9 : 0.62), 440, vh * 0.42)));
+    const H = v.square ? Math.round(Math.min(W, 460, Math.max(230, vh * 0.45))) : Math.round(Math.max(v.ratio ? 150 : 230, Math.min(W * (v.ratio || (W < 480 ? 0.9 : 0.62)), 440, vh * 0.42)));
     L.w = W; const bar = document.getElementById("bar"); el.style.setProperty("--labtop", ((bar && bar.offsetHeight) || 0) + "px");
     const F = fam.facts(p, c), eqs = fam.eq(p, c), G = Graph(W, H, v, rem);
-    if (fam.draw) fam.draw(p, G, F, c);
-    else { G.curve(fam.parent ? fam.parent(p, c) : fam.f(L.p0, c), "parent", null, null, fam.dense, fam.pcorner && fam.pcorner(p, c)); G.curve(fam.f(p, c), "main", null, null, fam.dense, fam.corner && fam.corner(p, c)); if (fam.marks) fam.marks(p, G, F, c); }
+    if (fam.draw) fam.draw(p, G, F, c, L.p0);
+    else { G.curve(fam.parent ? fam.parent(p, c) : fam.f(L.p0, c), "parent", null, null, fam.dense, fam.pcorner && fam.pcorner(p, c)); G.curve(fam.f(p, c), "main", null, null, fam.dense, fam.corner && fam.corner(p, c)); if (fam.marks) fam.marks(p, G, F, c, L.p0); }
     fig.innerHTML = G.svg("Graph of " + txt(eqs.map(e => e[1]).join(" and ")));
     el.querySelector(".labeq").innerHTML = eqs.map(e => `<span class="leq ${e[0]}" data-eq="${e[0]}">${e[1]}</span>`).join("");
     const pk = typeof fam.pkey === "function" ? fam.pkey(p, c) : fam.pkey;
@@ -3762,13 +4314,13 @@ const TS = (() => {
     return s;
   }
   function enter(t) {   // before the sections are built: which view is this?
-    if (S.tscreen !== "start" && S.tscreen !== "sec" && S.tscreen !== "all") S.tscreen = (S.anchor > 0 || (S.jump && (S.jump.secKey || S.jump.ex != null))) ? "sec" : "start";
+    if (S.tscreen !== "start" && S.tscreen !== "sec" && S.tscreen !== "all" && S.tscreen !== "short") S.tscreen = (S.anchor > 0 || (S.jump && (S.jump.secKey || S.jump.ex != null))) ? "sec" : "start";
     if (S.tscreen === "start" && S.mode === "t" && store.get("onepage", 0)) S.tscreen = "all";   // a tutor who chose the one-page view keeps it
   }
   function place(t, secs) {   // after the sections are built: land on the right screen
     if (S.codeK) {   // opened by a screen code: its section number is from before the lab was put in (see SC_LAB)
-      const ck = S.codeK, L = labAt(secs); S.codeK = null;
-      if (ck.topic === t.id && S.tscreen === "sec") { S.anchor = L < 0 ? ck.k : ck.k === SC_LAB ? L : ck.k >= L ? ck.k + 1 : ck.k; if (ck.pi != null && secs[S.anchor]) S.sub = subFromCode(secs[S.anchor], ck.pi); }
+      const ck = S.codeK; S.codeK = null;
+      if (ck.topic === t.id && S.tscreen === "sec") { S.anchor = codeToSec(t.id, secs, ck.k); if (ck.pi != null && secs[S.anchor]) S.sub = subFromCode(secs[S.anchor], ck.pi); }
     }
     const j = S.jump;
     if (S.tscreen !== "all" && j && (j.secKey || j.ex != null)) {
@@ -3778,7 +4330,9 @@ const TS = (() => {
       S.jump = j.plan ? {plan: true} : null;
     }
     if (S.tscreen === "sec" && !secs[S.anchor]) S.tscreen = "start";
-    if (S.tscreen === "start") { S.anchor = 0; S.sub = 0; }
+    if (S.tscreen === "short" && !shortOf(t)) S.tscreen = "start";   // phase 5A: a topic with no key points has no short version
+    if (S.tscreen === "start" || S.tscreen === "short") { S.anchor = 0; S.sub = 0; }
+    if (S.tscreen === "short") S.tpart = "learn";
     if (S.tscreen === "sec") {
       fixPart(t, secs);
       const n = subCount(secs[S.anchor]);
@@ -3846,7 +4400,8 @@ const TS = (() => {
       return r >= GOAL ? r + " right. Keep going if you want." : r ? (GOAL - r) + " more right " + (GOAL - r === 1 ? "answer" : "answers") + " to meet the goal." : "Start with one problem. Goal: " + GOAL + " right."; }
     if (id === "lab") return "Move a slider. Watch the graph change.";
     if (id === "learn") { const w = partIdx(secs, id).reduce((a, i) => a + wordsOf(secs[i].html), 0), m = Math.max(1, Math.round(w / 130));   // 130 words a minute: a slow, careful read
-      return pl(n, "short lesson") + ". About " + m + " min to read."; }
+      const sv = menuOn() ? shortOf(t) : null;   // phase 5A: the short version comes first
+      return sv ? "Short version: " + shortMin(sv) + " min. Full lesson: about " + m + " min." : pl(n, "short lesson") + ". About " + m + " min to read."; }
     if (id === "examples") { const k = examplesOf(t).length; return pl(k, "example") + ", one step at a time."; }
     if (id === "mistakes") { const k = trapsOf(t).length; return pl(k, "mistake") + " students make."; }
     return "";
@@ -4007,8 +4562,175 @@ const TS = (() => {
     return `<div class="hstart"><button class="btn big primary hgo" data-act="topic" data-v="${pick.id}"><b>${word} &rarr;</b><span>Topic ${pick.num}. ${esc(stripTags(pick.title))}</span></button>
       <p class="scount">${why ? why + " " : ""}Or pick any topic from the list below.</p></div>` + readyCard(pick);
   }
-  function goPart(id) {
+  /* ------------------------------------------------------------------ phase 5A: the question first
+     Many practice prompts open with sentences that only say what a word means ("To maximize means to make as big as
+     possible."). qSplit() takes those sentences out of the prompt, so the question itself is what the student reads
+     first. qShow() puts them one tap under it ("What do these words mean? Tap to open."). No word is deleted. The stored
+     prompt (it.q) is not changed, so the checker reads the same text as before (it looks in it.q for "nearest cent").
+     The splitter is careful. A sentence moves only when it is sure to be a word meaning. A sentence with a digit, a
+     question mark, a money sign, a colon, typing help, a picture, a table or a math line of its own never moves. A
+     sentence that leans on the one before it ("It is called ...") moves only together with that one. If nothing is
+     sure, or fewer than Q_MIN words would move, the prompt stays as it is. */
+  /* QSPLIT-BEGIN (tools5a/q_check.js reads the code from here to QSPLIT-END and runs it on every practice prompt of all nine sites) */
+  const Q_MIN = 10;   // fewer words than this to move: the prompt stays as it is (the line of the fold is 8 words itself)
+  const Q_LABEL = "What do these words mean?", Q_TAP = "Tap to open.";
+  const Q_VERB = /^(Find|Solve|Write|Type|Give|Round|Use|Pick|Put|Choose|Graph|Sketch|Simplify|Evaluate|Compute|Calculate|Factor|Expand|Add|Subtract|Multiply|Divide|Show|Sort|Make|Start|Join|Do|Tell|Name|Decide|Determine|State|Convert|Change|Express|Describe|Explain|Estimate|Complete|Fill|Match|Check|Draw|Plot|List|Count|Read|Look|Let|Assume|Suppose|Treat|Picture|Enter|Leave|Keep|Include|Compare|Identify|Rewrite|Set|Take|Work|Apply|Combine|Reduce|Order|Arrange|Mark|Label|Select|Test|Try|Think|Note|Remember|Recall|Maximize|Minimize|Shade|Move|Say|Get|Call|Plug|Substitute|Differentiate|Integrate|Verify|Prove|Predict|Translate|Stop|Open|Tap|Cover|Answer|Finish|Build|Create|Place|Line|Group|Split|Cut|Drop|Raise|Lower|Turn|Flip|Swap|Cancel|Cross|Isolate|Clear|Distribute|Collect|Rationalize|Approximate|Measure|Locate|Mention|See|Notice|Watch|Imagine|Consider|Go|Follow|Repeat|Continue|Extend|Guess|Record|Report|Interpret|Classify|Analyze|Justify|Discuss|Define|Model|Assign|Represent|Organize|Tally|Total|Sum|Square|Cube|Double|Halve|Triple)\b/;
+  function qUnits(q) {   // the prompt as a row of pieces: sentences, and pictures, tables and math lines that stand alone. null: not sure
+    q = String(q == null ? "" : q);
+    const units = [], re = /\$\$[\s\S]*?\$\$|\\\$|\$(?:\\[\s\S]|[^$\\])*\$|<\/?([A-Za-z][A-Za-z0-9]*)[^<>]*>/g;
+    let txt = "", mask = "", at = 0, m;
+    const flush = () => {
+      if (!txt) return;
+      const ends = /[.?!]+["'\u201d\u2019)\]]*(?=\s+[A-Z"'\u201c\u2018(\u0001\u0002\u0003\d]|\s*$)/g; let a = 0, e;
+      const put = b => { if (b > a) { const s = txt.slice(a, b); units.push(s.trim() ? {s, k: mask.slice(a, b)} : {b: 2, s}); a = b; } };
+      while ((e = ends.exec(mask))) { const b = e.index + e[0].length; if (/(?:^|[^A-Za-z])(?:a\.m|p\.m|e\.g|i\.e|vs|etc|approx|Dr|Mr|Mrs|Ms|St|No)\.$/.test(mask.slice(a, e.index + 1))) continue; put(b); }
+      put(txt.length); txt = ""; mask = "";
+    };
+    while ((m = re.exec(q))) {
+      const tok = m[0], gap = q.slice(at, m.index);
+      txt += gap; mask += gap; at = re.lastIndex;
+      if (tok.slice(0, 2) === "$$") { flush(); units.push({b: 1, s: tok}); }
+      else if (tok.charAt(0) === "<") {
+        const name = m[1].toLowerCase();
+        if (/^(b|i|em|strong|kbd|code|sub|sup|span|u)$/.test(name)) { txt += tok; mask += "\u0002".repeat(tok.length); }
+        else if (name === "br") { flush(); units.push({b: 1, s: tok}); }
+        else if (/^(div|svg|table)$/.test(name) && tok.charAt(1) !== "/") {
+          const tag = new RegExp("<(/?)" + name + "\\b[^<>]*>", "gi"); tag.lastIndex = re.lastIndex; let depth = 1, x, end = -1;
+          while ((x = tag.exec(q))) { if (x[1]) { if (--depth === 0) { end = tag.lastIndex; break; } } else if (!/\/>$/.test(x[0])) depth++; }
+          if (end < 0) return null;
+          flush(); units.push({b: 1, s: q.slice(m.index, end)}); re.lastIndex = end; at = end;
+        } else return null;
+      }
+      else { txt += tok; mask += (tok === "\\$" ? "\u0003\u0003" : "\u0001".repeat(tok.length)); }
+    }
+    txt += q.slice(at); mask += q.slice(at); flush();
+    return units;
+  }
+  function qKind(u) {   // what one sentence is. hard: it never moves. def: it only says what a word means. ana: it leans on the sentence before it
+    const s = u.s, t = u.k.replace(/\u0001+/g, "M").replace(/\u0002+/g, "").replace(/\u0003+/g, "$").replace(/\s+/g, " ").trim();
+    const r = {t, hard: false, def: false, ana: false, back: false, lead: false, tail: false};
+    const count = c => t.split(c).length - 1;
+    r.hard = /\d/.test(s) || /[?<>=:;$]/.test(t) || s.indexOf("\\$") >= 0 || !/^(["\u201cA-Z]|M )/.test(t) || !/\.["\u201d]?$/.test(t) || count('"') % 2 === 1 || count("(") !== count(")") ||
+      count("\u201c") !== count("\u201d") || /\b(type|typed|round|rounded|exact|decimal|nearest|commas?|semicolons?|slash|negative|positive)\b/i.test(t);
+    r.back = /^(It|Its|That|This|These|Those|Such|They|Their|Then|So|Both|Each one|The answer|The rest|Later|But|And|Also|If so|If not|Here its)\b/.test(t) || /\bits (letter|name)\b/.test(t) ||
+      /^To [a-z]+ one\b/.test(t) || /\b(all|both|each|one|any|none) of (them|these|those)\b/.test(t) || /^Each [a-z]+ in it\b/.test(t) || /^(When|If) [^.]*, it is (an?|the)\b/.test(t) || /^Two or more used together\b/.test(t);   // a sentence that stays, and reads like this, needs the sentence before it
+    let own = t.replace(/\bcalled its\b/g, "called");   // "A score minus the mean is called its deviation": "its" points inside the sentence
+    if (/^(When|If) [^.]*, (that|it|then M) (is|are) called\b/.test(t)) own = own.replace(/\b(it|its|that)\b/g, "");
+    const pro = /\b(it|its|they|them|their|this|these|those|such)\b/i.exec(own);
+    r.ana = r.back || /\blike (this|that|these|those)\b/.test(t) || (!!pro && !/\b(that|whose|what|you|who|where|when)\b/.test(own.slice(0, pro.index)));
+    const obj = /\b(it|them)\b/.exec(own.replace(/\b(will|does|would|can|did) it take\b/g, ""));   // "names one number in it": the word "it" needs the sentence before
+    if (obj && !/\b(that|whose|what|you|who|where|when|if)\b/i.test(own.slice(0, obj.index))) r.back = true;
+    if (r.hard) return r;
+    const verb = Q_VERB.test(t);
+    const called = /\b(is|are) called (?!what\b)/.test(t) && !verb;
+    const means = /^To [a-z]+ means to [^.]+\.$/.test(t) || /^"[^"]+" means [^.]+\.?"?$/.test(t) || /^(The|A) [^.]*\b(bar|dot|number in front of a matrix letter)\b[^.]* means (divide|times)\.$/.test(t) ||
+      /^M means M times M\.$/.test(t) || /^M means "the sum of\."$/.test(t) || /^Evenly means [^.]+\.$/.test(t);
+    const stands = /^(Here )?M stands for (profit|cost|revenue)\.$/.test(t) || /^The letter M stands for (a number we do not know( yet)?|a missing number)\.$/.test(t) ||
+      /^Each letter stands for a number we do not know yet\.$/.test(t) || /^Here M and M are letters that stand for numbers\.$/.test(t);
+    const money = /^(Simple interest|Interest) is (extra money [^.]+|compounded when the bank also pays interest on interest it already added)\.$/.test(t) ||
+      /^A (lender|fee|loan|setup) is [^.]+\.$/.test(t) || /^The lender is the one who lends the money\.$/.test(t);   // money words that are explained with "is", not "is called"
+    r.def = called || means || stands || money;
+    // a sentence that only sets up the name in the next one ("One number tells about how far the values sit from the mean. It is called the standard deviation.")
+    r.lead = !r.def && (/^One number tells about how far the (values|scores) sit from the mean\.$/.test(t) || /^On a graph, the points that (fit|follow) every (constraint|limit) form an area\.$/.test(t) ||
+      /^Some math sentences use M, M, M, or M in place of M\.$/.test(t) || /^Add (all )?the values(,| and) (then )?divide by how many there are\.$/.test(t) ||
+      /^Top left times bottom right, minus top right times bottom left, gives one number\.$/.test(t));
+    r.tail = r.def && (/^(It|This|They|These) (is|are) called\b/.test(t) || /^(That|Such a|This|These) [a-z]+ (is|are) called\b/.test(t) || /^The answer is called\b/.test(t));   // the name that follows such a sentence
+    return r;
+  }
+  function qSplit(q) {   // {ask, lead} when some sentences are sure word meanings; null when the prompt stays as it is
+    const us = qUnits(q); if (!us) return null;
+    const n = us.length, K = us.map(u => u.b ? null : qKind(u)), fold = us.map(() => false);
+    const prev = i => { for (let j = i - 1; j >= 0; j--) if (us[j].b !== 2) return j; return -1; };   // the piece before, skipping bare spaces
+    const next = i => { for (let j = i + 1; j < n; j++) if (us[j].b !== 2) return j; return -1; };
+    for (let i = 0; i < n; i++) {
+      const k = K[i]; if (!k) continue;
+      const p = prev(i), pf = p >= 0 && fold[p], free = !k.ana || pf || p < 0;   // free: it does not lean on a sentence that stays
+      if (k.def && free) { fold[i] = true; continue; }
+      const j = next(i), kj = j >= 0 ? K[j] : null;
+      if (k.lead && free && kj && kj.tail) { fold[i] = true; fold[j] = true; i = j; continue; }
+      if (k.back && pf) for (let x = p; x >= 0 && fold[x]; x = prev(x)) { fold[x] = false; if (!K[x].ana) break; }   // a sentence that stays must not lean on one that moved
+    }
+    const words = h => (String(h).replace(/<[^>]+>/g, " ").replace(/\$\$[\s\S]*?\$\$|\\\$|\$[^$]*\$/g, " ").match(/[A-Za-z0-9\u00c0-\u024f'\u2019]+/g) || []).length;
+    const lead = us.filter((u, i) => fold[i]).map(u => u.s.trim()).join(" ");
+    let ask = "", gap = false;
+    us.forEach((u, i) => { if (fold[i]) { gap = true; return; } ask += (gap && ask && !/\s$/.test(ask) && !/^\s/.test(u.s) ? " " : "") + u.s; gap = false; });
+    ask = ask.trim();
+    const task = us.some((u, i) => !fold[i] && K[i] && (/\?/.test(K[i].t) || Q_VERB.test(K[i].t.replace(/^M /, ""))));   // the question itself must still be in view
+    if (!lead || !ask || !task || words(lead) < Q_MIN) return null;
+    return {ask, lead, fold, units: us};
+  }
+  /* QSPLIT-END */
+  function qShow(q, a) {   // the question as it is shown: Practice, "Try one more like this", exam practice, the ready check
+    let r = null; try { r = qSplit(q); } catch (e) { r = null; }
+    if (!r) return `<div class="q">${qTyping(q, a)}</div>`;
+    return `<div class="q">${qTyping(r.ask, a)}</div><details class="qmean"><summary><b>${Q_LABEL}</b> <span class="qmo">${Q_TAP}</span><span class="qmc">Tap to close.</span></summary><div class="qmin">${qTyping(r.lead, a)}</div></details>`;
+  }
+
+  /* ------------------------------------------------------------------ phase 5A: "Learn it" opens with the short version
+     The first Learn-it screen is "The short version": the key points of the topic's own Quick reference (everything
+     before "The 3 mistakes to watch for"). Nothing here is new math. Two buttons follow: go practice, or read the full
+     lesson. It is a screen of its own (S.tscreen "short"), not a section. So every section keeps its number, the list
+     of sections and "Read everything in order" are the same as before, and an old screen code opens the screen it
+     always did. The short version has its own number in a screen code: SC_SHORT (38), which no section uses. */
+  const SHORT_MAX = 140, SHORT_CUT = 120, WPM = 130;   // words: over SHORT_MAX the last points go under "more key points"; 130 words a minute is a slow, careful read
+  const SHORTS = Object.create(null);
+  const itemWords = it => typeof it === "string" ? wordsOf(it) : (it.blocks || []).reduce((m, x) => m + blockWords(x), 0);
+  function shortOf(t) {   // {show, more, words} for a topic that has key points; else null
+    if (!t || !t.id || isReviewId(t.id)) return null;
+    if (t.id in SHORTS) return SHORTS[t.id];
+    let r = null;
+    try {
+      const q = part(t, "quick"), all = q ? q.cards.flatMap(c => c.blocks || []) : [];
+      const stop = all.findIndex(b => b.t === "p" && /mistakes? to watch for/i.test(String(b.h || "").replace(/<[^>]+>/g, "")));
+      const key = (stop < 0 ? all : all.slice(0, stop)).filter(b => !b.aud), total = key.reduce((n, b) => n + blockWords(b), 0);
+      if (key.length && total >= 8) {
+        let show = key, more = [];
+        if (total > SHORT_MAX) {
+          show = []; let n = 0;
+          key.forEach(b => {
+            if (more.length) { more.push(b); return; }
+            const w = blockWords(b);
+            if (n + w <= SHORT_CUT) { show.push(b); n += w; return; }
+            if (b.t === "list" && !b.o && (b.items || []).length > 1) {   // a long list of points: the first ones stay (at least 3), the rest wait one tap away
+              const a = []; let i = 0;
+              for (; i < b.items.length; i++) { const wi = itemWords(b.items[i]); if (a.length >= 3 && n + wi > SHORT_CUT) break; a.push(b.items[i]); n += wi; }
+              show.push(Object.assign({}, b, {items: a}));
+              if (i < b.items.length) more.push(Object.assign({}, b, {items: b.items.slice(i)}));
+            } else if (!show.length) { show.push(b); n += w; } else more.push(b);
+          });
+        }
+        r = {show, more, words: show.reduce((n, b) => n + blockWords(b), 0)};
+      }
+    } catch (e) { r = null; }
+    return (SHORTS[t.id] = r);
+  }
+  const learnMin = secs => Math.max(1, Math.round(partIdx(secs, "learn").reduce((a, i) => a + wordsOf(secs[i].html), 0) / WPM));
+  const shortMin = sv => Math.max(1, Math.round(sv.words / WPM));
+  function shortPage(t, secs) {   // the whole screen
+    const sv = shortOf(t), o = {topic: t.id, tutor: S.mode === "t", compact: compactCourse(t.course)}, mins = shortMin(sv), full = learnMin(secs);
+    const hasPrac = partIdx(secs, "practice").length > 0, idx = partIdx(secs, "learn"), seen = tpGet(t.id).seen || {}, ns = idx.filter(i => seen[secs[i].key]).length;
+    const moreN = sv.more.reduce((n, b) => n + (b.t === "list" ? (b.items || []).length : 1), 0), menu = menuOn() ? "Topic menu" : "All sections";
+    return `<header class="thead slim"><h1 class="vh">${t.header.title}</h1>
+      <div class="snav"><button class="btn allsec" data-act="ts-start">&larr; ${menu}</button><p class="swhere"><span class="lg"><b>Topic ${t.num}</b> &middot; </span><b class="pw">Learn it</b></p></div>
+      ${hdr("topic", t)}</header>
+      <section class="tsec scard shortv" data-key="short"><h2 class="sh">The short version</h2>
+        <p class="shortlede">Read this first. It takes about ${mins} ${mins === 1 ? "minute" : "minutes"}. Then try a problem.</p>
+        <div class="minute">${renderBlocks(sv.show, o)}</div>
+        ${sv.more.length ? `<details class="shortmore"><summary>${moreN} more key ${moreN === 1 ? "point" : "points"}</summary><div class="minute">${renderBlocks(sv.more, o)}</div></details>` : ""}
+      </section>
+      ${hasPrac ? `<div class="shortgo"><button class="btn big primary shortp" data-act="ts-part" data-v="practice"><b>Go practice &rarr;</b><span>${partLine(t, secs, "practice")}</span></button></div>` : ""}
+      <nav class="sfoot" aria-label="Back and next"><button class="btn big bk" data-act="ts-start">&larr; ${menu}</button>
+        <button class="btn big nx${hasPrac ? "" : " primary"}" data-act="ts-full"><b>${ns && ns < idx.length ? "Keep reading" : "Read the full lesson"} &rarr;</b><span>${idx.length} short ${idx.length === 1 ? "lesson" : "lessons"}. About ${full} min.</span></button></nav>`;
+  }
+  function goShort() {   // open the short version of the topic on screen
+    if (P.item && (P.tries || P.result || P.shownSteps || S.pracSlot)) P.item = null;
+    S.pendingProb = null; S.tpart = "learn";
+    go("topic", {anchor: 0, tscreen: "short", sub: 0});
+  }
+
+  function goPart(id, full) {   // full: "Read the full lesson" on the short version
     const secs = S.pageSecs || [], idx = partIdx(secs, id); if (!idx.length) return;
+    if (id === "learn" && !full && menuOn() && shortOf(S.cache["data/" + S.topic + ".json"])) { goShort(); return; }   // phase 5A: Learn it opens with the short version
     let k = idx[0];
     if (id === "learn") { const seen = tpGet(S.topic).seen || {}, u = idx.find(i => !seen[secs[i].key]); if (u != null) k = u; }   // the first lesson not seen yet
     S.tpart = id; goScreen(k, 0, true);
@@ -4050,6 +4772,7 @@ const TS = (() => {
       ${hdr("topic", t)}</header>`;
   }
   function page(t, secs, parts) {   // the whole topic page in the one-screen view
+    if (S.tscreen === "short") return shortPage(t, secs);
     if (S.tscreen === "sec") {
       const k = S.anchor, s = secs[k], hasH = !!s.h || /^<h2 class="sh">/.test(s.html);
       return slimHead(t, secs) +
@@ -4062,7 +4785,7 @@ const TS = (() => {
   function allTop() {
     return `<div class="allbar"><p><b>Everything on one page.</b></p><button class="btn" data-act="ts-steps">Show one section at a time</button></div>`;
   }
-  function cls() { return S.tscreen === "all" ? " allpg" : " steps" + (S.tscreen === "sec" ? " secpg" : " startpg"); }
+  function cls() { return S.tscreen === "all" ? " allpg" : " steps" + (S.tscreen === "sec" ? " secpg" : S.tscreen === "short" ? " secpg shortpg" : " startpg"); }
   function mount(app, t, secs) {   // after the page is on screen: the small "2 of 4" stepper and the Back and Next buttons
     try { LAB.mount(app); } catch (e) { diag("The graph did not load: " + ((e && e.message) || e)); }
     if (S.tscreen !== "sec") return;
@@ -4081,6 +4804,7 @@ const TS = (() => {
     let back, next, fin = "";
     if (j > 0) back = `<button class="btn big bk" data-act="ts-go" data-v="${k}" data-sub="${j - 1}">&larr; Back</button>`;
     else if (prevK >= 0) back = `<button class="btn big bk" data-act="ts-go" data-v="${prevK}" data-sub="${Math.max(0, subCount(secs[prevK]) - 1)}">&larr; Back</button>`;
+    else if (mode === "learn" && shortOf(t)) back = `<button class="btn big bk" data-act="ts-short">&larr; Back</button>`;   // phase 5A: the short version is the screen before the first lesson
     else back = `<button class="btn big bk" data-act="ts-start">&larr; ${mode === "order" ? "Back" : "Topic menu"}</button>`;
     if (n > 1 && j < n - 1) next = `<button class="btn big primary nx" data-act="ts-go" data-v="${k}" data-sub="${j + 1}"><b>Next &rarr;</b><span>${word} ${j + 2} of ${n}</span></button>`;
     else if (nextK >= 0) next = `<button class="btn big primary nx" data-act="ts-go" data-v="${nextK}" data-sub="0"><b>Next &rarr;</b><span>${esc(secs[nextK].nav)}</span></button>`;
@@ -4176,8 +4900,28 @@ const TS = (() => {
      topic 63: a class screen (section 0 = the class home, 40-46 = a practice exam with no problem yet).
      section 39 (phase 2): the topic's "Move the graph" screen. It has a number of its own, so the numbers of the
        other sections are the same as before the labs were added. A code made by the older site still opens the same section. */
-  const SC_HOME = 63, SC_START = 47, SC_EXAM = 40, SC_LAB = 39;
+  const SC_HOME = 63, SC_START = 47, SC_EXAM = 40, SC_LAB = 39, SC_SHORT = 38;   // phase 5A: 38 is the short version of a topic's lessons
   const labAt = secs => secs.findIndex(x => x.key === "lab");
+  /* section 37 (phase 5): the "See it move" screen of a topic that had no moving picture before (CMAT 113 Topics 31
+     and 40). Like the lab, it has a number of its own, so a code made by the older site still opens the same section. */
+  const SC_SEE = 37, SC_LATE_SEE = ["cmat113-g31", "cmat113-g40"];
+  function lateSecs(tid, secs) {   // sections put in after codes were in use: [place on the page, number in the code]
+    const out = [], L = labAt(secs);
+    if (L >= 0) out.push([L, SC_LAB]);
+    if (SC_LATE_SEE.includes(tid)) { const v = secs.findIndex(x => x.key === "see"); if (v >= 0) out.push([v, SC_SEE]); }
+    return out;
+  }
+  function secToCode(tid, secs, k) {   // place on the page -> number in the code
+    const late = lateSecs(tid, secs), me = late.find(x => x[0] === k);
+    return me ? me[1] : k - late.filter(x => x[0] < k).length;
+  }
+  function codeToSec(tid, secs, c) {   // number in the code -> place on the page
+    const late = lateSecs(tid, secs), me = late.find(x => x[1] === c);
+    if (me) return me[0];
+    if (c === SC_LAB || c === SC_SEE) return c;   // the topic has no such section (as before)
+    for (let i = 0, n = -1; i < secs.length; i++) { if (late.some(x => x[0] === i)) continue; if (++n === c) return i; }
+    return c + late.length;
+  }
   const screenFields0 = screenFields;
   screenFields = function () {
     const ok = f => f.every((v, i) => Number.isInteger(v) && v >= 0 && v < SC_RADIX[i]) ? f : null;
@@ -4193,6 +4937,7 @@ const TS = (() => {
     if (!S.pageSecs) return null;
     const tc = SC_COURSES.indexOf(S.topic.slice(4, 7)), g = +S.topic.slice(9, 11);
     if (S.tscreen === "start") return ok([tc, g, SC_START >> 4, SC_START & 15, 0, 0]);
+    if (S.tscreen === "short") return ok([tc, g, SC_SHORT >> 4, SC_SHORT & 15, 0, 0]);
     const k = Math.max(0, S.anchor || 0), t = S.cache["data/" + S.topic + ".json"];
     if (k >= SC_EXAM) return null;
     let pt = 0, pi = Math.max(0, Math.min(SC_RADIX[5] - 1, subToCode(S.pageSecs[k], +S.sub || 0)));
@@ -4200,8 +4945,8 @@ const TS = (() => {
       pi = 0;
       if (P.item && P.tid === S.topic && t && t.bank) { const kk = t.bank.types.indexOf(P.item.type); if (kk >= 0 && kk < 7 && P.item.idx < SC_RADIX[5]) { pt = kk + 1; pi = P.item.idx; } }
     }
-    const L = labAt(S.pageSecs), kc = L < 0 ? k : k === L ? SC_LAB : k > L ? k - 1 : k;   // the number in the code (see SC_LAB)
-    if (kc >= SC_LAB && k !== L) return null;
+    const kc = secToCode(S.topic, S.pageSecs, k), late = lateSecs(S.topic, S.pageSecs).some(x => x[0] === k);   // the number in the code (see SC_LAB, SC_SEE)
+    if (kc >= SC_SEE && !late) return null;
     return ok([tc, g, kc >> 4, kc & 15, pt, pi]);
   };
   function openExam(course, bi, prob) {
@@ -4245,6 +4990,7 @@ const TS = (() => {
     if (k >= SC_EXAM && k < SC_START) { S.pendingProb = null; openExam(d.course, k - SC_EXAM, d.ptype >= 0 ? {tid: d.topic, ptype: d.ptype, pidx: d.pidx} : null); return ""; }
     S.pendingProb = d.ptype >= 0 ? {ptype: d.ptype, pidx: d.pidx} : null;
     if (k === SC_START) go("topic", {course: d.course, topic: d.topic, sec: 0, card: 0, anchor: 0, tscreen: "start", sub: 0});
+    else if (k === SC_SHORT && d.ptype < 0) { S.tpart = "learn"; go("topic", {course: d.course, topic: d.topic, sec: 0, card: 0, anchor: 0, tscreen: "short", sub: 0}); }
     else { S.codeK = {topic: d.topic, k, pi: d.ptype >= 0 ? null : d.pidx}; go("topic", {course: d.course, topic: d.topic, sec: 0, card: 0, anchor: k, tscreen: "sec", sub: d.ptype >= 0 ? 0 : d.pidx}); }   // place() turns the code's number into the section
     return "";
   };
@@ -4662,6 +5408,8 @@ const TS = (() => {
       case "fz": setFz(+v, el); break;
       case "ts-go": if (el.dataset.ord) S.tpart = "order"; goScreen(+v, +el.dataset.sub || 0, true); break;
       case "ts-part": goPart(v); break;
+      case "ts-full": goPart("learn", true); break;
+      case "ts-short": goShort(); break;
       case "ts-one": S.tpart = "one"; goScreen(+v, 0, true); break;
       case "ts-order": goOrder(); break;
       case "ts-next": pracNext(false); break;
@@ -4693,9 +5441,9 @@ const TS = (() => {
   });
 
   document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("tmmore")) S.moreOpen = e.target.open; }, true);
-  const api = {firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
+  const api = {q: qShow, firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
   /* Local testing only, like ?selftest=1: the test rig (p1.js) opens the page with ?p1test=1 to reach the counters. */
-  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
+  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
   return api;
 })();
 /* ===================================================================== boot */
