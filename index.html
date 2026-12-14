@@ -655,8 +655,8 @@ mjx-container > mjx-assistive-mml{max-width:100%}
 .nsec.seen::after{content:"\00a0\2713";color:var(--good);font-weight:700}
 .logo{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;line-height:0;max-width:340px}
 .logo img{display:block;width:100%;height:auto}
-.logo.side{margin:0 0 14px}
-.logo.home{margin:0 0 14px}
+.logo.logo-side{margin:0 0 14px}
+.logo.logo-home{margin:0 0 14px}
 @media (max-width:900px){
   .side{width:min(21rem,88vw)}
   .thead .hrow:not(:has(.btn:not(.gobk))),.expage .hrow{display:none}
@@ -2040,7 +2040,7 @@ function viewStart() {
   const toc = `<div class="toc">${groups.map(g => { const nd = g.topics.filter(x => done[x.id]).length;
     return `<div class="tocg"><p class="k">${esc(g.name)}${g.name === "Start from zero" ? "" : " topics"}${g.name === nb ? ` <span class="tag">Next exam</span>` : ""}</p><p class="small muted">${nd} of ${g.topics.length} done</p>
       <div class="tocl">${g.topics.map(x => `<button class="nch${done[x.id] ? " done" : ""}" data-act="topic" data-v="${x.id}"><b>${x.num}</b><span>${x.title}</span></button>`).join("")}</div>${EXAMPRAC.has(S.course) && /^Exam \d/.test(g.name) ? `<p style="margin:10px 0 0"><button class="btn" data-act="go-exam" data-v="${esc(g.name.replace(/ and Final$/, ""))}">Practice exam: ${esc(g.name.replace(/ and Final$/, ""))}</button></p>` : ""}</div>`; }).join("")}</div>`;
-  return `<section class="page">${TS.logo("home")}<header class="pzhero"><p class="ptag">${esc(c.code)} &middot; ${esc(c.name)}</p><h1>Start here</h1>
+  return `<section class="page"><header class="pzhero"><p class="ptag">${esc(c.code)} &middot; ${esc(c.name)}</p><h1>Start here</h1>
     <p class="lede">${t ? "This is the Tutor Website for " + esc(c.code) + ". Every topic shows the answers and a session plan." : "Lessons, videos, worked examples, and practice for every topic in " + esc(c.code) + "."}</p>${TS.hdr("class")}</header>
     ${TS.homeStart()}${EXAMPRAC.has(S.course) ? pzDash() : ""}${TS.homeLinks()}<h2 class="h2s">Every topic in ${esc(c.code)}</h2>${toc}${rvbox}${examBox(t)}<h2 class="h2s">How to use this site</h2>${how}</section>`;
 }
@@ -4127,7 +4127,7 @@ const TS = (() => {
 
   /* ------------------------------------------------------------------ the CAU Mathematics logo, always on a white plate */
   function logo(where) {
-    return `<span class="logo ${where}"><img src="${esc(fileURL("logo.png"))}" width="640" height="178" alt="Clark Atlanta University, Department of Mathematical Sciences"></span>`;
+    return `<span class="logo logo-${where}"><img src="${esc(fileURL("logo.png"))}" width="640" height="178" alt="Clark Atlanta University, Department of Mathematical Sciences"></span>`;
   }
 
   /* ------------------------------------------------------------------ one header block for every page

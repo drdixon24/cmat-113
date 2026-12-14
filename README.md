@@ -8,4 +8,4 @@ Address: https://drdixon24.github.io/cmat-113/
 
 The course sites (CMAT 104 to 113) are built from one shared source. Do not edit the files here by hand; changes are made in the source and published to each site.
 
-Site build: December 14, 2026, phase 5 (question first, short version, new slider graphs, CMAT 113 biology practice)
+Site build: December 14, 2026, phase 5 + logo fix (question first, short version, new slider graphs, CMAT 113 biology practice; one small logo in the menu)
