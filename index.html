@@ -3311,12 +3311,31 @@ const LAB = (() => {
     k13: {a: 1, k: 1, pw: [{f: (x, k) => x + k, eq: k => "x" + plus(k), when: "x &lt; 1"}, {f: x => x * x + 2, eq: () => "x<sup>2</sup> + 2", when: "x &ge; 1"}], L: k => 1 + k, R: () => 3, v: VX([-1.6, 3.6], [-3.5, 8], 1, 1)},
     sinc29: {a: 0, eq: "f(x) = sin(x)/x", f: x => x === 0 ? NaN : Math.sin(x) / x, L: () => 1, R: () => 1, why: "It is 0/0 there. L'Hopital's Rule: the limit of cos(x)/1 is 1.", v: VX([-4.3, 4.3], [-0.5, 1.3], 1, 0.25)}
   };
+  /* ---------- phase 5D (CMAT 106): degrees, roots, vectors */
+  const rd = d => d * PI / 180, sinD = d => Math.sin(rd(d)), cosD = d => Math.cos(rd(d)), z9 = v => Math.abs(v) < 1e-9 ? 0 : v;
+  const dg = v => num(v) + DG, eqd = v => eqx(v) + DG;   // "60&deg;", "&asymp; 48.59&deg;"
+  const angOf = (x, y) => { let t = Math.atan2(y, x) * 180 / PI; if (t < 0) t += 360; return Math.abs(t - 360) < 1e-9 ? 0 : z9(t); };   // 0 up to (not counting) 360
+  function sroot(n) { let k = 1; for (let f = 2; f * f <= n; f++) while (n % (f * f) === 0) { n /= f * f; k *= f; } return [k, n]; }   // sqrt(20) = 2 sqrt(5): [2, 5]
+  const rootTxt = n => { const r = sroot(n); return r[1] === 1 ? "= " + r[0] : (r[0] > 1 ? "= " + r[0] + RT + r[1] + " " : "") + "&asymp; " + num(Math.sqrt(n)); };
+  const pz = v => v < 0 ? "(" + num(v) + ")" : num(v);   // a negative number in a sum is put in parentheses
+  const vtxt = (a, b) => "&lang;" + num(a) + ", " + num(b) + "&rang;";
+  const im1 = b => (Math.abs(b) === 1 ? "" : num(Math.abs(b))) + "i";
+  const cxt = (a, b) => b === 0 ? num(a) : a === 0 ? (b < 0 ? MN : "") + im1(b) : num(a) + (b > 0 ? " + " : " " + MN + " ") + im1(b);   // 3 &minus; 4i, 2i, &minus;i
+  /* ---------- phase 5D (CMAT 111): more curves for the slope labs; Newton's method */
+  const n8 = v => { let s = (+v).toFixed(8); if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, ""); return (s === "-0" ? "0" : s).replace("-", MN); };   // 8 decimals, never "6.2e-7"
+  Object.assign(SLF, {
+    c3: {nm: "f", eq: "f(x) = x<sup>3</sup> &minus; 3x", f: x => x * x * x - 3 * x, d: x => 3 * x * x - 3, d2: x => 6 * x, dt: "3x<sup>2</sup> &minus; 3", d2t: "6x", v: VX([-2.6, 2.6], [-4.2, 4.2], 1, 1)},
+    box111: {nm: "V", eq: "V(x) = x(12 &minus; 2x)<sup>2</sup>, for 0 &le; x &le; 6", f: x => x * (12 - 2 * x) * (12 - 2 * x), d: x => (12 - 2 * x) * (12 - 6 * x),
+      dt: "(12 &minus; 2x)<sup>2</sup> + x &middot; 2(12 &minus; 2x)(&minus;2)", ends: [0, 6], crit: [2, 6], v: VX([-0.5, 6.5], [-14, 142], 1, 20)}
+  });
+  const NWF = {sq2: {f: x => x * x - 2, d: x => 2 * x, eq: "f(x) = x<sup>2</sup> &minus; 2", root: Math.SQRT2, rt: "&radic;2 &asymp; 1.41421356", v: VX([-0.4, 4.4], [-3, 16], 1, 2)}};
 
   /* ---------- the drawing board */
   let uid = 0;
   function Graph(W, H, v, rem) {
     const pad = 6, r2 = n => +n.toFixed(2); let pl = pad, pt0 = pad, pw = W - 2 * pad, ph = H - 2 * pad;
     if (v.square) { const s = Math.min(pw, ph); pl = (W - s) / 2; pt0 = (H - s) / 2; pw = ph = s; }
+    if (v.equal) { const u = Math.min(pw / (v.x[1] - v.x[0]), ph / (v.y[1] - v.y[0])), w2 = u * (v.x[1] - v.x[0]), h2 = u * (v.y[1] - v.y[0]); pl = (W - w2) / 2; pt0 = (H - h2) / 2; pw = w2; ph = h2; }
     const x0 = v.x[0], x1 = v.x[1], y0 = v.y[0], y1 = v.y[1], span = y1 - y0;
     const X = x => pl + (x - x0) / (x1 - x0) * pw, Y = y => pt0 + (y1 - y) / span * ph;
     const back = [], mid = [], top = [], cid = "labclip" + (++uid);
@@ -3987,6 +4006,134 @@ const LAB = (() => {
         return [["now", "After " + p.t + (p.t === 1 ? " step" : " steps") + ": N<sub>" + p.t + "</sub> " + eqx(F.N) + "."],
           p.fn === "geo" ? ["rule", "Each step multiplies by R = " + num(p.R) + ". So N<sub>t</sub> = " + num(p.N0) + " &middot; " + num(p.R) + "<sup>t</sup>, and the population " + dir + " without end."]
             : ["rule", p.R === 1 ? "R = 1, so N<sub>t+1</sub> = N<sub>t</sub>: every value is a fixed point, and the population stays the same." : "The fixed points are 0 and K = " + num(p.K) + ". " + (p.R > 1 ? "R is bigger than 1, so the population moves toward " + num(p.K) + "." : "R is less than 1, so the population moves toward 0.")]]; }
+    },
+    /* ===================== phase 5D families (CMAT 106): triangles, vectors and the complex plane, powers, arithmetic sequences ===================== */
+    tri: {   // a triangle from what is given. opts.kind: "asa" (angles A, B; side c), "ssa" (angle A, sides a, b: 0, 1 or 2 triangles), "sas" (sides b, c and the angle A between them), "right" (an angle; hypotenuse r), "legs" (the legs a, b)
+      view: (p, c) => Object.assign({equal: true, xs: 1, ys: 1}, ({asa: {x: [-1, 9], y: [-1, 9], ratio: 1}, ssa: {x: [-0.8, 12.8], y: [-0.8, 6.8], ratio: 0.56}, sas: {x: [-8.6, 8.6], y: [-0.8, 8.6], ratio: 0.56},
+        right: {x: [-0.3, 2.3], y: [-0.3, 2.3], xs: 0.5, ys: 0.5, ratio: 1}, legs: {x: [-0.8, 12.8], y: [-0.8, 12.8], xs: 2, ys: 2, ratio: 1}})[c.opts.kind]),
+      key: (p, c) => ({asa: "Solid: the triangle. Dashed gray: the line that side c lies on.", ssa: "Dashed gray: the base line. Solid: side b, from A to C. Long dashes: side a, swinging down from C. Thin dashes: the height h and the swing of side a.",
+        sas: "Solid: the triangle. Dashed gray: the line that side c lies on.", right: "Solid: the right triangle. Dashed gray: the line of the adjacent side.", legs: "Solid: the right triangle. Dashed gray: the line of leg a."})[c.opts.kind],
+      facts(p, c) { const k = c.opts.kind;
+        if (k === "asa") { const C = 180 - p.A - p.B, a = p.c * sinD(p.A) / sinD(C), b = p.c * sinD(p.B) / sinD(C); return {A: p.A, B: p.B, C, a, b, c: p.c, ab: near(a, b), pts: [[0, 0], [p.c, 0], [b * cosD(p.A), b * sinD(p.A)]]}; }
+        if (k === "ssa") { const h = p.b * sinD(p.A), cx = p.b * cosD(p.A), right = Math.abs(p.a - h) < 1e-9, d = p.a * p.a - h * h;
+          const xs = p.a < h - 1e-9 ? [] : right ? [cx] : p.a < p.b - 1e-9 ? [cx - Math.sqrt(d), cx + Math.sqrt(d)] : [cx + Math.sqrt(d)];
+          const B1 = right ? 90 : Math.asin(Math.min(1, p.b * sinD(p.A) / p.a)) * 180 / PI;
+          return {A: p.A, a: p.a, b: p.b, h, n: xs.length, right, xs, C: [cx, h], Bs: xs.length === 2 ? [B1, 180 - B1] : xs.length ? [B1] : []}; }
+        if (k === "sas") { const a2 = p.b * p.b + p.c * p.c - 2 * p.b * p.c * cosD(p.A), a = Math.sqrt(a2); return {A: p.A, b: p.b, c: p.c, a2: z9(a2), a, area: p.b * p.c * sinD(p.A) / 2, pts: [[0, 0], [p.c, 0], [p.b * cosD(p.A), p.b * sinD(p.A)]]}; }
+        if (k === "right") { const o = p.r * sinD(p.t), j = p.r * cosD(p.t); return {t: p.t, opp: o, adj: j, sin: sinD(p.t), cos: cosD(p.t), tan: sinD(p.t) / cosD(p.t), legsEq: near(o, j), pts: [[0, 0], [j, 0], [j, o]]}; }
+        const c2 = p.a * p.a + p.b * p.b, cc = Math.sqrt(c2); return {a: p.a, b: p.b, c2, c: cc, iso: p.a === p.b, whole: Number.isInteger(cc), pts: [[0, 0], [p.a, 0], [p.a, p.b]]}; },
+      eq(p, c) { const k = c.opts.kind, F = FAM.tri.facts(p, c);
+        if (k === "asa") return [["main", "a/sin A = b/sin B = c/sin C " + eqx(F.c / sinD(F.C))]];
+        if (k === "ssa") return [["main", "h = b sin A = " + num(p.b) + " sin " + dg(p.A) + " " + eqx(F.h)]];
+        if (k === "sas") return [["main", "a<sup>2</sup> = " + num(p.b) + "<sup>2</sup> + " + num(p.c) + "<sup>2</sup> " + MN + " 2(" + num(p.b) + ")(" + num(p.c) + ")cos " + dg(p.A) + " " + eqx(F.a2)]];
+        if (k === "right") return [["main", "&theta; = " + dg(p.t) + ": sin &theta; " + (exact(F.sin) === num(F.sin) ? eqx(F.sin) : "= " + exact(F.sin)) + ", cos &theta; " + (exact(F.cos) === num(F.cos) ? eqx(F.cos) : "= " + exact(F.cos))]];
+        return [["main", "c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> = " + p.a * p.a + " + " + p.b * p.b + " = " + F.c2]]; },
+      draw(p, G, F, c) { const k = c.opts.kind; G.seg(G.x0, 0, G.x1, 0, "parent", "parent");
+        if (k === "ssa") { const C = F.C; G.seg(0, 0, C[0], C[1], "main", "sideb"); G.seg(C[0], 0, C[0], C[1], "guide", "h");
+          const arc = []; for (let i = 0; i <= 120; i++) { const u = PI + PI * i / 120; arc.push([C[0] + p.a * Math.cos(u), C[1] + p.a * Math.sin(u)]); } G.path(arc, "guide", "swing");
+          F.xs.forEach((x, i) => { G.seg(C[0], C[1], x, 0, "two", "sidea" + i); G.dot(x, 0, "B" + i); }); G.dot(0, 0, "A"); G.dot(C[0], C[1], "C");
+          G.word(0, 0, "A", "start", -0.4); G.word(C[0], C[1], "C", "middle", -0.4); return; }
+        const P = F.pts; G.path(P.concat([P[0]]), "main", "tri"); ["A", "B", "C"].forEach((nm, i) => G.dot(P[i][0], P[i][1], nm));
+        if (k === "right" || k === "legs") { const q = (G.x1 - G.x0) * 0.04, x = P[1][0]; G.path([[x - q, 0], [x - q, q], [x, q]], "guide", "square"); }
+        else { G.word(P[0][0], P[0][1], "A", "end", -0.4); G.word(P[1][0], P[1][1], "B", "start", -0.4); G.word(P[2][0], P[2][1], "C", "middle", -0.4); } },
+      say(p, F, c) { const k = c.opts.kind;
+        if (k === "asa") return [["C", "C = 180" + DG + " " + MN + " " + dg(p.A) + " " + MN + " " + dg(p.B) + " = " + dg(F.C) + "."], ["a", "a = c sin A / sin C " + eqx(F.a) + "."], ["b", "b = c sin B / sin C " + eqx(F.b) + "."]];
+        if (k === "ssa") return [["n", F.n === 0 ? "a = " + num(p.a) + " is shorter than h. Side a cannot reach the base line: no triangle." : F.right ? "a = h: side a just touches the base line, at a right angle. One triangle." : F.n === 2 ? "a is longer than h but shorter than b. Side a reaches the line in two places: two triangles." : "a is at least as long as b. Side a reaches the line once on the right: one triangle."],
+          ["B", F.n === 0 ? "So there is no angle B." : F.n === 2 ? "B " + eqd(F.Bs[0]) + " or B " + eqd(F.Bs[1]) + "." : "B " + eqd(F.Bs[0]) + "."]];
+        if (k === "sas") return [["a", "a = " + RT + nn(F.a2) + " " + eqx(F.a) + "."]].concat(c.opts.area ? [["area", "Area = (1/2)bc sin A = (1/2)(" + num(p.b) + ")(" + num(p.c) + ") sin " + dg(p.A) + " " + eqx(F.area) + "."]] : [])
+          .concat([["kind", p.A === 90 ? "A = 90" + DG + ": cos A = 0, so a<sup>2</sup> = b<sup>2</sup> + c<sup>2</sup>. That is the Pythagorean theorem." : p.A < 90 ? "A is less than 90" + DG + ", so a<sup>2</sup> is less than b<sup>2</sup> + c<sup>2</sup>." : "A is more than 90" + DG + ", so a<sup>2</sup> is more than b<sup>2</sup> + c<sup>2</sup>."]]);
+        if (k === "right") return [["opp", "Opposite side = hypotenuse &times; sin &theta; = " + num(p.r) + " sin " + dg(p.t) + " " + eqx(F.opp) + "."], ["adj", "Adjacent side = hypotenuse &times; cos &theta; = " + num(p.r) + " cos " + dg(p.t) + " " + eqx(F.adj) + "."],
+          ["tan", "tan &theta; = opposite/adjacent " + (exact(F.tan) === num(F.tan) ? eqx(F.tan) : "= " + exact(F.tan)) + "."]];
+        return [["c", "c = " + RT + F.c2 + " " + rootTxt(F.c2) + "."], ["kind", F.iso ? "The legs are equal: a 45-45-90 triangle. So c = a" + RT + "2." : F.whole ? "c is a whole number." : "c is not a whole number."]]; }
+    },
+    vec: {   // opts.kind: "comp" (v = <a, b>), "sum" (u + v; v is fixed), "cx" (z = a + bi), "polar" (the point (r, theta); r may be negative)
+      view: (p, c) => Object.assign({equal: true, ratio: 1, xs: 1, ys: 1}, c.opts.kind === "polar" ? {x: [-3.6, 3.6], y: [-3.6, 3.6]} : c.opts.kind === "sum" ? {x: [-9, 9], y: [-9, 9], xs: 2, ys: 2} : {x: [-6.8, 6.8], y: [-6.8, 6.8], xs: 2, ys: 2}),
+      key: (p, c) => ({comp: "Solid: your vector. Dashed gray: the vector at the start.", cx: "Solid: from 0 to the point z. Dashed gray: z at the start.", sum: "Solid: u. Long dashes: v, put at the tip of u. Thick dashes: u + v. Dashed gray: v at the origin.",
+        polar: "Dashed gray: circles r = 1, 2, 3. Thin dashes: the ray at angle &theta;. Dot: the point (r, &theta;)."})[c.opts.kind],
+      facts(p, c) { const k = c.opts.kind;
+        if (k === "polar") { const X = z9(p.r * cosD(p.t)), Y = z9(p.r * sinD(p.t)); return {r: p.r, t: p.t, X, Y, neg: p.r < 0, quad: X > 0 && Y > 0 ? 1 : X < 0 && Y > 0 ? 2 : X < 0 && Y < 0 ? 3 : X > 0 && Y < 0 ? 4 : 0}; }
+        const a = k === "sum" ? p.a + p.vx : p.a, b = k === "sum" ? p.b + p.vy : p.b, mag = Math.hypot(a, b); return {a: p.a, b: p.b, rx: a, ry: b, mag, ang: mag ? angOf(a, b) : null}; },
+      eq(p, c) { const k = c.opts.kind, F = FAM.vec.facts(p, c);
+        return [["main", k === "comp" ? "v = " + vtxt(p.a, p.b) : k === "cx" ? "z = " + cxt(p.a, p.b) : k === "sum" ? "u + v = " + vtxt(p.a, p.b) + " + " + vtxt(p.vx, p.vy) + " = " + vtxt(F.rx, F.ry) : "(r, &theta;) = (" + num(p.r) + ", " + dg(p.t) + ")"]]; },
+      draw(p, G, F, c, p0) { const k = c.opts.kind;
+        if (k === "polar") { [1, 2, 3].forEach(r => G.path(Array.from({length: 121}, (_, i) => [r * Math.cos(i * PI / 60), r * Math.sin(i * PI / 60)]), "parent", "parent"));
+          G.seg(0, 0, 3.4 * cosD(p.t), 3.4 * sinD(p.t), "guide", "ray"); if (p.r) G.seg(0, 0, F.X, F.Y, "main", "main"); G.dot(F.X, F.Y, "pt"); return; }
+        if (k === "sum") { G.seg(0, 0, p.vx, p.vy, "parent", "parent"); G.seg(0, 0, p.a, p.b, "main", "u"); G.seg(p.a, p.b, F.rx, F.ry, "two", "v"); G.seg(0, 0, F.rx, F.ry, "guide thick", "res"); G.dot(F.rx, F.ry, "pt"); return; }
+        G.seg(0, 0, p0.a, p0.b, "parent", "parent"); G.seg(0, 0, p.a, p.b, "main", "main"); G.dot(p.a, p.b, "pt"); },
+      say(p, F, c) { const k = c.opts.kind, sq = "&radic;(" + pz(F.rx) + "<sup>2</sup> + " + pz(F.ry) + "<sup>2</sup>) " + eqx(F.mag), dir = F.mag === 0 ? "It has length 0, so it has no direction." : "Direction angle: &theta; " + eqd(F.ang) + ", measured counterclockwise from the positive x-axis.";
+        if (k === "polar") return [["xy", "x = r cos &theta; " + eqx(F.X) + ", y = r sin &theta; " + eqx(F.Y) + "."], ["names", "The same point is also (" + num(p.r) + ", " + dg(p.t + 360) + ") and (" + num(-p.r) + ", " + dg((p.t + 180) % 360) + ")."],
+          ["sign", p.r === 0 ? "r = 0: the point is the pole." : F.neg ? "r is negative: walk backward, through the pole, to the other side." : "r is positive: walk out along the ray."]];
+        if (k === "cx") return [["r", "|z| = " + sq + "."], ["ang", dir], ["trig", F.mag === 0 ? "z = 0 has no trigonometric form." : "Trigonometric form: z " + (isEq(F.mag) && isEq(F.ang) ? "= " : "&asymp; ") + num(F.mag) + "(cos " + num(F.ang) + DG + " + i sin " + num(F.ang) + DG + ")."]];
+        return [["mag", (k === "sum" ? "|u + v| = " : "|v| = ") + sq + "."], ["ang", dir]].concat(k === "sum" ? [["res", "Add the parts: " + num(p.a) + " + " + pz(p.vx) + " = " + num(F.rx) + " and " + num(p.b) + " + " + pz(p.vy) + " = " + num(F.ry) + "."]] : []); }
+    },
+    cpow: {   // powers of z = r(cos theta + i sin theta): DeMoivre's Theorem
+      view: () => ({x: [-3.2, 3.2], y: [-3.2, 3.2], xs: 1, ys: 1, equal: true, ratio: 1}),
+      key: () => "Dashed gray: the circle |z| = 1. Dots: z, z<sup>2</sup>, z<sup>3</sup>, &hellip;. Solid: from 0 to z<sup>n</sup>.",
+      facts(p) { const m = Math.pow(p.r, p.n), t = p.n * p.t, re = z9(m * cosD(t)), im = z9(m * sinD(t)); return {r: p.r, t: p.t, n: p.n, zmag: m, zang: ((t % 360) + 360) % 360, zre: re, zim: im}; },
+      eq: p => [["main", "z = " + num(p.r) + "(cos " + dg(p.t) + " + i sin " + dg(p.t) + ")"]],
+      draw(p, G, F) { G.path(Array.from({length: 121}, (_, i) => [Math.cos(i * PI / 60), Math.sin(i * PI / 60)]), "parent", "parent");
+        for (let k = 1; k <= p.n; k++) G.dot(Math.pow(p.r, k) * cosD(k * p.t), Math.pow(p.r, k) * sinD(k * p.t), k === p.n ? "pt" : "pow"); G.seg(0, 0, F.zre, F.zim, "main", "main"); },
+      say: (p, F) => [["pow", "z<sup>" + p.n + "</sup> = " + num(p.r) + "<sup>" + p.n + "</sup>(cos " + p.n + "&middot;" + dg(p.t) + " + i sin " + p.n + "&middot;" + dg(p.t) + ") = " + nn(F.zmag) + "(cos " + dg(F.zang) + " + i sin " + dg(F.zang) + ")."],
+        ["ab", "In a + bi form: z<sup>" + p.n + "</sup> " + (isEq(F.zre) && isEq(F.zim) ? "= " : "&asymp; ") + cxt(+(+F.zre).toFixed(2), +(+F.zim).toFixed(2)) + "."],
+        ["turn", "Each power turns " + dg(p.t) + " more and multiplies the length by " + num(p.r) + "."]]
+    },
+    arith: {   // an arithmetic sequence a_n = a1 + (n - 1) d and its partial sum
+      view: () => ({x: [-0.6, 12.8], y: [-27, 27], xs: 2, ys: 5}),
+      key: () => "Dots and solid line: the terms you have. Dashed gray: the sequence at the start.",
+      facts(p) { const an = p.a1 + (p.n - 1) * p.d; return {a1: p.a1, d: p.d, n: p.n, an, S: p.n * (p.a1 + an) / 2}; },
+      eq: p => [["main", "a<sub>n</sub> = " + num(p.a1) + " + (n " + MN + " 1)" + "(" + num(p.d) + ")"]],
+      draw(p, G, F, c, p0) { G.path(Array.from({length: 12}, (_, i) => [i + 1, p0.a1 + i * p0.d]), "parent", "parent"); const pts = Array.from({length: p.n}, (_, i) => [i + 1, p.a1 + i * p.d]);
+        if (p.n > 1) G.path(pts, "main thin", "main"); pts.forEach(q => G.dot(q[0], q[1], "term")); },
+      say: (p, F) => [["an", "a<sub>" + p.n + "</sub> = " + num(p.a1) + " + (" + p.n + " " + MN + " 1)(" + num(p.d) + ") = " + num(F.an) + "."],
+        ["S", "S<sub>" + p.n + "</sub> = " + p.n + "(a<sub>1</sub> + a<sub>" + p.n + "</sub>)/2 = " + p.n + "(" + num(p.a1) + " + " + pz(F.an) + ")/2 = " + nn(F.S) + "."],
+        ["d", p.d > 0 ? "d = " + num(p.d) + ": each term is " + num(p.d) + " more than the one before." : p.d < 0 ? "d = " + num(p.d) + ": each term is " + num(-p.d) + " less than the one before." : "d = 0: every term is the same."]]
+    },
+    /* ===================== phase 5D families (CMAT 111): Newton's method, linear approximation ===================== */
+    newton: {   // Newton's method: x(k+1) = x(k) - f(x(k))/f'(x(k)). NWF[opts.fn]; sliders: the start x0 and the number of steps n
+      T: (p, c) => NWF[c.opts.fn], view: (p, c) => FAM.newton.T(p, c).v,
+      key: () => "Gray: the graph of f. Solid: the tangent line at the last guess; the next step follows it. Long dashes: the steps so far, down each tangent line to the x-axis. Dots: x<sub>0</sub>, x<sub>1</sub>, x<sub>2</sub>, &hellip;",
+      run(p, c) { const T = FAM.newton.T(p, c), xs = [p.x0]; let stuck = false; for (let k = 0; k < p.n; k++) { const x = xs[k], s = T.d(x); if (Math.abs(s) < 1e-12) { stuck = true; break; } xs.push(x - T.f(x) / s); } return {xs, stuck}; },
+      facts(p, c) { const T = FAM.newton.T(p, c), R = FAM.newton.run(p, c), xn = R.xs[R.xs.length - 1]; return {x0: p.x0, n: p.n, xn, fx: T.f(xn), err: Math.abs(xn - T.root), stuck: R.stuck, steps: R.xs.length - 1}; },
+      eq: (p, c) => [["main", FAM.newton.T(p, c).eq]],
+      draw(p, G, F, c) { const T = FAM.newton.T(p, c), xs = FAM.newton.run(p, c).xs; G.curve(T.f, "parent curve");
+        for (let k = 0; k + 1 < xs.length; k++) { G.seg(xs[k], T.f(xs[k]), xs[k + 1], 0, "two", "tan"); G.seg(xs[k + 1], 0, xs[k + 1], T.f(xs[k + 1]), "guide", "up"); }
+        const xl = xs[xs.length - 1]; G.curve(u => T.f(xl) + T.d(xl) * (u - xl), "main"); xs.forEach(x => G.dot(x, 0, "xk")); G.dot(xl, T.f(xl), "pt"); },
+      say(p, F, c) { const T = FAM.newton.T(p, c), xs = FAM.newton.run(p, c).xs;
+        return [["list", xs.map((x, k) => "x<sub>" + k + "</sub> = " + n8(x)).join(", ") + "."],
+          ["stop", F.stuck ? "At x = " + num(xs[xs.length - 1]) + " the tangent line is flat. It never meets the x-axis, so Newton's method stops." : p.n === 0 ? "No steps yet." : "Each step goes down the tangent line to the x-axis."],
+          ["err", "f(x<sub>" + F.steps + "</sub>) = " + n8(F.fx) + ". The root is " + T.rt + ". x<sub>" + F.steps + "</sub> is off by " + n8(F.err) + "."]]; }
+    },
+    linapp: {   // the tangent line L at x = 4 as a stand-in for f(x) = sqrt x
+      view: () => ({x: [-0.5, 9.5], y: [-0.5, 3.8], xs: 1, ys: 1}),
+      key: () => "Gray: y = &radic;x. Solid: the tangent line L at x = 4. Thin dashes: the gap between them at your x.",
+      facts(p) { const f = Math.sqrt(p.x), L = 2 + (p.x - 4) / 4; return {x: p.x, f, L, err: Math.abs(L - f), dist: Math.abs(+(p.x - 4).toFixed(9))}; },
+      eq: () => [["main", "f(x) = &radic;x"], ["two", "L(x) = 2 + (1/4)(x &minus; 4)"]],
+      draw(p, G, F) { G.curve(x => x < 0 ? NaN : Math.sqrt(x), "parent curve", 0, null, 600); G.curve(x => 2 + (x - 4) / 4, "main"); G.seg(p.x, F.f, p.x, F.L, "guide", "gap"); G.dot(4, 2, "a", "gray"); G.dot(p.x, F.f, "f", "gray"); G.dot(p.x, F.L, "pt"); },
+      say: (p, F) => [["L", "The line gives L(" + n4(p.x) + ") = " + n4(F.L) + "."], ["f", "The true value is &radic;" + n4(p.x) + " = " + n4(F.f) + "."],
+        ["err", "The error is " + n4(F.err) + ". " + (F.dist === 0 ? "At x = 4 the line and the curve meet." : "The line is above the curve here.")]]
+    },
+    /* ===================== phase 5D families (CMAT 109): the number line, exponents ===================== */
+    nline: {   // two integers on a number line: order, absolute value, and a + b as a jump from a
+      view: () => ({x: [-12.6, 12.6], y: [-1.2, 1.8], xs: 2, ys: 9, noy: true, nogrid: true, ratio: 0.55}),
+      key: () => "Gray dot: a. Solid arrow: the jump of b. Red dot: where you land, a + b. Dashed gray: 0.",
+      facts: p => ({a: p.a, b: p.b, sum: p.a + p.b, lt: p.a < p.b, sameAbs: Math.abs(p.a) === Math.abs(p.b) && p.a !== p.b}),
+      eq: p => [["main", pz(p.a) + " + " + pz(p.b) + " = " + num(p.a + p.b)]],
+      draw(p, G, F) { G.seg(0, -0.5, 0, 1.2, "parent", "parent"); if (p.b) { G.seg(p.a, 0.7, F.sum, 0.7, "main", "jump"); G.seg(F.sum, 0.7, F.sum, 0, "guide", "down"); }
+        G.dot(p.a, 0, "a", "gray"); G.dot(F.sum, 0, "pt"); G.word(p.a, 0, "a", "middle", -0.5); },
+      say: (p, F) => [["order", p.a === p.b ? num(p.a) + " = " + num(p.b) + ": the same number." : num(Math.min(p.a, p.b)) + " is to the left of " + num(Math.max(p.a, p.b)) + ", so " + num(Math.min(p.a, p.b)) + " &lt; " + num(Math.max(p.a, p.b)) + "."],
+        ["abs", "|" + num(p.a) + "| = " + Math.abs(p.a) + " and |" + num(p.b) + "| = " + Math.abs(p.b) + ": how far each one is from 0."],
+        ["add", p.b === 0 ? "Adding 0 does not move you. You stay on " + num(p.a) + "." : "Start at " + num(p.a) + ". Move " + Math.abs(p.b) + (p.b > 0 ? " to the right" : " to the left") + ". You land on " + num(F.sum) + "."]]
+    },
+    power: {   // b to the power x: integer, negative and fraction exponents all sit on the curve y = b^x
+      view: (p, c) => Object.assign({x: [-3.4, 2.6], y: [-1.5, 28], xs: 1, ys: 5}, (c.opts || {}).view),
+      key: () => "Solid: y = b<sup>x</sup> for your base. Dashed gray: the curve at the start. Dot: your exponent.",
+      facts(p) { const v = Math.pow(p.b, p.x), r = ratio(p.x, 3); return {b: p.b, x: p.x, val: v, p: r[0], q: r[1]}; },
+      eq: p => [["main", p.b + "<sup>" + frac(p.x) + "</sup> " + eqx(Math.pow(p.b, p.x))]],
+      draw(p, G, F, c, p0) { G.curve(x => Math.pow(p0.b, x), "parent"); G.curve(x => Math.pow(p.b, x), "main"); G.seg(p.x, 0, p.x, F.val, "guide", "up"); G.dot(p.x, F.val, "pt"); },
+      say(p, F) { const b = p.b, x = p.x, R = ["the square root", "the cube root"][F.q - 2], root = F.q > 1 ? Math.pow(b, 1 / F.q) : null;
+        return [["val", b + "<sup>" + frac(x) + "</sup> " + eqx(F.val) + "."],
+          ["rule", x === 0 ? "Any base (except 0) to the power 0 is 1." : x < 0 ? "A negative exponent means 1 over: " + b + "<sup>" + frac(x) + "</sup> = 1/" + b + "<sup>" + frac(-x) + "</sup>." : F.q === 1 ? b + "<sup>" + x + "</sup> means " + x + (x === 1 ? " " + b + "." : " " + b + "s multiplied together.") : "The bottom of the exponent, " + F.q + ", means " + R + ". The top, " + Math.abs(F.p) + ", is the power."],
+          ["step", F.q > 1 ? "Here: " + R + " of " + b + " " + eqx(root) + ", and " + nn(root) + "<sup>" + Math.abs(F.p) + "</sup> " + eqx(Math.pow(root, Math.abs(F.p))) + (F.p < 0 ? ". Then 1 over it." : ".") : "Each step to the right multiplies by " + b + ". Each step to the left divides by " + b + "."]]; }
     }
   };
 
