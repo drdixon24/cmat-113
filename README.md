@@ -8,4 +8,4 @@ Address: https://drdixon24.github.io/cmat-113/
 
 The course sites (CMAT 104 to 113) are built from one shared source. Do not edit the files here by hand; changes are made in the source and published to each site.
 
-Site build: December 17, 2026, work receipts with sittings, the instructor and stamped Math Lab visits; live tutor codes; receipt reader
+Site build: December 17, 2026, work receipts with sittings, the instructor and stamped Math Lab visits; tutor ID and password stamps; receipt reader

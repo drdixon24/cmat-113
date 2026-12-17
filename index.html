@@ -987,7 +987,7 @@ details.drop>.dropin{grid-template-columns:minmax(0,1fr)}
 .vsok .wrmsg{margin:0}
 .livecode{font:700 2.6rem/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;white-space:nowrap}
 .livebar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:2px 0 8px}.livebar span{display:block;height:100%;background:var(--accent,#A6192E);transition:width 1s linear}
-input.tno{max-width:7em}.rdrule input[type=date]{width:auto;min-width:10.5em;max-width:none}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+input.tno{max-width:7em}.tidcode{display:inline-block;font-size:2rem;letter-spacing:.12em;padding:0 0 0 6px}.rdrule input[type=date]{width:auto;min-width:10.5em;max-width:none}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
 .tklist{display:block;width:100%;font:1.0625rem/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--pg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
 .rdsteps{padding-left:1.4em}
 .rdsteps li{margin:4px 0}
@@ -1954,7 +1954,7 @@ function renderSide() {
   if (S.mode !== "t") nav += navBtn("go-receipt", null, "My work receipt", S.view === "receipt") + navBtn("go-visit", null, "Math Lab visit", S.view === "visit");
   nav += navBtn("go-find", null, S.mode === "t" ? "A student brought a problem" : "Find my topic from a problem", S.view === "find");
   let tools = navBtn("go-code", null, S.mode === "t" ? "Open a student's screen" : "Share my screen with a tutor", S.view === "code", "nch rv");
-  if (S.mode === "t") tools += navBtn("go-prep", null, "Get ready for my shift", S.view === "prep", "nch rv") + navBtn("go-tcode", null, "My tutor code", S.view === "tcode" || S.view === "tkeys", "nch rv") + navBtn("go-rcheck", null, "Check a work receipt", S.view === "rcheck", "nch rv") + navBtn("go-reader", null, "Read a class of receipts", S.view === "reader", "nch rv");
+  if (S.mode === "t") tools += navBtn("go-prep", null, "Get ready for my shift", S.view === "prep", "nch rv") + navBtn("go-tcode", null, "Stamp a Math Lab visit", S.view === "tcode" || S.view === "tkeys", "nch rv") + navBtn("go-rcheck", null, "Check a work receipt", S.view === "rcheck", "nch rv") + navBtn("go-reader", null, "Read a class of receipts", S.view === "reader", "nch rv");
   let rvnav = "";
   const pracBtn = b => EXAMPRAC.has(S.course) && !q ? navBtn("go-exam", b, b === "Final" ? "Practice exam: the final" : "Practice exam: " + esc(b), S.view === "exam" && S.exam === b, "nch rv") : "";
   if (rv) {
@@ -4357,7 +4357,7 @@ const TS = (() => {
   }
   function homeLinks() {
     return S.mode === "t"
-      ? `<button class="bigact wrhome" data-act="go-tcode"><b>My tutor code</b><span>For stamping Math Lab visits. A new code every 2 minutes.</span></button>
+      ? `<button class="bigact wrhome" data-act="go-tcode"><b>Stamp a Math Lab visit</b><span>On the student's phone or laptop, with your tutor ID and password.</span></button>
          <button class="bigact wrhome" data-act="go-rcheck"><b>Check a work receipt</b><span>Paste a student's receipt. The site tells you if it matches its check code.</span></button>
          <button class="bigact wrhome" data-act="go-reader"><b>Read a class of receipts</b><span>For instructors: a whole class from Canvas at once.</span></button>`
       : `<button class="bigact wrhome" data-act="go-receipt"><b>My work receipt</b><span>Done for now? Get your work receipt.</span></button>
@@ -5478,29 +5478,31 @@ const TS = (() => {
   }
 
   /* ------------------------------------------------------------------ Dec 17: Math Lab visits and the tutor stamp
-     Each tutor has a tutor number from the Math Lab coordinator (01 to 99) and a tutor line made from their own password
-     (12 letters, the last one a check letter). On their own phone the tutor opens My tutor code: a live code of 8 digits,
-     the tutor number, then 5 digits made from the tutor line and the time, then a check digit (Luhn). It changes every
-     2 minutes. At the end of a visit the tutor types it on the student's device; the visit receipt names the tutor number
-     and gets a stamp made from that code and the receipt's words. The code stays in this page's memory only. Only someone
-     with the tutor lines can check a stamp: the receipt reader makes that tutor's codes for the minutes around the end of
-     the visit and makes the stamp again. A code seen by a student is no use a few minutes later. (His ask at 12:00.) */
-  const LIVE_SALT = "CAU-MATH-LAB-LIVE/v1/6e19b4", VS_SALT = "CAU-MATH-LAB-VISIT/v3/8b52e7", LIVE_STEP = 120000, LIVE_SLACK = 7;
+     His choice at 14:17: everything happens on the student's device. Each tutor has a tutor number from the Math Lab
+     coordinator and picks a password (10 or more letters and numbers). The website turns the number and the password into
+     a "tutor line" (12 letters, made with PBKDF2) and a tutor ID: the number and one check letter made from the line
+     (07K). At the end of a visit the tutor types the tutor ID, the password and the start time on the student's device;
+     the check letter catches a mistyped password on the spot. The stamp is made from the tutor line and the visit, and the
+     password and line are forgotten at once. Only someone with the tutor lines can check a stamp (the receipt reader). */
+  const VS_SALT = "CAU-MATH-LAB-VISIT/v4/e61d09", TUTOR_SALT = "CAU-MATH-LAB-TUTOR/v2/91f4ac", PW_ROUNDS = 300000;
   const chk = s => { let n = 7; for (let i = 0; i < s.length; i++) n += (i + 1) * SC_ALPHA.indexOf(s[i]); return SC_ALPHA[n % 31]; };
   const clean = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   function keyOK(s) { const k = clean(s); return k.length === 12 && [...k].every(c => SC_ALPHA.includes(c)) && chk(k.slice(0, 11)) === k[11] ? k : ""; }
-  function luhn(d) {   // the check digit for a string of digits
-    let sum = 0; for (let i = 0; i < d.length; i++) { let x = +d[d.length - 1 - i]; if (i % 2 === 0) { x *= 2; if (x > 9) x -= 9; } sum += x; }
-    return String((10 - sum % 10) % 10);
-  }
   const tutorNo = v => { const m = /^\s*(\d{1,2})\s*$/.exec(String(v == null ? "" : v)); return m && +m[1] >= 1 ? m[1].padStart(2, "0") : ""; };
-  function liveOK(s) { const d = String(s || "").replace(/\D/g, ""); return d.length === 8 && d.slice(0, 2) !== "00" && luhn(d.slice(0, 7)) === d[7] ? d : ""; }
-  function liveCode(key, no, step) {   // a tutor line, the tutor number and a 2-minute step -> that step's code
-    const h = sha256(utf8(LIVE_SALT + "\n" + key + "\n" + no + "\n" + step));
-    const n = (((h[0] << 24) >>> 0) + (h[1] << 16) + (h[2] << 8) + h[3]) % 100000, s = no + String(n).padStart(5, "0");
-    return s + luhn(s);
+  async function keyFromPw(no, pw) {   // the tutor number and password -> the tutor line's 12 letters
+    const enc = new TextEncoder(), salt = enc.encode(TUTOR_SALT + "\n" + no);
+    const base = await crypto.subtle.importKey("raw", enc.encode(String(pw)), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt, iterations: PW_ROUNDS}, base, 256));
+    let s = ""; for (let i = 0; i < 11; i++) s += SC_ALPHA[bits[i] % 31];
+    return s + chk(s);
   }
-  const liveFmt = c => c.slice(0, 2) + " " + c.slice(2, 5) + " " + c.slice(5);
+  const ID_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";   // letters only, so an ID never reads as a 3-digit number
+  const idLetter = key => ID_LETTERS[sha256(utf8("CAU-MATH-LAB-TUTOR-ID\n" + key))[0] % 23];
+  function tutorIdOK(v) {   // "07K", "7k", "07-K" -> {no: "07", L: "K"}
+    const m = /^\s*(\d{1,2})\s*-?\s*([A-Za-z])\s*$/.exec(String(v || "")); if (!m) return null;
+    const no = tutorNo(m[1]), L = m[2].toUpperCase(); return no && ID_LETTERS.includes(L) ? {no, L} : null;
+  }
+  const pwOK = pw => String(pw).length >= 10 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
   const dash3 = s => s.slice(0, 3) + "-" + s.slice(3);
   const dash4 = s => s.slice(0, 4) + "-" + s.slice(4, 8) + "-" + s.slice(8);
   /* Dec 17 13:11 (his go): the Canvas shells are already submitted. The Work Receipt assignments take pasted text and the
@@ -5509,7 +5511,7 @@ const TS = (() => {
      the times and the tutor number; the reader checks it with the tutor lines and adds up the hours. */
   const nameKey = s => { let t = String(s || ""); try { t = t.normalize("NFKC"); } catch (e) {} return t.toLowerCase().replace(/\s+/g, " ").trim(); };
   const visitRec = (cls, name, iso, a, b, no) => [cls, nameKey(name), iso, a, b, no].join("|");   // a, b: "HH:MM", 24-hour
-  const vsStamp = (code, rec) => code9(VS_SALT + "\n" + code + "\n" + rec);
+  const vsStamp = (key, rec) => code9(VS_SALT + "\n" + key + "\n" + rec);
   function hm(v) { const m = /^(\d{1,2}):(\d{2})/.exec(String(v || "")); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   const hmVal = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   const vAt = (iso, t) => new Date(iso + "T" + t + ":00");
@@ -5535,14 +5537,15 @@ const TS = (() => {
     const tutorPart = V ? `<div class="wrbox vsok"><p class="wrmsg ok">&#10003; Stamped by tutor ${esc(V.no)}: ${esc(clock(new Date(V.a)))} to ${esc(clock(new Date(V.b)))}.</p>
         <p>It is on your work receipt now.</p><button class="linkish" data-act="vs-again">Stamp another visit</button></div>`
       : `<div class="wrbox vstutor"><p class="wrlab">For the tutor</p>
-        <div class="wrfield"><label for="vscode">Tutor code: the 8 numbers on the tutor's phone</label>
-          <input class="search" id="vscode" type="text" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" placeholder="07 482 136"></div>
+        <div class="vstimes"><div class="wrfield"><label for="vsid">Tutor ID</label>
+          <input class="search tno" id="vsid" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="07K"></div>
+          <div class="wrfield"><label for="vspw">Tutor password</label><input class="search" id="vspw" type="password" maxlength="80" autocomplete="off"></div></div>
         <div class="vstimes"><div class="wrfield"><label for="vsa">The visit started at</label><input class="search" id="vsa" type="time" value=""></div>
           <div class="wrfield"><label for="vsb">The visit ended at</label><input class="search" id="vsb" type="time" value="${hmVal(now)}"></div></div>
         <button class="btn big primary" data-act="vs-stamp">Stamp this visit</button>
         <p class="wrmsg" id="vsmsg" role="status" aria-live="polite"></p></div>`;
     return `<section class="page wrpage vspage"><h1>Math Lab visit</h1>
-      <p class="lede">At the end of your visit, type your name, then hand your phone or laptop to your tutor. They stamp your visit. It goes on your work receipt by itself.</p>
+      <p class="lede">At the end of your visit, type your name, then hand your phone or laptop to your tutor. They stamp your visit right here. It goes on your work receipt by itself.</p>
       <div class="wrfield"><label for="wrname">Your name, the way it is in Canvas</label>
         <input class="search" id="wrname" type="text" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="First and last name"></div>
       ${secField()}
@@ -5554,12 +5557,15 @@ const TS = (() => {
     const nameEl = $("#wrname"); if (nameEl && document.activeElement !== nameEl) nameEl.value = wrName();
     const box = $("#vsallwrap"); if (box) box.innerHTML = allBox();
   }
-  function stampVisit() {
+  async function stampVisit() {
+    if (S.stamping) return;
     const msg = $("#vsmsg"), say = (t, cls) => { if (msg) { msg.className = "wrmsg " + (cls || "how"); msg.textContent = t; } };
     const name = normName(wrName());
     if (!/\S+ \S+/.test(name)) { say("First type your first and last name at the top, the way it is in Canvas."); const f = $("#wrname"); if (f) f.focus(); return; }
-    const code = liveOK(($("#vscode") || {}).value), a = hm(($("#vsa") || {}).value), b = hm(($("#vsb") || {}).value), now = new Date();
-    if (!code) { say("That code is not right. Look at the code on your tutor phone and type all 8 numbers again."); const f = $("#vscode"); if (f) f.focus(); return; }
+    const id = tutorIdOK(($("#vsid") || {}).value), pwEl = $("#vspw"), pw = pwEl ? pwEl.value : "";
+    const a = hm(($("#vsa") || {}).value), b = hm(($("#vsb") || {}).value), now = new Date();
+    if (!id) { say("Type the tutor ID: the tutor number and a letter, like 07K."); const f = $("#vsid"); if (f) f.focus(); return; }
+    if (!pw) { say("Type the tutor password."); if (pwEl) pwEl.focus(); return; }
     if (a == null || b == null) { say("Type the time the visit started and the time it ended."); return; }
     const base = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), A = base + a * 60000, B = base + b * 60000;
     if (B <= A) { say("The visit must end after it starts."); return; }
@@ -5570,89 +5576,51 @@ const TS = (() => {
     const before = myVisits(name).filter(v => v.iso === iso && !(v.a === aS && v.b === bS))
       .reduce((n, v) => { const x = vAt(v.iso, v.a).getTime(), y = vAt(v.iso, v.b).getTime(); return n + (Math.min(y, B) <= Math.max(x, A) ? y - x : 0); }, 0);   // earlier visits today that do not overlap this one
     if (before + (B - A) > 2 * 3600000) { say("That would be more than 2 hours today. Your other visits today: " + Math.round(before / 60000) + " minutes."); return; }
-    const no = code.slice(0, 2), st = vsStamp(code, visitRec(S.index[S.course].code, name, iso, aS, bS, no));
-    keepVisit({iso, a: aS, b: bS, no, st, n: nameKey(name)});
-    S.visitStamp = {no, a: A, b: B}; render();
+    S.stamping = true; say("Checking the password\u2026");
+    let key = "";
+    try { key = await keyFromPw(id.no, pw); } catch (e) { S.stamping = false; say("This web browser cannot stamp a visit. Use a recent Chrome, Edge, Safari or Firefox."); return; }
+    S.stamping = false; if (pwEl) pwEl.value = "";   // the password is never kept
+    if (idLetter(key) !== id.L) { say("That password does not match tutor ID " + id.no + id.L + ". Check the ID, then type the password again."); if (pwEl) pwEl.focus(); return; }
+    const st = vsStamp(key, visitRec(S.index[S.course].code, name, iso, aS, bS, id.no)); key = "";
+    keepVisit({iso, a: aS, b: bS, no: id.no, st, n: nameKey(name)});
+    S.visitStamp = {no: id.no, a: A, b: B}; render();
   }
-  /* The tutor side (Dec 17, his ask at 11:49): each tutor picks their own password. The website turns the tutor's name and
-     password into a "tutor line" (12 letters, made with PBKDF2, the last letter a check letter). The tutor sends the line,
-     never the password, to the Math Lab coordinator, who gives instructors the list of lines. In the lab the tutor types the
-     password on My tutor code and keeps the live code on the screen. Nothing is kept but the tutor's name and number, on the
-     tutor's own device; the tutor line itself stays in this page's memory until the tutor leaves the page. */
-  const TUTOR_SALT = "CAU-MATH-LAB-TUTOR/v1/3c9b52", PW_ROUNDS = 300000;
+  /* The tutor side: setting up the password and the tutor ID once, and a page that says how to stamp a visit, with a
+     check of the ID and password. Nothing is kept or sent. */
   const normName = s => String(s || "").replace(/\s+/g, " ").trim();
-  async function keyFromPw(name, pw) {
-    const enc = new TextEncoder(), salt = enc.encode(TUTOR_SALT + "\n" + normName(name).toLowerCase());
-    const base = await crypto.subtle.importKey("raw", enc.encode(String(pw)), "PBKDF2", false, ["deriveBits"]);
-    const bits = new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt, iterations: PW_ROUNDS}, base, 256));
-    let s = ""; for (let i = 0; i < 11; i++) s += SC_ALPHA[bits[i] % 31];
-    return s + chk(s);
-  }
-  let LIVE = null;   // {key, no, name} while My tutor code is on the screen; never stored
   function viewTcode() {
-    return `<section class="page rcpage"><p class="ptag">Tutor tools</p><h1>My tutor code</h1>
-      <p class="lede">Type your name, your tutor number and your tutor password. Your code shows here and changes every 2 minutes. Keep this page open while you tutor.</p>
-      <div class="wrfield"><label for="tname">Your name, the way you set it up</label>
-        <input class="search" id="tname" type="text" maxlength="60" autocomplete="name" spellcheck="false" placeholder="First and last name" value="${esc(String(store.get("tutor.name", "") || ""))}"></div>
-      <div class="wrfield"><label for="tno">Your tutor number (from the Math Lab coordinator)</label>
-        <input class="search tno" id="tno" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="07" value="${esc(String(store.get("tutor.no", "") || ""))}"></div>
-      <div class="wrfield"><label for="tpw">Your tutor password</label>
-        <input class="search" id="tpw" type="password" maxlength="80" autocomplete="current-password"></div>
-      <button class="btn big primary" data-act="tk-show">Show my code</button>
-      <div id="tkout" role="status" aria-live="polite"></div>
-      <div class="rcnote"><p><b>At the end of a visit:</b> on the student's phone or laptop, open <b>Menu</b>, then <b>Math Lab visit</b>. Type the 8 numbers on your screen and the time the visit started. A visit counts up to 2 hours a day.</p>
-        <p class="small muted">The code starts with your tutor number, so everyone can see whose stamp it is. It changes every 2 minutes, so a code someone sees cannot be used later. Your password is never kept or sent.</p>
-        <p><button class="linkish" data-act="go-tkeys">New tutor? Set up your tutor password.</button></p></div></section>`;
+    return `<section class="page rcpage"><p class="ptag">Tutor tools</p><h1>Stamp a Math Lab visit</h1>
+      <p class="lede">At the end of a visit, take the student's phone or laptop. You stamp the visit right there. You do not need your own phone.</p>
+      <ol class="rdsteps"><li>The student opens <b>Menu</b>, then <b>Math Lab visit</b>, and types their name.</li>
+        <li>You type your <b>tutor ID</b> (like 07K), your <b>tutor password</b>, and the time the visit started.</li>
+        <li>Tap <b>Stamp this visit</b>. The visit goes on the student's work receipt. A visit counts up to 2 hours a day.</li></ol>
+      <p class="small muted">If the phone asks to save your password, tap Never or Not now. The website never keeps or sends your password.</p>
+      <div class="wrbox"><p class="wrlab">Check your tutor ID and password</p>
+        <div class="vstimes"><div class="wrfield"><label for="tid">Tutor ID</label><input class="search tno" id="tid" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="07K"></div>
+        <div class="wrfield"><label for="tpw">Tutor password</label><input class="search" id="tpw" type="password" maxlength="80" autocomplete="current-password"></div></div>
+        <button class="btn primary" data-act="tk-show">Check</button>
+        <div id="tkout" role="status" aria-live="polite"></div></div>
+      <p><button class="linkish" data-act="go-tkeys">New tutor, or forgot your password? Set up your tutor password.</button></p></section>`;
   }
   async function showTcode() {
-    const out = $("#tkout"), name = normName(($("#tname") || {}).value), pw = ($("#tpw") || {}).value || ""; if (!out) return;
-    if (!name || !pw) { out.innerHTML = `<div class="rcres warn"><p class="rcstat">Type your name and your password.</p></div>`; return; }
-    const no = tutorNo(($("#tno") || {}).value);
-    if (!no) { out.innerHTML = `<div class="rcres warn"><p class="rcstat">Type your tutor number, 01 to 99.</p><p>The Math Lab coordinator gives you your number.</p></div>`; return; }
-    out.innerHTML = `<div class="rcres"><p>Working it out&#8230;</p></div>`;
-    store.set("tutor.name", name); store.set("tutor.no", no);
-    let k = ""; try { k = await keyFromPw(name, pw); } catch (e) { out.innerHTML = `<div class="rcres bad"><p class="rcstat">This web browser cannot make the code.</p><p>Use a recent Chrome, Edge, Safari or Firefox.</p></div>`; return; }
-    /* a typo in the password would give a code that matches nothing, so this device remembers 3 letters made from the tutor
-       line (not the password) and says so when the password is not the one used here before */
-    const ck = "tutor.chk." + name.toLowerCase(), have = String(store.get(ck, "") || ""), mine = code9("CAU-TUTOR-CHECK\n" + k).slice(0, 3);
-    if (have && have !== mine && !S.tkForce) {
-      S.tkNew = {ck, mine}; out.innerHTML = `<div class="rcres warn"><p class="rcstat">This password is not the one you used before on this device.</p>
-        <p>Check it and type it again. Made a new password and sent the coordinator your new line?</p><button class="btn" data-act="tk-new">Yes, use my new password</button></div>`; return;
-    }
-    if (!have) {
-      const p2 = $("#tpw2");
-      if (!p2) { $("#tpw").closest(".wrfield").insertAdjacentHTML("afterend", `<div class="wrfield"><label for="tpw2">First time on this device: type your password again</label><input class="search" id="tpw2" type="password" maxlength="80" autocomplete="current-password"></div>`);
-        out.innerHTML = `<div class="rcres warn"><p class="rcstat">Type your password again, then tap Show my code.</p></div>`; $("#tpw2").focus(); return; }
-      if (p2.value !== pw) { out.innerHTML = `<div class="rcres warn"><p class="rcstat">The two passwords are not the same. Type them again.</p></div>`; p2.value = ""; return; }
-    }
-    store.set(ck, mine); S.tkForce = false;
-    ["#tpw", "#tpw2"].forEach(s => { const f = $(s); if (f) f.value = ""; });
-    LIVE = {key: k, no, name};
-    out.innerHTML = `<div class="rcres ok"><p class="rcstat">Tutor ${esc(no)}, ${esc(name)}</p>
-      <p class="bigcode livecode" id="livecode"></p><div class="livebar" aria-hidden="true"><span id="livefill"></span></div>
-      <p class="small" id="livewhen"></p>
-      <p class="small">If your name, number or password is not the one you set up, this code will not match. Check them, then try again.</p></div>`;
-    liveTick();
-  }
-  function liveTick() {   // runs every second while the code is on the screen; stops and forgets the line when the page changes
-    clearTimeout(S.liveT);
-    const el = $("#livecode"); if (!el || !LIVE) { LIVE = null; return; }
-    const t = Date.now(), step = Math.floor(t / LIVE_STEP), c = liveCode(LIVE.key, LIVE.no, step), left = Math.ceil(((step + 1) * LIVE_STEP - t) / 1000);
-    if (el.dataset.c !== c) { el.dataset.c = c; el.textContent = liveFmt(c); el.setAttribute("aria-label", "Your code " + c.split("").join(" ")); }
-    const f = $("#livefill"); if (f) f.style.width = Math.round(100 * left / (LIVE_STEP / 1000)) + "%";
-    const w = $("#livewhen"); if (w) w.textContent = "New code in " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + ".";
-    S.liveT = setTimeout(liveTick, 1000);
+    const out = $("#tkout"), id = tutorIdOK(($("#tid") || {}).value), pwEl = $("#tpw"), pw = pwEl ? pwEl.value : ""; if (!out) return;
+    if (!id || !pw) { out.innerHTML = `<div class="rcres warn"><p class="rcstat">Type your tutor ID (like 07K) and your password.</p></div>`; return; }
+    out.innerHTML = `<div class="rcres"><p>Checking&#8230;</p></div>`;
+    let k = ""; try { k = await keyFromPw(id.no, pw); } catch (e) { out.innerHTML = `<div class="rcres bad"><p class="rcstat">This web browser cannot check it.</p><p>Use a recent Chrome, Edge, Safari or Firefox.</p></div>`; return; }
+    if (pwEl) pwEl.value = "";
+    out.innerHTML = idLetter(k) === id.L ? `<div class="rcres ok"><p class="rcstat">&#10003; This password matches tutor ID ${esc(id.no + id.L)}. You are ready to stamp visits.</p></div>`
+      : `<div class="rcres bad"><p class="rcstat">&#10007; This password does not match tutor ID ${esc(id.no + id.L)}.</p><p>Check the ID and type the password again. Forgot it? Set up a new password below and send the coordinator your new line.</p></div>`;
   }
   function viewTkeys() {
     return `<section class="page rcpage"><p class="ptag">Tutor tools</p><h1>Set up your tutor password</h1>
-      <p class="lede">Pick a password only you know. The website makes your tutor line from it. Send the line to the Math Lab coordinator. Never send your password.</p>
+      <p class="lede">Do this once. Pick a password only you know. The website gives you your tutor ID and a tutor line. Send the line to the Math Lab coordinator. Never send your password.</p>
       <div class="wrfield"><label for="sname">Your first and last name</label><input class="search" id="sname" type="text" maxlength="60" autocomplete="name" spellcheck="false"></div>
       <div class="wrfield"><label for="sno">Your tutor number (from the Math Lab coordinator)</label><input class="search tno" id="sno" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="07"></div>
-      <div class="wrfield"><label for="spw1">Pick a password (at least 8 letters and numbers)</label><input class="search" id="spw1" type="password" maxlength="80" autocomplete="new-password"></div>
+      <div class="wrfield"><label for="spw1">Pick a password: at least 10 letters and numbers, not a name or a word</label><input class="search" id="spw1" type="password" maxlength="80" autocomplete="new-password"></div>
       <div class="wrfield"><label for="spw2">Type the password again</label><input class="search" id="spw2" type="password" maxlength="80" autocomplete="new-password"></div>
-      <button class="btn big primary" data-act="tk-make">Make my tutor line</button>
+      <button class="btn big primary" data-act="tk-make">Make my tutor ID</button>
       <div id="tkkeys" role="status" aria-live="polite"></div>
-      <p class="small muted">Nothing is kept or sent. Forgot your password? Pick a new one here and send the coordinator your new line.</p></section>`;
+      <p class="small muted">Nothing is kept or sent. Forgot your password? Pick a new one here, and send the coordinator your new line.</p></section>`;
   }
   async function makeKeys() {
     const out = $("#tkkeys"); if (!out) return;
@@ -5660,14 +5628,16 @@ const TS = (() => {
     const bad = t => { out.innerHTML = `<div class="rcres warn"><p class="rcstat">${t}</p></div>`; };
     if (!/\S+ \S+/.test(name)) return bad("Type your first and last name.");
     const no = tutorNo(($("#sno") || {}).value); if (!no) return bad("Type your tutor number, 01 to 99. The Math Lab coordinator gives you your number.");
-    if (a.length < 8) return bad("Pick a password with at least 8 letters and numbers.");
+    if (!pwOK(a)) return bad("Pick a password with at least 10 letters and numbers (at least one of each).");
     if (a !== b) return bad("The two passwords are not the same. Type them again.");
     out.innerHTML = `<div class="rcres"><p>Working it out&#8230;</p></div>`;
-    let k = ""; try { k = await keyFromPw(name, a); } catch (e) { return bad("This web browser cannot make the line. Use a recent Chrome, Edge, Safari or Firefox."); }
+    let k = ""; try { k = await keyFromPw(no, a); } catch (e) { return bad("This web browser cannot make it. Use a recent Chrome, Edge, Safari or Firefox."); }
     ["#spw1", "#spw2"].forEach(s => { const f = $(s); if (f) f.value = ""; });
-    store.set("tutor.name", name); store.set("tutor.no", no); store.set("tutor.chk." + name.toLowerCase(), code9("CAU-TUTOR-CHECK\n" + k).slice(0, 3));
-    out.innerHTML = `<div class="wrbox"><label for="tklist">Your tutor line</label><textarea id="tklist" class="tklist" readonly spellcheck="false" rows="2"></textarea>
-      <p>Copy this line and send it to the Math Lab coordinator. In the Math Lab, open <b>My tutor code</b> and type your name, number and password.</p></div>`;
+    const tid = no + idLetter(k);
+    out.innerHTML = `<div class="rcres ok"><p class="rcstat">Your tutor ID: <span class="bigcode tidcode" id="tidout">${esc(tid)}</span></p>
+        <p>Remember your tutor ID and your password. You type both on the student's phone or laptop to stamp a visit.</p></div>
+      <div class="wrbox"><label for="tklist">Your tutor line</label><textarea id="tklist" class="tklist" readonly spellcheck="false" rows="2"></textarea>
+      <p>Copy this line and send it to the Math Lab coordinator. Never send your password.</p></div>`;
     $("#tklist").value = no + " " + name + ": " + dash4(k);
   }
   function keyList(raw) {   // "07 Ana Lopez: ABCD-EFGH-JKLM" lines -> [{no, id, key}] (a line with no number has no: "")
@@ -5692,13 +5662,9 @@ const TS = (() => {
   const parseVisits = raw => parseReceipts(raw).flatMap(visitsOf);
   function checkVisit(r, keys) {   // "ok" with the tutor, "changed", "notutor" (that number has no line), or "nokeys"
     if (!keys.length) { r.state = "nokeys"; return r; }
-    r.state = "changed";
     const mine = keys.filter(k => k.no === r.no); if (!mine.length) { r.state = "notutor"; return r; }
-    /* the code was made on the tutor's phone near the end of the visit: try the 2-minute steps within 14 minutes of the end
-       time, read as Eastern time (UTC-5, or UTC-4 in summer) */
-    const steps = new Set(), rec = visitRec(r.cls, r.name, r.iso, r.aHM, r.bHM, r.no);
-    [4, 5].forEach(off => { const s0 = Math.floor((r.bWall + off * 3600000) / LIVE_STEP); for (let d = -LIVE_SLACK; d <= LIVE_SLACK; d++) steps.add(s0 + d); });
-    for (const k of mine) for (const st of steps) if (vsStamp(liveCode(k.key, k.no, st), rec) === r.code) { r.state = "ok"; r.tutor = k.no + " " + k.id; return r; }
+    const rec = visitRec(r.cls, r.name, r.iso, r.aHM, r.bHM, r.no); r.state = "changed";
+    for (const k of mine) if (vsStamp(k.key, rec) === r.code) { r.state = "ok"; r.tutor = k.no + " " + k.id; return r; }
     return r;
   }
 
@@ -6376,7 +6342,7 @@ const TS = (() => {
   }, true);
   document.addEventListener("input", e => {
     if (e.target.id === "wrname") { store.set("wr.name", e.target.value); if (S.view === "visit") fillVisit(); else fillReceipt(); }
-    if (e.target.id === "vscode") { const v = e.target.value.replace(/\D/g, "").slice(0, 8); const f = [v.slice(0, 2), v.slice(2, 5), v.slice(5)].filter(Boolean).join(" "); if (f !== e.target.value) e.target.value = f; }
+    if (e.target.id === "vsid" || e.target.id === "tid") { const v = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 3); if (v !== e.target.value) e.target.value = v; }
     if (e.target.id === "tno" || e.target.id === "sno") { const v = e.target.value.replace(/\D/g, "").slice(0, 2); if (v !== e.target.value) e.target.value = v; }
     if (e.target.id === "rdkeys" || e.target.id === "rckeys") RD.keysText = e.target.value;
     if (e.target.id === "rdkeys") rdShow();
@@ -6406,7 +6372,7 @@ const TS = (() => {
   }
   const api = {viewVisit, viewTcode, viewTkeys, viewReader, pageView, vState, q: qShow, firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
   /* Local testing only, like ?selftest=1: the test rig (p1.js) opens the page with ?p1test=1 to reach the counters. */
-  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {RD, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, liveCode, liveOK, luhn, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
+  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {RD, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, idLetter, tutorIdOK, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
   return api;
 })();
 /* ===================================================================== boot */
