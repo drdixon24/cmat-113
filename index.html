@@ -979,6 +979,42 @@ details.drop>.dropin{grid-template-columns:minmax(0,1fr)}
 .lab .labpick .chip{min-width:48px;justify-content:center}   /* a one-letter choice (the symbols <, >) is still a 44 px tap target */
 .labsvg .lc.parent.curve{stroke:var(--ink2);stroke-width:3;stroke-dasharray:none}   /* the fixed curve a point moves along */
 /* ===================================================================== end of the phase 5B block */
+
+/* ---------- Dec 17: Math Lab visit, tutor code, tutor keys, receipt reader, shared computer */
+.wrbtns{display:flex;gap:10px;flex-wrap:wrap}
+.vstimes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.vspage input[type=time]{min-height:52px}
+.vsok .wrmsg{margin:0}
+.livecode{font:700 2.6rem/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;white-space:nowrap}
+.livebar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:2px 0 8px}.livebar span{display:block;height:100%;background:var(--accent,#A6192E);transition:width 1s linear}
+input.tno{max-width:7em}.rdrule input[type=date]{width:auto;min-width:10.5em;max-width:none}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.tklist{display:block;width:100%;font:1.0625rem/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--pg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.rdsteps{padding-left:1.4em}
+.rdsteps li{margin:4px 0}
+.rdzone{border:2.5px dashed var(--line);border-radius:16px;padding:18px;text-align:center;display:grid;gap:10px;justify-items:center;background:var(--soft)}
+.rdzone.on{border-color:var(--accent,#A6192E);background:var(--card)}
+.rdfile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.rdzone{position:relative}
+.rdzone:focus-within label.btn{outline:3px solid var(--ink);outline-offset:2px}
+.rdrule{margin-top:14px}
+.rdkeys summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.rdkeys textarea,#rckeys{display:block;width:100%;font:1rem/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--pg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.rdrule{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.rdrule .wrlab{flex-basis:100%;margin:0}
+.rdrule label{display:grid;gap:4px;font-weight:700}
+.rdrule input{width:8em}
+.rdsel{min-height:48px;font-size:1rem;max-width:100%;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--pg);color:var(--ink)}
+.rdchk{display:flex;gap:8px;align-items:center;min-height:44px}
+.rdchk input{width:22px;height:22px}
+.rdtbl{overflow-x:auto}
+.rdtbl table{min-width:640px}
+.rdtbl tr.none td,.rdtbl tr.none th{color:var(--ink2)}
+.rdflag{display:inline-block;border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 9px;margin:1px 0;font-size:1rem;white-space:nowrap}
+.wrdone{margin-top:18px}
+.vslist{margin:0;padding-left:1.3em}
+.vslist li{margin:2px 0}
+#vsalltext{display:block;width:100%;max-width:100%;font:1rem/1.5 var(--ui);color:var(--ink);background:var(--pg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
+#vstext{display:block;width:100%;max-width:100%;font:1rem/1.5 var(--ui);color:var(--ink);background:var(--pg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
 </style>
 
 <div id="bar" class="topbar"></div>
@@ -1019,6 +1055,7 @@ const SITE_MODE = null;
 /* One class per site. Each class has its own website at ../cmat-NNN/. A topic from another class opens on that class's site. */
 const SITE_COURSE = "113";
 const SITE_CLASSES = ["104", "105", "106", "107", "109", "110", "111", "112", "113"];
+const SITE_SECTIONS = {"104":[{"s":"01","who":"Ms. McQueen","when":"Tue and Thu, 3:05 to 4:20 pm"},{"s":"02","who":"Mr. Norris","when":"Mon, Wed, and Fri, 2:00 to 2:50 pm"},{"s":"03","who":"Mr. Norris","when":"Mon, Wed, and Fri, 3:00 to 3:50 pm"},{"s":"04","who":"Mr. Norris","when":"Mon, Wed, and Fri, 12:00 to 12:50 pm"},{"s":"05","who":"Mr. Norris","when":"Mon, Wed, and Fri, 11:00 to 11:50 am"},{"s":"06","who":"Ms. McQueen","when":"Tue and Thu, 8:00 to 9:15 am"},{"s":"07","who":"Ms. McQueen","when":"Tue and Thu, 4:30 to 5:45 pm"}],"105":[{"s":"01","who":"Mr. James","when":"Tue and Thu, 4:30 to 5:45 pm"},{"s":"81","who":"Dr. Smith","when":"Tue and Thu, 9:25 to 10:40 am"}],"106":[{"s":"01","who":"Dr. Pierre","when":"Tue and Thu, 3:05 to 4:20 pm"},{"s":"02","who":"Ms. Marshall","when":"Mon, Wed, and Fri, 10:00 to 10:50 am"},{"s":"03","who":"Ms. Marshall","when":"Mon, Wed, and Fri, 2:00 to 2:50 pm"},{"s":"04","who":"Mr. James","when":"Mon, Wed, and Fri, 5:00 to 5:50 pm"},{"s":"81","who":"Dr. Smith","when":"Tue and Thu, 1:40 to 2:55 pm"}],"107":[{"s":"81","who":"Dr. Brewley","when":"Tue and Thu, 1:40 to 2:55 pm"},{"s":"82","who":"Dr. Brewley","when":"Tue and Thu, 9:25 to 10:40 am"},{"s":"83","who":"Ms. Marshall","when":"Mon, Wed, and Fri, 11:00 to 11:50 am"},{"s":"84","who":"Ms. Marshall","when":"Mon, Wed, and Fri, 12:00 to 12:50 pm"}],"109":[{"s":"01","who":"Mr. Willis","when":"Mon, Wed, and Fri, 10:00 to 10:50 am"},{"s":"02","who":"Ms. Parker","when":"Tue and Thu, 1:40 to 2:55 pm"},{"s":"03","who":"Ms. Parker","when":"Tue and Thu, 3:05 to 4:20 pm"},{"s":"04","who":"Mr. Willis","when":"Mon, Wed, and Fri, 11:00 to 11:50 am"}],"110":[{"s":"01","who":"Ms. Young","when":"Tue and Thu, 3:05 to 4:20 pm"},{"s":"02","who":"Mr. Willis","when":"Mon, Wed, and Fri, 3:00 to 3:50 pm"},{"s":"03","who":"Mr. Willis","when":"Mon, Wed, and Fri, 12:00 to 12:50 pm"},{"s":"04","who":"Ms. Young","when":"Tue and Thu, 1:40 to 2:55 pm"},{"s":"05","who":"Ms. Young","when":"Tue and Thu, 10:50 am to 12:05 pm"},{"s":"06","who":"Ms. Young","when":"Tue and Thu, 9:25 to 10:40 am"},{"s":"07","who":"Dr. Uzoka","when":"Tue and Thu, 5:55 to 7:10 pm"},{"s":"08","who":"Dr. Wu","when":"Mon, Wed, and Fri, 2:00 to 2:50 pm"}],"111":[{"s":"01","who":"Dr. Kebede","when":"Tue and Thu, 9:25 to 10:40 am"},{"s":"81","who":"Dr. Kebede","when":"Tue and Thu, 10:50 am to 12:05 pm"},{"s":"82","who":"Dr. Brewley","when":"Tue and Thu, 3:05 to 4:20 pm"},{"s":"83","who":"Dr. Jackson","when":"Tue and Thu, 4:30 to 5:45 pm"},{"s":"84","who":"Dr. Jackson","when":"Tue and Thu, 5:55 to 7:10 pm"}],"112":[{"s":"01","who":"Dr. Dixon","when":"Mon, Wed, and Fri, 4:00 to 4:50 pm"},{"s":"02","who":"Dr. Brewley","when":"Tue and Thu, 10:50 am to 12:05 pm"}],"113":[{"s":"01","who":"Dr. Harlemon","when":"Tue and Thu, 8:00 to 9:15 am"},{"s":"02","who":"Dr. Harlemon","when":"Tue and Thu, 9:25 to 10:40 am"},{"s":"03","who":"Dr. Harlemon","when":"Tue and Thu, 1:40 to 2:55 pm"},{"s":"04","who":"Mr. Hammond","when":"Mon, Wed, and Fri, 2:00 to 2:50 pm"},{"s":"05","who":"Mr. Hammond","when":"Mon, Wed, and Fri, 3:00 to 3:50 pm"}]};   /* Dec 17: each class's sections and instructors, from the Spring 2027 class schedule (addon/sections.json) */
 function siteOf(c) { return "../cmat-" + c + "/"; }
 function otherSite(c, place) { location.href = siteOf(c) + "#" + (S.mode === "t" ? "tutor" : "student") + "-" + place; }
 /* Links to one place: #student-cmat111-g04 opens that topic, #student-cmat111-g04-practice opens it at that part,
@@ -1037,7 +1074,7 @@ function applyPlace(hp) {   // only a class or topic that is on the site; return
   if (hp && hp.course !== SITE_COURSE && SITE_CLASSES.includes(hp.course)) { location.replace(siteOf(hp.course) + location.hash); return false; }
   const c = hp && S.mode && S.index && S.index[hp.course];
   if (!c) return false;
-  if (!hp.topic) { Object.assign(S, {view: hp.page === "receipt" ? (S.mode === "t" ? "rcheck" : "receipt") : "start", course: hp.course, sq: ""}); return true; }
+  if (!hp.topic) { Object.assign(S, {view: TS.pageView(hp.page), course: hp.course, sq: ""}); return true; }
   if (!(c.topics || []).some(x => x.id === hp.topic)) return false;
   Object.assign(S, {view: "topic", course: hp.course, topic: hp.topic, sec: 0, card: 0, anchor: 0, tscreen: hp.secKey ? "sec" : "start", sub: 0});
   if (hp.secKey) S.jump = {secKey: hp.secKey};
@@ -1914,10 +1951,10 @@ function renderSide() {
   const c = S.index[S.course], done = doneSet(), q = (S.sq || "").trim().toLowerCase();
   const rv = reviewOf(S.course), cur = S.view === "topic" ? S.topic : null;
   let nav = navBtn("start", null, "Start here", S.view === "start");
-  if (S.mode !== "t") nav += navBtn("go-receipt", null, "My work receipt", S.view === "receipt");
+  if (S.mode !== "t") nav += navBtn("go-receipt", null, "My work receipt", S.view === "receipt") + navBtn("go-visit", null, "Math Lab visit", S.view === "visit");
   nav += navBtn("go-find", null, S.mode === "t" ? "A student brought a problem" : "Find my topic from a problem", S.view === "find");
   let tools = navBtn("go-code", null, S.mode === "t" ? "Open a student's screen" : "Share my screen with a tutor", S.view === "code", "nch rv");
-  if (S.mode === "t") tools += navBtn("go-prep", null, "Get ready for my shift", S.view === "prep", "nch rv") + navBtn("go-rcheck", null, "Check a work receipt", S.view === "rcheck", "nch rv");
+  if (S.mode === "t") tools += navBtn("go-prep", null, "Get ready for my shift", S.view === "prep", "nch rv") + navBtn("go-tcode", null, "My tutor code", S.view === "tcode" || S.view === "tkeys", "nch rv") + navBtn("go-rcheck", null, "Check a work receipt", S.view === "rcheck", "nch rv") + navBtn("go-reader", null, "Read a class of receipts", S.view === "reader", "nch rv");
   let rvnav = "";
   const pracBtn = b => EXAMPRAC.has(S.course) && !q ? navBtn("go-exam", b, b === "Final" ? "Practice exam: the final" : "Practice exam: " + esc(b), S.view === "exam" && S.exam === b, "nch rv") : "";
   if (rv) {
@@ -1980,7 +2017,7 @@ function render() {
   if (S.view === "topic" && S.mode) { viewTopic(app); return; }
   if (S.view === "exam" && S.mode && S.course) { viewExam(app); return; }
   S.pageSecs = null;
-  const html = !S.mode ? viewDoor() : S.view === "start" && S.course ? viewStart() : S.view === "find" ? viewFind() : S.view === "prep" ? viewPrep() : S.view === "code" ? viewCode() : S.view === "receipt" ? TS.viewReceipt() : S.view === "rcheck" ? TS.viewRcheck() : viewHome();
+  const html = !S.mode ? viewDoor() : S.view === "start" && S.course ? viewStart() : S.view === "find" ? viewFind() : S.view === "prep" ? viewPrep() : S.view === "code" ? viewCode() : S.view === "receipt" ? TS.viewReceipt() : S.view === "rcheck" ? TS.viewRcheck() : S.view === "visit" ? TS.viewVisit() : S.view === "tcode" ? TS.viewTcode() : S.view === "tkeys" ? TS.viewTkeys() : S.view === "reader" ? TS.viewReader() : viewHome();
   app.innerHTML = selfText(html);
   renderSide();
   typeset(app);
@@ -3177,9 +3214,24 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   const st = +a.dataset.start || 0, box = document.createElement("div");
   box.className = "vplay";
-  box.innerHTML = `<div class="vframe"><iframe title="Video: ${esc(a.dataset.title || "")}" src="https://www.youtube.com/embed/${encodeURIComponent(a.dataset.yt)}?rel=0&autoplay=1${st ? "&start=" + st : ""}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>${a.dataset.title ? `<p class="vcap">${esc(a.dataset.title)}</p>` : ""}`;
+  box.innerHTML = `<div class="vframe"><iframe title="Video: ${esc(a.dataset.title || "")}" src="https://www.youtube.com/embed/${encodeURIComponent(a.dataset.yt)}?rel=0&autoplay=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${st ? "&start=" + st : ""}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>${a.dataset.title ? `<p class="vcap">${esc(a.dataset.title)}</p>` : ""}`;
   a.replaceWith(box);
+  vListen(box.querySelector("iframe"));
 }, true);
+/* Dec 17: the video player says when it plays, so a playing lesson video counts as working time (TS.vState). */
+function vListen(fr) {
+  if (!fr) return;
+  const hello = () => { try { fr.contentWindow.postMessage(JSON.stringify({event: "listening", id: 1, channel: "widget"}), "https://www.youtube.com"); } catch (e) {} };
+  fr.addEventListener("load", () => { hello(); setTimeout(hello, 1500); setTimeout(hello, 4000); });
+}
+window.addEventListener("message", e => {
+  const o = String(e.origin || "");
+  if (o !== "https://www.youtube.com" && o !== "https://www.youtube-nocookie.com") return;
+  let d = e.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (x) { return; } }
+  if (!d || typeof d !== "object") return;
+  const st = d.info && typeof d.info === "object" && typeof d.info.playerState === "number" ? d.info.playerState : (d.event === "onStateChange" && typeof d.info === "number" ? d.info : null);
+  try { TS.vState(e.source, st); } catch (x) {}
+});
 const LAB_CFG = {"cmat113-g01":{"after":"learn4","family":"shift","pick":{"id":"fn","label":"Parent graph:","options":[["sq","x<sup>2</sup>"],["abs","|x|"],["sqrt","&radic;x"]]},"sliders":[{"id":"a","label":"a: stretch, shrink or flip","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":1},{"id":"h","label":"c: move left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"d: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Move the graph left 2.","need":{"dx":-2}},{"say":"Move the graph up 3.","need":{"dy":3}},{"say":"Make the graph 2 times as tall.","need":{"tall":2}}],"notice":"The number next to x moves the graph sideways. A minus there moves it right. The number at the end moves it up or down."},"cmat113-g02":{"after":"learn2","family":"poly","opts":{"factors":[{"z":"r","m":1},{"z":"s","m":"m"}]},"sliders":[{"id":"a","label":"a: the leading number","values":[-2,-1,-0.5,0.5,1,2],"start":1},{"id":"r","label":"r: one zero","min":-4,"max":4,"step":1,"start":-2},{"id":"s","label":"s: another zero","min":-4,"max":4,"step":1,"start":1},{"id":"m","label":"m: how many times the zero at s repeats","values":[1,2,3],"start":2}],"goals":[{"say":"Make the right end go down.","need":{"right":"down"}},{"say":"Make both ends go up.","need":{"left":"up","right":"up"}},{"say":"Make the graph cross the x-axis at every zero.","need":{"touches":0}}],"notice":"The sign of the leading number and the degree set the two ends. A zero that repeats 2 times makes the graph touch and turn back."},"cmat113-g03":{"after":"learn2","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the vertical asymptote at x = 3.","need":{"va":3}},{"say":"Put the horizontal asymptote at y = &minus;2.","need":{"ha":-2}},{"say":"Make a negative. The graph flips.","need":{"neg":true}}],"notice":"The graph gets close to each asymptote. h moves the up-and-down one. k moves the flat one."},"cmat113-g05":{"after":"learn2","family":"exp","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-3,-2,-1,1,2,3],"start":1},{"id":"b","label":"b: the base","values":[0.3333333333333333,0.5,2,3],"start":2,"show":"frac"},{"id":"h","label":"h: move left or right","min":-4,"max":4,"step":1,"start":0},{"id":"k","label":"k: the asymptote moves up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the asymptote at y = &minus;3.","need":{"ha":-3}},{"say":"Make a graph that falls from left to right.","need":{"dir":"falls"}},{"say":"Make the graph cross the y-axis at (0, 4).","need":{"yint":4}}],"notice":"The curve gets close to its asymptote but does not touch it. k moves the asymptote."},"cmat113-g06":{"after":"learn5","family":"inverse","sliders":[{"id":"m","label":"m: the slope of f","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":2},{"id":"b","label":"b: where f crosses the y-axis","min":-5,"max":5,"step":1,"start":1}],"goals":[{"say":"Make f(x) = 2x &minus; 4.","need":{"fm":2,"fb":-4}},{"say":"Make the inverse cross the y-axis at 3.","need":{"ib":3}},{"say":"Make f and its inverse the same line.","need":{"same":true}}],"notice":"Each point (a, b) on f is the point (b, a) on the inverse."},"cmat113-g07":{"after":"learn6","family":"log","sliders":[{"id":"b","label":"b: the base","values":[0.5,2,3,10],"start":2,"show":"frac"},{"id":"h","label":"h: the asymptote moves left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the asymptote at x = &minus;3.","need":{"va":-3}},{"say":"Make the graph pass through (4, 2).","need":{"kx":4,"ky":2}},{"say":"Make a graph that falls from left to right.","need":{"dir":"falls"}}],"notice":"A log graph has an up-and-down asymptote. h moves it. The domain starts there."},"cmat113-g08":{"after":"learn3","family":"ucircle","sliders":[{"id":"t","label":"t: how far you go around","values":[-2.0,-1.8333333333333333,-1.75,-1.6666666666666667,-1.5,-1.3333333333333333,-1.25,-1.1666666666666667,-1.0,-0.8333333333333334,-0.75,-0.6666666666666666,-0.5,-0.3333333333333333,-0.25,-0.16666666666666666,0.0,0.16666666666666666,0.25,0.3333333333333333,0.5,0.6666666666666666,0.75,0.8333333333333334,1.0,1.1666666666666667,1.25,1.3333333333333333,1.5,1.6666666666666667,1.75,1.8333333333333333,2.0],"start":0.16666666666666666,"unit":"pi"}],"goals":[{"say":"Find the point where sin = 1.","need":{"sin":1}},{"say":"Find a point where cos = &minus;1/2.","need":{"cos":-0.5}},{"say":"Find a place where tan is not defined.","need":{"tanU":true}}],"notice":"The x-coordinate of the point is the cosine. The y-coordinate is the sine."},"cmat113-g09":{"after":"learn5","family":"shift","pick":{"id":"fn","label":"Parent graph:","options":[["sq","x<sup>2</sup>"],["abs","|x|"],["sqrt","&radic;x"]]},"sliders":[{"id":"a","label":"a: stretch, shrink or flip","values":[-3,-2,-1,-0.5,0.5,1,2,3],"start":1},{"id":"h","label":"h: move left or right","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: move up or down","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Move the graph right 3.","need":{"dx":3}},{"say":"Move the graph down 2.","need":{"dy":-2}},{"say":"Flip the graph over the x-axis.","need":{"flip":true}}],"notice":"The number next to x moves the graph sideways. A minus there moves it right. The number at the end moves it up or down."},"cmat113-g10":{"after":"learn2","family":"limit","opts":{"fn":"hole10"},"sliders":[{"id":"x","label":"x: the input, moving toward 2","values":[1,1.5,1.9,1.99,1.999,2,2.001,2.01,2.1,2.5,3],"start":1,"show":"n4"}],"goals":[{"say":"Get within 0.001 of x = 2 from the left.","need":{"side":-1,"dist":[0,0.001]}},{"say":"Get within 0.001 of x = 2 from the right.","need":{"side":1,"dist":[0,0.001]}},{"say":"Try x = 2 itself.","need":{"def":false}}],"notice":"The limit is where f(x) is heading. It can exist even when f(2) does not.","lead":"Move x closer and closer to a. Watch f(x)."},"cmat113-g11":{"after":"learn2","family":"limit","opts":{"fn":"sub11"},"sliders":[{"id":"x","label":"x: the input, moving toward 2","values":[1,1.5,1.9,1.99,1.999,2,2.001,2.01,2.1,2.5,3],"start":1,"show":"n4"}],"goals":[{"say":"Get within 0.01 of x = 2 from the left.","need":{"side":-1,"dist":[0,0.01]}},{"say":"Get within 0.01 of x = 2 from the right.","need":{"side":1,"dist":[0,0.01]}},{"say":"Put x at 2. Substitution gives the limit.","need":{"side":0}}],"notice":"For a polynomial, the limit at 2 is just f(2). That is direct substitution.","lead":"Move x closer and closer to a. Watch f(x)."},"cmat113-g12":{"after":"learn2","family":"limit","opts":{"fn":"root12"},"sliders":[{"id":"x","label":"x: the input, moving toward 0","values":[-1,-0.5,-0.1,-0.01,-0.001,0,0.001,0.01,0.1,0.5,1],"start":-1,"show":"n4"}],"goals":[{"say":"Get within 0.001 of x = 0 from the left.","need":{"side":-1,"dist":[0,0.001]}},{"say":"Get within 0.001 of x = 0 from the right.","need":{"side":1,"dist":[0,0.001]}},{"say":"Try x = 0 itself.","need":{"def":false}}],"notice":"Putting in 0 gives 0/0. That means keep working: the values near 0 show the limit is 1/4.","lead":"Move x closer and closer to a. Watch f(x)."},"cmat113-g13":{"after":"learn4","family":"limit","opts":{"fn":"k13"},"sliders":[{"id":"k","label":"k: the number added in the first piece","min":-2,"max":4,"step":1,"start":0},{"id":"x","label":"x: the input, moving toward 1","values":[0,0.5,0.9,0.99,0.999,1,1.001,1.01,1.1,1.5,2],"start":0,"show":"n4"}],"goals":[{"say":"Make f continuous at x = 1.","need":{"cont":true}},{"say":"Make the left piece end 3 below the right piece.","need":{"gap":-3}},{"say":"With f continuous, come within 0.01 of x = 1 from the left.","need":{"cont":true,"side":-1,"dist":[0,0.01]}}],"notice":"f is continuous at 1 when the left limit, the right limit, and f(1) are all the same number.","lead":"Move k until the two pieces meet. Move x toward 1."},"cmat113-g14":{"after":"learn1","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Put the vertical asymptote at x = 3.","need":{"va":3}},{"say":"Make a negative. The graph flips.","need":{"neg":true}},{"say":"Put the vertical asymptote at x = &minus;4 and keep a negative.","need":{"va":-4,"neg":true}}],"notice":"Near the vertical asymptote the graph shoots up or down. The limit there is infinity or &minus;infinity."},"cmat113-g15":{"after":"learn3","family":"rational","sliders":[{"id":"a","label":"a: stretch, or flip when negative","values":[-4,-3,-2,-1,1,2,3,4],"start":1},{"id":"h","label":"h: the up-and-down asymptote","min":-5,"max":5,"step":1,"start":0},{"id":"k","label":"k: the flat asymptote","min":-5,"max":5,"step":1,"start":0}],"goals":[{"say":"Make the graph level off at y = 3.","need":{"ha":3}},{"say":"Make the graph level off at y = &minus;2.","need":{"ha":-2}},{"say":"Make the graph cross the x-axis at (3, 0).","need":{"xint":3}}],"notice":"Far to the right and far to the left, the graph gets close to the flat asymptote. That height is the limit at infinity."},"cmat113-g16":{"after":"learn0","family":"secant","sliders":[{"id":"x","label":"x: where the first point is","min":-3,"max":3,"step":0.5,"start":1},{"id":"h","label":"h: how far to the second point","values":[0.1,0.25,0.5,1,1.5,2],"start":1}],"goals":[{"say":"Make the secant slope 0.","need":{"slope":0}},{"say":"Make the secant slope &minus;4.","need":{"slope":-4}},{"say":"Make h = 0.1. The two points almost touch.","need":{"h":0.1}}],"notice":"When h gets small, the secant slope gets close to 2x."},"cmat113-g17":{"after":"learn0","family":"secant","sliders":[{"id":"x","label":"x: where the first point is","min":-3,"max":3,"step":0.5,"start":1},{"id":"h","label":"h: how far to the second point","values":[0.1,0.25,0.5,1,1.5,2],"start":1}],"goals":[{"say":"Make h = 0.1. The two points almost touch.","need":{"h":0.1}},{"say":"Keep h = 0.1. Move x until the slope is close to 4.","need":{"h":0.1,"slope":[3.9,4.3]}},{"say":"Keep h = 0.1. Find where the slope is close to 0.","need":{"h":0.1,"slope":[-0.2,0.2]}}],"notice":"When h gets small, the secant slope gets close to 2x. That number is the slope of the tangent line."},"cmat113-g18":{"after":"learn2","family":"slope","opts":{"fn":"q110"},"sliders":[{"id":"x","label":"x: where the point is","min":-1,"max":5,"step":0.5,"start":1}],"goals":[{"say":"Make the slope 2.","need":{"slope":2}},{"say":"Find where the tangent line is flat.","need":{"flat":true}},{"say":"Make the slope &minus;4.","need":{"slope":-4}}],"notice":"f'(a) is the slope of the tangent line at x = a. The power rule gives f'(x) = 2x &minus; 4.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g19":{"after":"learn2","family":"slope","opts":{"fns":{"P":"prod110","Q":"quot110"}},"pick":{"id":"fn","label":"Function:","options":[["P","Product"],["Q","Quotient"]]},"sliders":[{"id":"x","label":"x: where the point is","min":-2,"max":2,"step":0.25,"start":0}],"goals":[{"say":"Pick the product. Make the slope 2.","need":{"fn":"P","slope":2}},{"say":"Pick the quotient. Find its highest point.","need":{"fn":"Q","top":true}},{"say":"Pick the quotient. Find its lowest point.","need":{"fn":"Q","low":true}}],"notice":"The product and quotient rules give the slope at every x. Where the slope is 0, the tangent line is flat.","lead":"Pick a function. Move the point."},"cmat113-g20":{"after":"learn1","family":"slope","opts":{"fn":"gp110"},"sliders":[{"id":"x","label":"x: where the point is","min":-6,"max":6,"step":0.5,"start":2}],"goals":[{"say":"Make the slope 0.8.","need":{"slope":0.8}},{"say":"Find the lowest point.","need":{"low":true}},{"say":"Find a point where f is falling.","need":{"up":-1}}],"notice":"The chain rule: bring down the power, keep the inside, then multiply by the inside's slope.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g23":{"after":"learn4","family":"slope","opts":{"fn":"sin113"},"sliders":[{"id":"x","label":"x: where the point is","values":[0.0,0.16666666666666666,0.3333333333333333,0.5,0.6666666666666666,0.8333333333333334,1.0,1.1666666666666667,1.3333333333333333,1.5,1.6666666666666667,1.8333333333333333,2.0],"start":0.16666666666666666,"unit":"pi"}],"goals":[{"say":"Make the slope 1/2.","need":{"slope":0.5}},{"say":"Find the highest point.","need":{"top":true}},{"say":"Make the slope &minus;1.","need":{"slope":-1}}],"notice":"The slope of sin(x) is cos(x). Where sin is highest, its slope is 0.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g24":{"after":"learn3","family":"slope","opts":{"fns":{"E":"e110","L":"ln113"}},"pick":{"id":"fn","label":"Function:","options":[["E","e<sup>x</sup>"],["L","ln(x)"]]},"sliders":[{"id":"x","label":"x: where the point is","byKey":"fn","by":{"E":[-3,-2,-1,-0.5,0,0.5,1,1.5,2,2.5],"L":[0.25,0.5,1,2,3,4,6,8]},"start":1}],"goals":[{"say":"Pick e<sup>x</sup>. Find where the slope is 1.","need":{"fn":"E","slope":1}},{"say":"Pick ln(x). Make the slope 1/2.","need":{"fn":"L","slope":0.5}},{"say":"Pick ln(x). Find where ln(x) = 0.","need":{"fn":"L","y":0}}],"notice":"The slope of e<sup>x</sup> is e<sup>x</sup>: its own height. The slope of ln(x) is 1/x.","lead":"Pick a function. Move the point."},"cmat113-g25":{"after":"learn2","family":"slope","opts":{"fn":"c24"},"sliders":[{"id":"x","label":"x: where the point is","min":0,"max":3,"step":0.25,"start":0.5}],"goals":[{"say":"Find the absolute maximum on the interval.","need":{"amax":true}},{"say":"Find the absolute minimum on the interval.","need":{"amin":true}},{"say":"Find the flat point that is a high point.","need":{"top":true}}],"notice":"The highest value can be at an end, not at a flat point. Check the ends and the critical numbers.","lead":"Move the point from x = 0 to x = 3. Compare the heights."},"cmat113-g26":{"after":"learn2","family":"slope","opts":{"fn":"c21"},"sliders":[{"id":"x","label":"x: where the point is","min":-3,"max":5,"step":0.5,"start":1}],"goals":[{"say":"Find the critical number where f has a high point.","need":{"top":true}},{"say":"Find the critical number where f has a low point.","need":{"low":true}},{"say":"Find a point where f is rising.","need":{"up":1}}],"notice":"At a high point, f' changes from + to &minus;. At a low point, from &minus; to +.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g27":{"after":"learn1","family":"slope","opts":{"fn":"c22","bend":true},"sliders":[{"id":"x","label":"x: where the point is","min":-0.5,"max":4.5,"step":0.25,"start":3.5}],"goals":[{"say":"Find the inflection point.","need":{"inflect":true}},{"say":"Find a point where the graph bends down.","need":{"bend":-1}},{"say":"Find a point where the graph bends up but is falling.","need":{"bend":1,"up":-1}}],"notice":"The sign of f'' tells the bend. Where f'' changes sign, the bend changes.","lead":"Move the point along the graph. Watch the tangent line."},"cmat113-g29":{"after":"learn1","family":"limit","opts":{"fn":"sinc29"},"sliders":[{"id":"x","label":"x: the input, moving toward 0","values":[-1,-0.5,-0.1,-0.01,-0.001,0,0.001,0.01,0.1,0.5,1],"start":-1,"show":"n4"}],"goals":[{"say":"Get within 0.01 of x = 0 from the left.","need":{"side":-1,"dist":[0,0.01]}},{"say":"Get within 0.001 of x = 0 from the right.","need":{"side":1,"dist":[0,0.001]}},{"say":"Try x = 0 itself.","need":{"def":false}}],"notice":"sin(x)/x is 0/0 at 0. L'Hopital's Rule and the table agree: the limit is 1.","lead":"Move x closer and closer to a. Watch f(x)."},"cmat113-g31":{"after":"learn2","family":"logistic","set":{"N0":10},"sliders":[{"id":"r","label":"r: the growth rate","min":0.2,"max":1,"step":0.1,"start":0.3},{"id":"K","label":"K: the carrying capacity","min":200,"max":1000,"step":100,"start":800}],"goals":[{"say":"Make the population level off at 500.","need":{"K":500}},{"say":"Make the growth fastest before t = 5.","need":{"tstar":[0,5]}},{"say":"Make the fastest growth rate 50.","need":{"peak":50}}],"notice":"Both curves start the same way. The logistic one slows down as it nears K, and grows fastest at K/2.","lead":"Both populations start at 10. Move r and K."},"cmat113-g33":{"after":"learn2","family":"riemann","lead":"Pick where each rectangle gets its height. Then change how many rectangles there are.","pick":{"id":"side","label":"Height from:","options":[["left","left end"],["right","right end"],["mid","middle"]]},"sliders":[{"id":"n","label":"n: how many rectangles","values":[1,2,3,6,12,24],"start":3}],"goals":[{"say":"Pick right end. Make the sum less than 10.","need":{"side":"right","sum":[9,10]}},{"say":"Pick left end. Make the sum more than 8.","need":{"side":"left","sum":[8,9]}},{"say":"Pick middle. Use only 3 rectangles.","need":{"side":"mid","n":3}}],"notice":"More rectangles give a sum closer to the exact area. This curve goes up, so left ends give too little and right ends give too much."},"cmat113-g34":{"after":"learn2","family":"area","opts":{"fn":"q110"},"set":{"a":0},"sliders":[{"id":"b","label":"b: where the area stops","min":0,"max":5,"step":0.5,"start":0.5}],"goals":[{"say":"Make the integral 0, with b bigger than 0.","need":{"int":0,"b":[0.5,9]}},{"say":"Make the integral 4/3.","need":{"int":1.333333333333}},{"say":"Make the integral bigger than 5.","need":{"int":[5,1000]}}],"notice":"Signed area: area above the axis counts plus, area below counts minus.","lead":"Move b. Watch the area from 0 to b."},"cmat113-g35":{"after":"learn1","family":"area","opts":{"fn":"q113"},"set":{"a":0},"sliders":[{"id":"b","label":"b: where the area stops","min":0,"max":5,"step":0.5,"start":0.5}],"goals":[{"say":"Find a b where the integral is shrinking.","need":{"rate":[-99,-0.01]}},{"say":"Find a b where the integral stops growing: f(b) = 0.","need":{"rate":0,"b":[0.5,9]}},{"say":"Make the integral 0 again.","need":{"int":0,"b":[0.5,9]}}],"notice":"The integral from 0 to b changes at the rate f(b). Where the curve is below the axis, the integral goes down.","lead":"Move b. Watch how fast the integral changes."},"cmat113-g38":{"after":"learn1","family":"model","sliders":[{"id":"s","label":"A<sub>0</sub>: the starting amount","values":[50,100,150,200],"start":100},{"id":"k","label":"k: the rate","min":-0.3,"max":0.3,"step":0.05,"start":0.1}],"goals":[{"say":"Make a model that decays.","need":{"kind":"decay"}},{"say":"Make the amount double before t = 4.","need":{"kind":"growth","T":[0,4]}},{"say":"Start at 200.","need":{"start":200}}],"notice":"A bigger k means faster growth. A negative k means decay."},"cmat113-g39":{"after":"learn3","family":"seqsum","opts":{"kind":"pow"},"sliders":[{"id":"r","label":"r: the number you raise to the power n","values":[-1.2,-1,-0.8,-0.5,0.5,0.8,1,1.2],"start":0.5},{"id":"n","label":"n: how many terms","min":1,"max":20,"step":1,"start":5}],"goals":[{"say":"Make terms that flip sign but still go to 0.","need":{"r":[-0.99,-0.01]}},{"say":"Make a sequence that diverges.","need":{"conv":false}},{"say":"With r = 0.8, find a term below 0.02.","need":{"r":0.8,"an":[-1,0.02]}}],"notice":"r<sup>n</sup> goes to 0 when r is between &minus;1 and 1. It goes to 1 when r = 1. Otherwise it has no limit.","lead":"Move r and n. Watch the terms."},"cmat113-g40":{"after":"learn2","family":"steps","set":{"N0":20,"K":100},"pick":{"id":"fn","label":"Model:","options":[["geo","N(t+1) = R&middot;N(t)"],["bh","Beverton-Holt"]]},"sliders":[{"id":"R","label":"R: the growth factor","values":[0.5,0.8,1,1.2,1.5,2],"start":1.2},{"id":"t","label":"t: the number of steps","min":0,"max":12,"step":1,"start":3}],"goals":[{"say":"Pick N(t+1) = R&middot;N(t). Make the population pass 1000.","need":{"fn":"geo","N":[1000,1000000000000.0]}},{"say":"Pick Beverton-Holt. Get within 1 of K = 100.","need":{"fn":"bh","dK":[0,1]}},{"say":"Make the population shrink below 10.","need":{"N":[0,9.999]}}],"notice":"Multiplying by R each step grows without end. Beverton-Holt slows down near K and settles there.","lead":"The population starts at 20. Pick a model. Move R and t."}};
 /* ===================================================================== phase 2: slider labs ("Move the graph") (site2/addon/labs.js)
    One engine and a set of graph families. Each topic's lab is a small config (addon/labs/cmatNNN.json) that names a
@@ -4305,8 +4357,11 @@ const TS = (() => {
   }
   function homeLinks() {
     return S.mode === "t"
-      ? `<button class="bigact wrhome" data-act="go-rcheck"><b>Check a work receipt</b><span>Paste a student's receipt. The site tells you if it matches its check code.</span></button>`
-      : `<button class="bigact wrhome" data-act="go-receipt"><b>My work receipt</b><span>Done for now? Get your work receipt.</span></button>`;
+      ? `<button class="bigact wrhome" data-act="go-tcode"><b>My tutor code</b><span>For stamping Math Lab visits. A new code every 2 minutes.</span></button>
+         <button class="bigact wrhome" data-act="go-rcheck"><b>Check a work receipt</b><span>Paste a student's receipt. The site tells you if it matches its check code.</span></button>
+         <button class="bigact wrhome" data-act="go-reader"><b>Read a class of receipts</b><span>For instructors: a whole class from Canvas at once.</span></button>`
+      : `<button class="bigact wrhome" data-act="go-receipt"><b>My work receipt</b><span>Done for now? Get your work receipt.</span></button>
+         <button class="bigact wrhome" data-act="go-visit"><b>Math Lab visit</b><span>At the end of a visit, your tutor stamps it here.</span></button>`;
   }
   function shareBox() {   // on "Share my screen with a tutor": the code of the screen this person just came from
     const code = S.lastCode;
@@ -5144,42 +5199,116 @@ const TS = (() => {
 
   /* ------------------------------------------------------------------ the work receipt: what was done on this device
      Kept per day and per topic in localStorage ("ml.wr"), and for this visit in memory. Nothing is sent anywhere.
-     t = problems tried, r = right, f = right on the first try, h = hints, v = videos, a = active seconds, s = sections opened. */
+     t = problems tried, r = right, f = right on the first try, h = hints, v = videos, a = working seconds, s = sections opened.
+     Dec 17: also the kinds of work, fast answers, the longest run of wrong answers, and the sittings (see below). */
   const WR_KEEP = 120;                         // days kept
   const VIS = {start: Date.now(), days: {}};   // this visit only
   const HAD_HISTORY = (() => { const l = store.get("wr", null); return !!(l && l.days && Object.keys(l.days).length); })();
   let pend = {}, lastAct = 0, lastTick = Date.now(), ticks = 0;
   function tracking() { return S.mode !== "t"; }
+  const courseKey = () => "cmat" + (S.course || (typeof SITE_COURSE === "string" ? SITE_COURSE : ""));
   function bucketNow() {
-    const c = "cmat" + (S.course || (typeof SITE_COURSE === "string" ? SITE_COURSE : ""));
+    const c = courseKey();
     if (S.view === "topic" && S.topic) return S.topic;
     return S.view === "exam" ? c + "-x" : c + "-o";
   }
+  /* Dec 17: more fields in each cell. kp, kv, kl, kb, kx, ko = working seconds on practice, videos, the lesson, slider labs,
+     practice exams and anything else; q = fast answers (the first answer came less than 5 seconds after the problem was
+     shown); w = the longest run of wrong answers in a row that day. */
   function cell(days, day, b) { const d = days[day] || (days[day] = {}); return d[b] || (d[b] = {t: 0, r: 0, f: 0, h: 0, v: 0, a: 0, s: {}}); }
   function addTo(days, day, b, field, n, key) { const c = cell(days, day, b); if (field === "s") { c.s = c.s || {}; c.s[key] = 1; } else c[field] = (+c[field] || 0) + n; }
   function loadLog() { const l = store.get("wr", null); return l && typeof l === "object" && l.days && typeof l.days === "object" ? l : {v: 1, days: {}}; }
-  function saveLog(l) { const ks = Object.keys(l.days).sort(); while (ks.length > WR_KEEP) delete l.days[ks.shift()]; store.set("wr", l); }
+  function saveLog(l) {
+    const ks = Object.keys(l.days).sort(); while (ks.length > WR_KEEP) delete l.days[ks.shift()];
+    if (Array.isArray(l.sit)) { const cut = Date.now() - WR_KEEP * 864e5; l.sit = l.sit.filter(x => x && x.e >= cut).slice(-SIT_KEEP); }
+    store.set("wr", l);
+  }
+  const TIMED = f => f === "a" || f.charAt(0) === "k";   // seconds: added up in memory and saved every 15 seconds
   function bump(b, field, n, key) {
     if (!tracking() || !b) return;
     const day = todayISO();
     n = n == null ? 1 : n;
     addTo(VIS.days, day, b, field, n, key);
-    if (field === "a") { const p = pend[day] || (pend[day] = {}); p[b] = (p[b] || 0) + n; return; }
+    if (TIMED(field)) { const p = pend[day] || (pend[day] = {}), q = p[b] || (p[b] = {}); q[field] = (q[field] || 0) + n; return; }
     const l = loadLog(); addTo(l.days, day, b, field, n, key); saveLog(l);
   }
-  function flush() {
-    const days = Object.keys(pend); if (!days.length) return;
-    const l = loadLog(); days.forEach(d => Object.keys(pend[d]).forEach(b => addTo(l.days, d, b, "a", pend[d][b]))); pend = {}; saveLog(l);
+  function wmax(b, n) {   // the longest run of wrong answers today, kept as a largest value, not added up
+    if (!tracking() || !b) return;
+    const day = todayISO(), v = cell(VIS.days, day, b); if (n > (+v.w || 0)) v.w = n;
+    const l = loadLog(), c = cell(l.days, day, b); if (n > (+c.w || 0)) { c.w = n; saveLog(l); }
   }
+  /* Dec 17: sittings. A sitting starts at the first working moment and ends when 30 minutes pass with no work.
+     s, e = the first and the last working moment (times), w = working seconds, o = seconds the page was on the screen
+     from the first to the last working moment, b = the longest break between two working moments, t, r = problems tried
+     and right. One list in the log ("sit"), for every class, newest last. */
+  const SIT_GAP = 30 * 60 * 1000, SIT_KEEP = 800;
+  let sit = null, sitDirty = false, sitIdle = 0;
+  function sitPut(l) {
+    const a = Array.isArray(l.sit) ? l.sit : (l.sit = []), i = a.findIndex(x => x && x.c === sit.c && x.s === sit.s);
+    const rec = {c: sit.c, s: sit.s, e: sit.e, o: Math.round(sit.o), w: Math.round(sit.w), b: Math.round(sit.b), t: sit.t, r: sit.r};
+    if (i >= 0) a[i] = rec; else a.push(rec);
+  }
+  function flush() {
+    const days = Object.keys(pend); if (!days.length && !(sitDirty && sit)) return;
+    const l = loadLog();
+    days.forEach(d => Object.keys(pend[d]).forEach(b => Object.keys(pend[d][b]).forEach(f => addTo(l.days, d, b, f, pend[d][b][f]))));
+    pend = {};
+    if (sitDirty && sit) sitPut(l);
+    sitDirty = false; saveLog(l);
+  }
+  function sitNow(now) {   // the sitting under way; a page opened again within 30 minutes goes on with the same sitting
+    const c = courseKey();
+    if (sit && sit.c === c && now - sit.e <= SIT_GAP) return sit;
+    if (sit && sitDirty) flush();
+    const l = loadLog(), mine = (Array.isArray(l.sit) ? l.sit : []).filter(x => x && x.c === c), last = mine[mine.length - 1];
+    sit = last && now - last.e <= SIT_GAP && now >= last.e ? Object.assign({}, last) : {c, s: now, e: now, o: 0, w: 0, b: 0, t: 0, r: 0};
+    sitIdle = 0; sitDirty = true;
+    return sit;
+  }
+  function sitWork(now, dt) {
+    const s = sitNow(now), gap = (now - s.e) / 1000 - dt;
+    if (s.w > 0 && gap > s.b) s.b = gap;
+    s.o += dt + sitIdle; sitIdle = 0; s.w += dt; s.e = now; sitDirty = true;
+  }
+  function sitWait(now, dt) { if (sit && sit.c === courseKey() && now - sit.e <= SIT_GAP) sitIdle += dt; }
   function secSeen(tid, key) { if (tid && key) { const c = (VIS.days[todayISO()] || {})[tid]; if (!c || !c.s || !c.s[key]) bump(tid, "s", 1, key); } }
-  /* Active time: only while the tab is showing AND the student did something in the last 60 seconds.
-     "Something" is a tap, a key, an answer, or a scroll made by hand (finger, wheel or keys). The scroll event itself
-     is not used, because the site also scrolls the page on its own (the menu, the step player). */
+  /* Dec 17: a lesson video counts as working time while it plays. The page's video player (build_sites.py) passes on the
+     player's own "playing" and "stopped" messages here. */
+  const VPLAY = new Map();
+  function videoOn() { const now = Date.now(); for (const v of VPLAY.values()) if (v.on && now - v.at < 15000) return true; return false; }
+  function vState(win, st) {   // st: 1 = playing, 3 = loading more of the video, anything else = not playing, null = no news
+    if (!win) return;
+    const v = VPLAY.get(win) || {on: false, at: 0};
+    if (st != null) v.on = st === 1 || st === 3;
+    v.at = Date.now(); VPLAY.set(win, v);
+  }
+  /* What kind of work this moment is: a video playing, a practice exam, an answer in the last minute, or the section on the screen. */
+  let lastAns = 0, run = 0;
+  function kindNow() {
+    if (videoOn()) return "v";
+    if (S.view === "exam") return "x";
+    if (Date.now() - lastAns < 60000) return "p";
+    if (S.view === "topic" && S.topic) {
+      if (S.tscreen === "start") return "o";
+      const s = S.tscreen === "sec" && S.pageSecs ? S.pageSecs[S.anchor] : null, k = s ? String(s.key || "") : "";
+      if (k === "practice") return "p";
+      if (k === "lab") return "b";
+      if (k === "watch" || k === "see") return "v";
+      return "l";
+    }
+    return "o";
+  }
+  /* Working time: only while the tab is showing AND the student did something in the last 60 seconds, or a lesson video
+     is playing. "Something" is a tap, a key, an answer, or a scroll made by hand (finger, wheel or keys). The scroll event
+     itself is not used, because the site also scrolls the page on its own (the menu, the step player). */
   const acted = () => { lastAct = Date.now(); };
   ["pointerdown", "keydown", "wheel", "touchstart", "touchmove", "input"].forEach(ev => document.addEventListener(ev, acted, {passive: true, capture: true}));
   setInterval(() => {
     const now = Date.now(), dt = Math.min(10, Math.max(0, (now - lastTick) / 1000)); lastTick = now;
-    if (document.visibilityState === "visible" && now - lastAct <= 60000) bump(bucketNow(), "a", dt);
+    if (tracking() && document.visibilityState === "visible") {
+      if (now - lastAct <= 60000 || videoOn()) { const b = bucketNow(); bump(b, "a", dt); bump(b, "k" + kindNow(), dt); sitWork(now, dt); }
+      else sitWait(now, dt);
+    }
     if (++ticks % 3 === 0) flush();
   }, 5000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") flush(); });
@@ -5189,10 +5318,13 @@ const TS = (() => {
     actLog0(ok);
     try {
       const it = P.item; if (!it) return;
-      const m = it.__wr || (it.__wr = {n: 0, right: false}), b = bucketNow();
-      m.n++;
-      if (m.n === 1) bump(b, "t");
-      if (ok && !m.right) { m.right = true; bump(b, "r"); if (m.n === 1 && !P.shownSteps) bump(b, "f"); }
+      const m = it.__wr || (it.__wr = {n: 0, right: false}), b = bucketNow(), now = Date.now();
+      m.n++; lastAns = now;
+      const s = tracking() ? sitNow(now) : null;
+      if (m.n === 1) { bump(b, "t"); if (s) s.t++; if (it.__shown && now - it.__shown < 5000) bump(b, "q"); }
+      if (ok && !m.right) { m.right = true; bump(b, "r"); if (s) s.r++; if (m.n === 1 && !P.shownSteps) bump(b, "f"); }
+      run = ok ? 0 : run + 1; if (run > 0) wmax(b, run);
+      if (s) sitDirty = true;
       hdrRefresh();
     } catch (e) {}
   };
@@ -5213,13 +5345,17 @@ const TS = (() => {
   }
   function tally(kind) {
     flush();
-    const r = rangeOf(kind), pre = "cmat" + S.course, src = r.kind === "visit" ? VIS.days : loadLog().days, rows = {};
+    const r = rangeOf(kind), pre = courseKey(), log = loadLog(), src = r.kind === "visit" ? VIS.days : log.days, rows = {};
     let other = 0;
+    const K = {p: 0, v: 0, l: 0, b: 0, x: 0, o: 0};
+    let wrun = 0, q = 0;
     Object.keys(src || {}).forEach(day => {
       if (r.kind !== "visit" && (day < r.a || day > r.b)) return;
       Object.keys(src[day] || {}).forEach(b => {
         if (b.slice(0, pre.length) !== pre) return;
         const c = src[day][b] || {};
+        Object.keys(K).forEach(k => { K[k] += +c["k" + k] || 0; });
+        wrun = Math.max(wrun, +c.w || 0); q += +c.q || 0;
         if (b === pre + "-o") { other += +c.a || 0; return; }
         const row = rows[b] || (rows[b] = {id: b, t: 0, r: 0, f: 0, h: 0, v: 0, a: 0, s: {}});
         ["t", "r", "f", "h", "v", "a"].forEach(k => { row[k] += +c[k] || 0; }); Object.assign(row.s, c.s || {});
@@ -5233,22 +5369,35 @@ const TS = (() => {
       return x;
     }).filter(x => x.t || x.a >= 1 || x.ns || x.v || x.h);
     const sum = k => list.reduce((n, x) => n + x[k], 0);
-    const T = {range: r, rows: list, secs: sum("a") + other, t: sum("t"), r: sum("r"), f: sum("f"), h: sum("h"), v: sum("v"), ns: sum("ns")};
+    // the sittings of this class in these dates (for "This visit": the ones that went on after this visit began)
+    const sits = (Array.isArray(log.sit) ? log.sit : []).filter(x => x && x.c === pre && x.w > 0 &&
+      (r.kind === "visit" ? x.e >= VIS.start : isoOf(new Date(x.s)) >= r.a && isoOf(new Date(x.s)) <= r.b)).sort((x, y) => x.s - y.s);
+    const T = {range: r, rows: list, secs: sum("a") + other, t: sum("t"), r: sum("r"), f: sum("f"), h: sum("h"), v: sum("v"), ns: sum("ns"), K, q, w: wrun, sits};
     T.has = T.t > 0 || T.v > 0 || T.secs >= 60;   // less than a minute and no problem: no receipt
     return T;
   }
   const mins = s => Math.round(s / 60);
+  const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const clock = d => ((d.getHours() + 11) % 12 + 1) + ":" + String(d.getMinutes()).padStart(2, "0") + (d.getHours() < 12 ? " am" : " pm");
+  const SIT_LINES = 14;   // sittings listed one by one; the rest share one line
+  function sitLine(x) { const a = new Date(x.s), b = new Date(x.e); return `${DOW[a.getDay()]}, ${dLabel(a)}, ${clock(a)} to ${clock(b)}: open ${mins(x.o)} min, working ${mins(x.w)} min, longest break ${mins(x.b)} min`; }
   function receiptBody(T, name) {   // every line of the receipt except the check code
     const rows = T.rows.filter(x => x.t || x.a >= 30).sort((p, q) => q.a - p.a || q.t - p.t || p.num - q.num);
     const own = rows.length > 3 ? rows.slice(0, 2) : rows, rest = rows.length > 3 ? rows.slice(2) : [];
     own.sort((p, q) => (p.exam - q.exam) || (p.review - q.review) || p.num - q.num);
     const line = (label, x) => `${label}: ${x.t} tried, ${x.r} right, ${mins(x.a)} min`;
-    const m = mins(T.secs), L = ["CAU MATH WORK RECEIPT", "Class: " + S.index[S.course].code, "Name: " + name, "Dates: " + T.range.label, "Made: " + tLabel(new Date()),
-      "Active time: " + m + (m === 1 ? " minute" : " minutes"), `Problems tried: ${T.t}. Right: ${T.r}. Right on the first try: ${T.f}.`];
+    const m = mins(T.secs), L = ["CAU MATH WORK RECEIPT", "Class: " + S.index[S.course].code, "Name: " + name].concat(instrLine() ? [instrLine()] : []).concat(["Dates: " + T.range.label, "Made: " + tLabel(new Date()),
+      "Working time: " + m + (m === 1 ? " minute" : " minutes"), `Problems tried: ${T.t}. Right: ${T.r}. Right on the first try: ${T.f}.`]);
     own.forEach(x => L.push(line(x.label, x)));
     if (rest.length) L.push(line("Other work (" + rest.length + " more)", {t: rest.reduce((n, x) => n + x.t, 0), r: rest.reduce((n, x) => n + x.r, 0), a: rest.reduce((n, x) => n + x.a, 0)}));
     L.push(`Sections opened: ${T.ns}. Videos opened: ${T.v}. Hints: ${T.h}.`);
-    return L;
+    const big = T.sits.filter(x => x.w >= 60), shown = big.length > SIT_LINES ? big.slice().sort((x, y) => y.w - x.w).slice(0, SIT_LINES).sort((x, y) => x.s - y.s) : big;
+    const left = T.sits.filter(x => !shown.includes(x));
+    shown.forEach(x => L.push(sitLine(x)));
+    if (left.length) L.push(`Other sittings (${left.length} more): open ${mins(left.reduce((n, x) => n + x.o, 0))} min, working ${mins(left.reduce((n, x) => n + x.w, 0))} min`);
+    L.push(`Working by kind: practice ${mins(T.K.p)} min, videos ${mins(T.K.v)} min, lesson ${mins(T.K.l)} min, labs ${mins(T.K.b)} min, practice exams ${mins(T.K.x)} min`);
+    L.push(`Fast answers: ${T.q}. Longest run of wrong answers: ${T.w}.`);
+    return L.concat(visitLines(name));   // Dec 17 13:11: every Math Lab visit stamped on this device under this name
   }
   /* The check code: SHA-256 of the app salt, a line break, and the receipt text (see canon), cut to 9 characters. */
   const WR_SALT = "CAU-MATH-WORK-RECEIPT/v1/9f2c7d41a6";
@@ -5288,6 +5437,336 @@ const TS = (() => {
     return s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6);
   }
   function receiptText(T, name) { const L = receiptBody(T, name); return L.join("\n") + "\nCheck code: " + wrCode(L.join("\n")); }
+  function code9(str) {   // 9 characters from the SHA-256 of a text, the same way as wrCode
+    const h = sha256(utf8(str));
+    let n = 0; for (let i = 0; i < 6; i++) n = n * 256 + h[i];
+    n = n % 26439622160671;
+    let s = ""; for (let i = 0; i < 9; i++) { s = SC_ALPHA[n % 31] + s; n = Math.floor(n / 31); }
+    return s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6);
+  }
+
+  /* Dec 17 (his ask at 11:37): every receipt names the student's instructor and section, picked once from this class's
+     sections (SITE_SECTIONS, made by build_sites.py from the Spring 2027 class schedule) and kept on this device. */
+  function secList() { try { return (typeof SITE_SECTIONS === "object" && SITE_SECTIONS && SITE_SECTIONS[S.course]) || []; } catch (e) { return []; } }
+  function wrSec() { return String(store.get("wr.sec." + S.course, "") || ""); }
+  function instrLine() {
+    const v = wrSec(); if (!v) return "";
+    if (v === "none") return "Instructor: not on the list";
+    const x = secList().find(s => s.s === v); return x ? "Instructor: " + x.who + ", Section " + x.s : "";
+  }
+  function secField() {
+    const v = wrSec(), L = secList();
+    return `<div class="wrfield"><label for="wrsec">Your instructor and class time</label><select id="wrsec" class="rdsel wrsec">
+      <option value=""${v ? "" : " selected"}>Pick your instructor</option>${L.map(x => `<option value="${esc(x.s)}"${x.s === v ? " selected" : ""}>${esc(x.who)}, Section ${esc(x.s)}: ${esc(x.when)}</option>`).join("")}
+      <option value="none"${v === "none" ? " selected" : ""}>My instructor is not on this list</option></select></div>`;
+  }
+
+  /* ------------------------------------------------------------------ Dec 17: "I'm done on this computer" (a shared computer) */
+  function doneBox(ask) {
+    return ask ? `<p><b>This clears all of your work from this computer.</b> Did you copy your receipt and paste it in Canvas?</p>
+        <div class="wrbtns"><button class="btn primary" data-act="wr-done-yes">Yes, clear it</button><button class="btn" data-act="wr-done-no">Not yet</button></div>`
+      : `<p><b>On a computer other people use?</b> When you are done, clear your work so the next person starts fresh.</p>
+        <button class="btn" data-act="wr-done">I'm done on this computer</button>`;
+  }
+  function clearDevice() {
+    try {
+      const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.slice(0, 3) === "ml.") ks.push(k); }
+      ks.forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
+    Object.keys(MEM).forEach(k => { delete MEM[k]; });
+    VIS.days = {}; VIS.start = Date.now(); pend = {}; sit = null; sitDirty = false; sitIdle = 0; run = 0; S.visitStamp = null; S.wrRange = "visit";
+  }
+
+  /* ------------------------------------------------------------------ Dec 17: Math Lab visits and the tutor stamp
+     Each tutor has a tutor number from the Math Lab coordinator (01 to 99) and a tutor line made from their own password
+     (12 letters, the last one a check letter). On their own phone the tutor opens My tutor code: a live code of 8 digits,
+     the tutor number, then 5 digits made from the tutor line and the time, then a check digit (Luhn). It changes every
+     2 minutes. At the end of a visit the tutor types it on the student's device; the visit receipt names the tutor number
+     and gets a stamp made from that code and the receipt's words. The code stays in this page's memory only. Only someone
+     with the tutor lines can check a stamp: the receipt reader makes that tutor's codes for the minutes around the end of
+     the visit and makes the stamp again. A code seen by a student is no use a few minutes later. (His ask at 12:00.) */
+  const LIVE_SALT = "CAU-MATH-LAB-LIVE/v1/6e19b4", VS_SALT = "CAU-MATH-LAB-VISIT/v3/8b52e7", LIVE_STEP = 120000, LIVE_SLACK = 7;
+  const chk = s => { let n = 7; for (let i = 0; i < s.length; i++) n += (i + 1) * SC_ALPHA.indexOf(s[i]); return SC_ALPHA[n % 31]; };
+  const clean = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  function keyOK(s) { const k = clean(s); return k.length === 12 && [...k].every(c => SC_ALPHA.includes(c)) && chk(k.slice(0, 11)) === k[11] ? k : ""; }
+  function luhn(d) {   // the check digit for a string of digits
+    let sum = 0; for (let i = 0; i < d.length; i++) { let x = +d[d.length - 1 - i]; if (i % 2 === 0) { x *= 2; if (x > 9) x -= 9; } sum += x; }
+    return String((10 - sum % 10) % 10);
+  }
+  const tutorNo = v => { const m = /^\s*(\d{1,2})\s*$/.exec(String(v == null ? "" : v)); return m && +m[1] >= 1 ? m[1].padStart(2, "0") : ""; };
+  function liveOK(s) { const d = String(s || "").replace(/\D/g, ""); return d.length === 8 && d.slice(0, 2) !== "00" && luhn(d.slice(0, 7)) === d[7] ? d : ""; }
+  function liveCode(key, no, step) {   // a tutor line, the tutor number and a 2-minute step -> that step's code
+    const h = sha256(utf8(LIVE_SALT + "\n" + key + "\n" + no + "\n" + step));
+    const n = (((h[0] << 24) >>> 0) + (h[1] << 16) + (h[2] << 8) + h[3]) % 100000, s = no + String(n).padStart(5, "0");
+    return s + luhn(s);
+  }
+  const liveFmt = c => c.slice(0, 2) + " " + c.slice(2, 5) + " " + c.slice(5);
+  const dash3 = s => s.slice(0, 3) + "-" + s.slice(3);
+  const dash4 = s => s.slice(0, 4) + "-" + s.slice(4, 8) + "-" + s.slice(8);
+  /* Dec 17 13:11 (his go): the Canvas shells are already submitted. The Work Receipt assignments take pasted text and the
+     Math Lab Tutoring Hours assignments take nothing, so each stamped visit is written on the student's work receipt
+     (one line each, every visit stamped on this device under this name). The stamp covers the class, the name, the date,
+     the times and the tutor number; the reader checks it with the tutor lines and adds up the hours. */
+  const nameKey = s => { let t = String(s || ""); try { t = t.normalize("NFKC"); } catch (e) {} return t.toLowerCase().replace(/\s+/g, " ").trim(); };
+  const visitRec = (cls, name, iso, a, b, no) => [cls, nameKey(name), iso, a, b, no].join("|");   // a, b: "HH:MM", 24-hour
+  const vsStamp = (code, rec) => code9(VS_SALT + "\n" + code + "\n" + rec);
+  function hm(v) { const m = /^(\d{1,2}):(\d{2})/.exec(String(v || "")); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  const hmVal = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  const vAt = (iso, t) => new Date(iso + "T" + t + ":00");
+  function visitsKept() { const a = store.get("vs.v3." + S.course, []); return Array.isArray(a) ? a.filter(v => v && typeof v === "object" && v.iso && v.st && v.a && v.b) : []; }
+  function keepVisit(v) {
+    const a = visitsKept().filter(x => !(x.n === v.n && x.iso === v.iso && x.a === v.a && x.b === v.b)); a.push(v);
+    a.sort((x, y) => (x.iso + x.a).localeCompare(y.iso + y.a)); store.set("vs.v3." + S.course, a.slice(-80));
+  }
+  const myVisits = name => { const n = nameKey(name); return n ? visitsKept().filter(v => v.n === n) : []; };
+  function visitWhen(v) { const A = vAt(v.iso, v.a), B = vAt(v.iso, v.b), m = Math.round((B - A) / 60000); return `${DOW[A.getDay()]}, ${dLabel(A, true)}, ${clock(A)} to ${clock(B)} (${m} ${m === 1 ? "minute" : "minutes"})`; }
+  const visitLine = v => `Math Lab: ${visitWhen(v)}, tutor ${v.no}, stamp ${v.st}`;
+  function visitLines(name) { const a = myVisits(name); return a.length ? ["Math Lab visits stamped on this device: " + a.length].concat(a.map(visitLine)) : []; }
+  function allBox() {
+    const a = myVisits(wrName()); if (!a.length) return "";
+    const mins = a.reduce((n, v) => n + Math.round((vAt(v.iso, v.b) - vAt(v.iso, v.a)) / 60000), 0);
+    return `<div class="wrbox" id="vsall"><p class="wrlab">Your stamped visits for this class: ${a.length} (${Math.floor(mins / 60)} h ${mins % 60} min)</p>
+      <ul class="vslist">${a.map(v => `<li>${esc(visitWhen(v))}, tutor ${esc(v.no)}</li>`).join("")}</ul>
+      <p class="wrpaste">They are on your work receipt. Turn in your work receipt in Canvas every week, as usual.</p>
+      <button class="btn big wrcopy" data-act="go-receipt">Go to my work receipt</button></div>`;
+  }
+  function viewVisit() {
+    const V = S.visitStamp, now = new Date();
+    const tutorPart = V ? `<div class="wrbox vsok"><p class="wrmsg ok">&#10003; Stamped by tutor ${esc(V.no)}: ${esc(clock(new Date(V.a)))} to ${esc(clock(new Date(V.b)))}.</p>
+        <p>It is on your work receipt now.</p><button class="linkish" data-act="vs-again">Stamp another visit</button></div>`
+      : `<div class="wrbox vstutor"><p class="wrlab">For the tutor</p>
+        <div class="wrfield"><label for="vscode">Tutor code: the 8 numbers on the tutor's phone</label>
+          <input class="search" id="vscode" type="text" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" placeholder="07 482 136"></div>
+        <div class="vstimes"><div class="wrfield"><label for="vsa">The visit started at</label><input class="search" id="vsa" type="time" value=""></div>
+          <div class="wrfield"><label for="vsb">The visit ended at</label><input class="search" id="vsb" type="time" value="${hmVal(now)}"></div></div>
+        <button class="btn big primary" data-act="vs-stamp">Stamp this visit</button>
+        <p class="wrmsg" id="vsmsg" role="status" aria-live="polite"></p></div>`;
+    return `<section class="page wrpage vspage"><h1>Math Lab visit</h1>
+      <p class="lede">At the end of your visit, type your name, then hand your phone or laptop to your tutor. They stamp your visit. It goes on your work receipt by itself.</p>
+      <div class="wrfield"><label for="wrname">Your name, the way it is in Canvas</label>
+        <input class="search" id="wrname" type="text" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="First and last name"></div>
+      ${secField()}
+      ${tutorPart}
+      <div id="vsallwrap">${allBox()}</div>
+      <p class="small muted">Use your own phone or laptop, and make your work receipt on the same one with the same name. Your hours come from the times your tutor typed. Nothing is sent to anyone.</p></section>`;
+  }
+  function fillVisit() {
+    const nameEl = $("#wrname"); if (nameEl && document.activeElement !== nameEl) nameEl.value = wrName();
+    const box = $("#vsallwrap"); if (box) box.innerHTML = allBox();
+  }
+  function stampVisit() {
+    const msg = $("#vsmsg"), say = (t, cls) => { if (msg) { msg.className = "wrmsg " + (cls || "how"); msg.textContent = t; } };
+    const name = normName(wrName());
+    if (!/\S+ \S+/.test(name)) { say("First type your first and last name at the top, the way it is in Canvas."); const f = $("#wrname"); if (f) f.focus(); return; }
+    const code = liveOK(($("#vscode") || {}).value), a = hm(($("#vsa") || {}).value), b = hm(($("#vsb") || {}).value), now = new Date();
+    if (!code) { say("That code is not right. Look at the code on your tutor phone and type all 8 numbers again."); const f = $("#vscode"); if (f) f.focus(); return; }
+    if (a == null || b == null) { say("Type the time the visit started and the time it ended."); return; }
+    const base = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), A = base + a * 60000, B = base + b * 60000;
+    if (B <= A) { say("The visit must end after it starts."); return; }
+    if (B > now.getTime() + 10 * 60000) { say("The end time is later than now. A visit is stamped when it ends."); return; }
+    if (B < now.getTime() - 15 * 60000) { say("A visit is stamped when it ends. The end time must be within 15 minutes of now."); return; }
+    if (B - A > 2 * 3600000) { say("A Math Lab visit counts up to 2 hours a day. Check the times."); return; }
+    const iso = isoOf(now), aS = hmVal(new Date(A)), bS = hmVal(new Date(B));
+    const before = myVisits(name).filter(v => v.iso === iso && !(v.a === aS && v.b === bS))
+      .reduce((n, v) => { const x = vAt(v.iso, v.a).getTime(), y = vAt(v.iso, v.b).getTime(); return n + (Math.min(y, B) <= Math.max(x, A) ? y - x : 0); }, 0);   // earlier visits today that do not overlap this one
+    if (before + (B - A) > 2 * 3600000) { say("That would be more than 2 hours today. Your other visits today: " + Math.round(before / 60000) + " minutes."); return; }
+    const no = code.slice(0, 2), st = vsStamp(code, visitRec(S.index[S.course].code, name, iso, aS, bS, no));
+    keepVisit({iso, a: aS, b: bS, no, st, n: nameKey(name)});
+    S.visitStamp = {no, a: A, b: B}; render();
+  }
+  /* The tutor side (Dec 17, his ask at 11:49): each tutor picks their own password. The website turns the tutor's name and
+     password into a "tutor line" (12 letters, made with PBKDF2, the last letter a check letter). The tutor sends the line,
+     never the password, to the Math Lab coordinator, who gives instructors the list of lines. In the lab the tutor types the
+     password on My tutor code and keeps the live code on the screen. Nothing is kept but the tutor's name and number, on the
+     tutor's own device; the tutor line itself stays in this page's memory until the tutor leaves the page. */
+  const TUTOR_SALT = "CAU-MATH-LAB-TUTOR/v1/3c9b52", PW_ROUNDS = 300000;
+  const normName = s => String(s || "").replace(/\s+/g, " ").trim();
+  async function keyFromPw(name, pw) {
+    const enc = new TextEncoder(), salt = enc.encode(TUTOR_SALT + "\n" + normName(name).toLowerCase());
+    const base = await crypto.subtle.importKey("raw", enc.encode(String(pw)), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt, iterations: PW_ROUNDS}, base, 256));
+    let s = ""; for (let i = 0; i < 11; i++) s += SC_ALPHA[bits[i] % 31];
+    return s + chk(s);
+  }
+  let LIVE = null;   // {key, no, name} while My tutor code is on the screen; never stored
+  function viewTcode() {
+    return `<section class="page rcpage"><p class="ptag">Tutor tools</p><h1>My tutor code</h1>
+      <p class="lede">Type your name, your tutor number and your tutor password. Your code shows here and changes every 2 minutes. Keep this page open while you tutor.</p>
+      <div class="wrfield"><label for="tname">Your name, the way you set it up</label>
+        <input class="search" id="tname" type="text" maxlength="60" autocomplete="name" spellcheck="false" placeholder="First and last name" value="${esc(String(store.get("tutor.name", "") || ""))}"></div>
+      <div class="wrfield"><label for="tno">Your tutor number (from the Math Lab coordinator)</label>
+        <input class="search tno" id="tno" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="07" value="${esc(String(store.get("tutor.no", "") || ""))}"></div>
+      <div class="wrfield"><label for="tpw">Your tutor password</label>
+        <input class="search" id="tpw" type="password" maxlength="80" autocomplete="current-password"></div>
+      <button class="btn big primary" data-act="tk-show">Show my code</button>
+      <div id="tkout" role="status" aria-live="polite"></div>
+      <div class="rcnote"><p><b>At the end of a visit:</b> on the student's phone or laptop, open <b>Menu</b>, then <b>Math Lab visit</b>. Type the 8 numbers on your screen and the time the visit started. A visit counts up to 2 hours a day.</p>
+        <p class="small muted">The code starts with your tutor number, so everyone can see whose stamp it is. It changes every 2 minutes, so a code someone sees cannot be used later. Your password is never kept or sent.</p>
+        <p><button class="linkish" data-act="go-tkeys">New tutor? Set up your tutor password.</button></p></div></section>`;
+  }
+  async function showTcode() {
+    const out = $("#tkout"), name = normName(($("#tname") || {}).value), pw = ($("#tpw") || {}).value || ""; if (!out) return;
+    if (!name || !pw) { out.innerHTML = `<div class="rcres warn"><p class="rcstat">Type your name and your password.</p></div>`; return; }
+    const no = tutorNo(($("#tno") || {}).value);
+    if (!no) { out.innerHTML = `<div class="rcres warn"><p class="rcstat">Type your tutor number, 01 to 99.</p><p>The Math Lab coordinator gives you your number.</p></div>`; return; }
+    out.innerHTML = `<div class="rcres"><p>Working it out&#8230;</p></div>`;
+    store.set("tutor.name", name); store.set("tutor.no", no);
+    let k = ""; try { k = await keyFromPw(name, pw); } catch (e) { out.innerHTML = `<div class="rcres bad"><p class="rcstat">This web browser cannot make the code.</p><p>Use a recent Chrome, Edge, Safari or Firefox.</p></div>`; return; }
+    /* a typo in the password would give a code that matches nothing, so this device remembers 3 letters made from the tutor
+       line (not the password) and says so when the password is not the one used here before */
+    const ck = "tutor.chk." + name.toLowerCase(), have = String(store.get(ck, "") || ""), mine = code9("CAU-TUTOR-CHECK\n" + k).slice(0, 3);
+    if (have && have !== mine && !S.tkForce) {
+      S.tkNew = {ck, mine}; out.innerHTML = `<div class="rcres warn"><p class="rcstat">This password is not the one you used before on this device.</p>
+        <p>Check it and type it again. Made a new password and sent the coordinator your new line?</p><button class="btn" data-act="tk-new">Yes, use my new password</button></div>`; return;
+    }
+    if (!have) {
+      const p2 = $("#tpw2");
+      if (!p2) { $("#tpw").closest(".wrfield").insertAdjacentHTML("afterend", `<div class="wrfield"><label for="tpw2">First time on this device: type your password again</label><input class="search" id="tpw2" type="password" maxlength="80" autocomplete="current-password"></div>`);
+        out.innerHTML = `<div class="rcres warn"><p class="rcstat">Type your password again, then tap Show my code.</p></div>`; $("#tpw2").focus(); return; }
+      if (p2.value !== pw) { out.innerHTML = `<div class="rcres warn"><p class="rcstat">The two passwords are not the same. Type them again.</p></div>`; p2.value = ""; return; }
+    }
+    store.set(ck, mine); S.tkForce = false;
+    ["#tpw", "#tpw2"].forEach(s => { const f = $(s); if (f) f.value = ""; });
+    LIVE = {key: k, no, name};
+    out.innerHTML = `<div class="rcres ok"><p class="rcstat">Tutor ${esc(no)}, ${esc(name)}</p>
+      <p class="bigcode livecode" id="livecode"></p><div class="livebar" aria-hidden="true"><span id="livefill"></span></div>
+      <p class="small" id="livewhen"></p>
+      <p class="small">If your name, number or password is not the one you set up, this code will not match. Check them, then try again.</p></div>`;
+    liveTick();
+  }
+  function liveTick() {   // runs every second while the code is on the screen; stops and forgets the line when the page changes
+    clearTimeout(S.liveT);
+    const el = $("#livecode"); if (!el || !LIVE) { LIVE = null; return; }
+    const t = Date.now(), step = Math.floor(t / LIVE_STEP), c = liveCode(LIVE.key, LIVE.no, step), left = Math.ceil(((step + 1) * LIVE_STEP - t) / 1000);
+    if (el.dataset.c !== c) { el.dataset.c = c; el.textContent = liveFmt(c); el.setAttribute("aria-label", "Your code " + c.split("").join(" ")); }
+    const f = $("#livefill"); if (f) f.style.width = Math.round(100 * left / (LIVE_STEP / 1000)) + "%";
+    const w = $("#livewhen"); if (w) w.textContent = "New code in " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + ".";
+    S.liveT = setTimeout(liveTick, 1000);
+  }
+  function viewTkeys() {
+    return `<section class="page rcpage"><p class="ptag">Tutor tools</p><h1>Set up your tutor password</h1>
+      <p class="lede">Pick a password only you know. The website makes your tutor line from it. Send the line to the Math Lab coordinator. Never send your password.</p>
+      <div class="wrfield"><label for="sname">Your first and last name</label><input class="search" id="sname" type="text" maxlength="60" autocomplete="name" spellcheck="false"></div>
+      <div class="wrfield"><label for="sno">Your tutor number (from the Math Lab coordinator)</label><input class="search tno" id="sno" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="07"></div>
+      <div class="wrfield"><label for="spw1">Pick a password (at least 8 letters and numbers)</label><input class="search" id="spw1" type="password" maxlength="80" autocomplete="new-password"></div>
+      <div class="wrfield"><label for="spw2">Type the password again</label><input class="search" id="spw2" type="password" maxlength="80" autocomplete="new-password"></div>
+      <button class="btn big primary" data-act="tk-make">Make my tutor line</button>
+      <div id="tkkeys" role="status" aria-live="polite"></div>
+      <p class="small muted">Nothing is kept or sent. Forgot your password? Pick a new one here and send the coordinator your new line.</p></section>`;
+  }
+  async function makeKeys() {
+    const out = $("#tkkeys"); if (!out) return;
+    const name = normName(($("#sname") || {}).value), a = ($("#spw1") || {}).value || "", b = ($("#spw2") || {}).value || "";
+    const bad = t => { out.innerHTML = `<div class="rcres warn"><p class="rcstat">${t}</p></div>`; };
+    if (!/\S+ \S+/.test(name)) return bad("Type your first and last name.");
+    const no = tutorNo(($("#sno") || {}).value); if (!no) return bad("Type your tutor number, 01 to 99. The Math Lab coordinator gives you your number.");
+    if (a.length < 8) return bad("Pick a password with at least 8 letters and numbers.");
+    if (a !== b) return bad("The two passwords are not the same. Type them again.");
+    out.innerHTML = `<div class="rcres"><p>Working it out&#8230;</p></div>`;
+    let k = ""; try { k = await keyFromPw(name, a); } catch (e) { return bad("This web browser cannot make the line. Use a recent Chrome, Edge, Safari or Firefox."); }
+    ["#spw1", "#spw2"].forEach(s => { const f = $(s); if (f) f.value = ""; });
+    store.set("tutor.name", name); store.set("tutor.no", no); store.set("tutor.chk." + name.toLowerCase(), code9("CAU-TUTOR-CHECK\n" + k).slice(0, 3));
+    out.innerHTML = `<div class="wrbox"><label for="tklist">Your tutor line</label><textarea id="tklist" class="tklist" readonly spellcheck="false" rows="2"></textarea>
+      <p>Copy this line and send it to the Math Lab coordinator. In the Math Lab, open <b>My tutor code</b> and type your name, number and password.</p></div>`;
+    $("#tklist").value = no + " " + name + ": " + dash4(k);
+  }
+  function keyList(raw) {   // "07 Ana Lopez: ABCD-EFGH-JKLM" lines -> [{no, id, key}] (a line with no number has no: "")
+    const out = [];
+    String(raw || "").split(/\n/).forEach(line => {
+      const m = /^\s*(?:(?:tutor|t)\s*)?(?:(\d{1,2})\b[\s.:,)-]*)?(.*?)[\s:,;=]+([A-Za-z0-9]{4}-?[A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\s*$/i.exec(line); if (!m) return;
+      const k = keyOK(m[3]); if (k) out.push({no: m[1] ? tutorNo(m[1]) : "", id: normName(m[2]) || "a tutor", key: k});
+    });
+    return out;
+  }
+  function visitsOf(r) {   // the Math Lab lines on one parsed work receipt
+    const out = [], re = /Math Lab: [A-Z][a-z]{2}, ([A-Z][a-z]{2}) (\d{1,2}), (\d{4}), (\d{1,2}):(\d{2}) (am|pm) to (\d{1,2}):(\d{2}) (am|pm) \((\d+) minutes?\), tutor (\d{2}), stamp ([A-Za-z0-9]{3})-?([A-Za-z0-9]{3})-?([A-Za-z0-9]{3})(?![A-Za-z0-9])/g;
+    const h = (x, ap) => (+x % 12) + (ap === "pm" ? 12 : 0), two = n => String(n).padStart(2, "0"); let v;
+    while ((v = re.exec(r.body))) {
+      const mo = MON.indexOf(v[1]), iso = v[3] + "-" + two(mo + 1) + "-" + two(+v[2]), H1 = h(v[4], v[6]), H2 = h(v[7], v[9]);
+      out.push({kind: "visit", cls: r.cls, name: r.name, instr: r.instr, iso, aHM: two(H1) + ":" + v[5], bHM: two(H2) + ":" + v[8], min: +v[10], no: v[11],
+        code: (v[12] + "-" + v[13] + "-" + v[14]).toUpperCase(), when: v[0].slice(10).replace(/, tutor .*$/, ""),
+        a: new Date(+v[3], mo, +v[2], H1, +v[5]).getTime(), b: new Date(+v[3], mo, +v[2], H2, +v[8]).getTime(), bWall: Date.UTC(+v[3], mo, +v[2], H2, +v[8])});
+    }
+    return out;
+  }
+  const parseVisits = raw => parseReceipts(raw).flatMap(visitsOf);
+  function checkVisit(r, keys) {   // "ok" with the tutor, "changed", "notutor" (that number has no line), or "nokeys"
+    if (!keys.length) { r.state = "nokeys"; return r; }
+    r.state = "changed";
+    const mine = keys.filter(k => k.no === r.no); if (!mine.length) { r.state = "notutor"; return r; }
+    /* the code was made on the tutor's phone near the end of the visit: try the 2-minute steps within 14 minutes of the end
+       time, read as Eastern time (UTC-5, or UTC-4 in summer) */
+    const steps = new Set(), rec = visitRec(r.cls, r.name, r.iso, r.aHM, r.bHM, r.no);
+    [4, 5].forEach(off => { const s0 = Math.floor((r.bWall + off * 3600000) / LIVE_STEP); for (let d = -LIVE_SLACK; d <= LIVE_SLACK; d++) steps.add(s0 + d); });
+    for (const k of mine) for (const st of steps) if (vsStamp(liveCode(k.key, k.no, st), rec) === r.code) { r.state = "ok"; r.tutor = k.no + " " + k.id; return r; }
+    return r;
+  }
+
+
+  /* ------------------------------------------------------------------ Dec 17 (his ask at 11:52): a receipt the student downloads
+     and uploads in Canvas. A one-page PDF made here: the lines in Helvetica, and the exact receipt text (UTF-8, as hex) in the
+     PDF's own document information, so the receipt reader reads it back letter for letter. Nothing is sent anywhere. */
+  function pdfOf(title, lines, exact, mark) {   // mark: the words of the light watermark and the footer (the check code)
+    const W = 612, H = 792, X = 54, TOP = 738, LEAD = 15, SIZE = 11, MAXC = 88, ascii = [];
+    const one = s => String(s).normalize ? String(s).normalize("NFKC") : String(s);
+    lines.forEach(l => {   // break long lines at spaces; the reader joins them again with spaces
+      let s = one(l);
+      while (s.length > MAXC) { let k = s.lastIndexOf(" ", MAXC); if (k < 20) k = MAXC; ascii.push(s.slice(0, k)); s = s.slice(k).replace(/^ /, ""); }
+      ascii.push(s);
+    });
+    const esc1 = s => s.replace(/[^\x20-\x7e]/g, "?").replace(/([\\()])/g, "\\$1");
+    const PER = 44, pages = []; for (let i = 0; i < Math.max(1, ascii.length); i += PER) pages.push(ascii.slice(i, i + PER));
+    const hex = Array.from(new TextEncoder().encode(exact)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    // objects: 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each page
+    const objs = ["<< /Type /Catalog /Pages 2 0 R >>", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+      "<< /Title (" + esc1(title) + ") /Producer (CAU Math Student Website) /CAUReceipt <" + hex + "> >>"], kids = [];
+    pages.forEach((pl, pi) => {
+      // a light watermark across the page, under the words: it shows the page came from the website; the check code is what proves it
+      let st = "q 0.88 g BT /F1 26 Tf 0.8660 0.5 -0.5 0.8660 110 250 Tm (CAU MATH STUDENT WEBSITE) Tj ET Q\n" +
+        (mark ? "q 0.88 g BT /F1 20 Tf 0.8660 0.5 -0.5 0.8660 150 190 Tm (" + esc1(mark) + ") Tj ET Q\n" : "") +
+        "q 0.35 g BT /F1 9 Tf " + X + " 50 Td (" + esc1("Made by the CAU Math Student Website. " + (mark ? mark + ". " : "") + "Instructors check it with the receipt reader.") + ") Tj ET Q\n";
+      st += pi === 0 ? "BT /F1 15 Tf " + X + " " + (TOP + 20) + " Td (" + esc1(title) + ") Tj ET\n" : "";
+      st += "BT /F1 " + SIZE + " Tf " + LEAD + " TL " + X + " " + (TOP - 12) + " Td\n";
+      pl.forEach((t, i) => { st += (i ? "T* " : "") + "(" + esc1(t) + ") Tj\n"; });
+      st += "ET\n";
+      if (pages.length > 1) st += "BT /F1 9 Tf " + X + " 36 Td (Page " + (pi + 1) + " of " + pages.length + ") Tj ET\n";
+      const pn = objs.length + 1; kids.push(pn + " 0 R");
+      objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 3 0 R >> >> /Contents " + (pn + 1) + " 0 R >>");
+      objs.push("<< /Length " + st.length + " >>\nstream\n" + st + "endstream");
+    });
+    objs[1] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pages.length + " >>";
+    let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"; const at = [];
+    objs.forEach((o, i) => { at.push(out.length); out += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });
+    const xref = out.length;
+    out += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + at.map(n => String(n).padStart(10, "0") + " 00000 n \n").join("");
+    out += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R /Info 4 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
+    const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    return bytes;
+  }
+  function pdfText(bytes) {   // the receipt text inside a PDF made by pdfOf (the exact copy), else the shown lines
+    let s = ""; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    const m = /\/CAUReceipt\s*<([0-9A-Fa-f\s]+)>/.exec(s);
+    if (m) { const h = m[1].replace(/\s+/g, ""), b = new Uint8Array(h.length >> 1); for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(2 * i, 2), 16); return new TextDecoder().decode(b); }
+    const parts = []; const re = /\(((?:\\.|[^\\)])*)\)\s*Tj/g; let x; s = s.replace(/\bq\b[\s\S]*?\bQ\b/g, " ");
+    while ((x = re.exec(s))) parts.push(x[1].replace(/\\([\\()])/g, "$1"));
+    return parts.join("\n");
+  }
+  const fileSafe = s => String(s || "").normalize("NFKD").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "student";
+  function savePdf(name, bytes, msgSel, okText) {   // a file the browser saves; a phone may open it instead, then the student shares or saves it
+    const msg = $(msgSel);
+    try {
+      const url = URL.createObjectURL(new Blob([bytes], {type: "application/pdf"})), a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+      if (msg) { msg.className = "wrmsg ok"; msg.textContent = okText; }
+    } catch (e) { if (msg) { msg.className = "wrmsg how"; msg.textContent = "This page could not save the file. Use Copy instead, and paste it in Canvas."; } }
+  }
+  function downloadReceipt() {
+    fillReceipt(); const ta = $("#wrtext"); if (!ta || !ta.value) return;
+    const T = tally(wrKind()), code = S.index[S.course].code, nm = wrName();
+    savePdf(code.replace(/\s+/g, "-") + "-work-receipt-" + (T.range.b || isoOf(new Date())) + "-" + fileSafe(nm) + ".pdf",
+      pdfOf(code + " work receipt", ta.value.split("\n"), ta.value, "Check code " + ((/Check code: (\S+)/.exec(ta.value) || [])[1] || "")), "#wrmsg", "\u2713 Saved as a PDF. In Canvas, open Student Website Work Receipt, tap Start Assignment, then File Upload, and pick this file.");
+  }
+
   function wrName() { return String(store.get("wr.name", "") || "").replace(/\s+/g, " ").trim().slice(0, 60); }
   function wrKind() { return S.wrRange || (S.wrRange = (!STORE_OK || !HAD_HISTORY) ? "visit" : "week"); }
   const WR_KINDS = [["visit", "This visit"], ["today", "Today"], ["week", "This week (Mon to Sun)"], ["last", "Last week"]];
@@ -5297,10 +5776,13 @@ const TS = (() => {
       <p class="wrwarn"><b>Make your receipt before you close this page.</b>${STORE_OK ? "" : " This device does not keep your work after you leave."}</p>
       <div class="wrfield"><label for="wrname">Your name, the way it is in Canvas</label>
         <input class="search" id="wrname" type="text" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="First and last name"></div>
+      ${secField()}
       <div class="wrfield"><p class="wrlab" id="wrlab">Pick the dates</p><div class="chips" role="group" aria-labelledby="wrlab">${
         WR_KINDS.map(([k, l]) => `<button class="chip" data-act="wr-range" data-v="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div></div>
       <div id="wrout"></div>
-      <p class="small muted">Your work is counted on this device only. Nothing is sent to anyone. Time counts only while you are working.</p></section>`;
+      <p class="small muted">What this website counts: when you worked, your working minutes, the problems you tried and got right, and how fast you answered. Time counts only while you are working or a lesson video is playing. It stays on this device. Nothing is sent to anyone. Your instructor sees it only when you turn in your receipt in Canvas. Your stamped Math Lab visits are on it too.</p>
+      <p><button class="linkish" data-act="go-visit">At the Math Lab? Get your visit stamped.</button></p>
+      <div class="wrbox none wrdone" id="wrdone">${doneBox(false)}</div></section>`;
   }
   function fillReceipt() {
     const out = $("#wrout"), nameEl = $("#wrname"); if (!out) return;
@@ -5313,8 +5795,10 @@ const TS = (() => {
       return;
     }
     if (!name) { out.innerHTML = `<div class="wrbox none"><p><b>Type your name in the box above.</b></p><p>Your receipt will show up here.</p></div>`; return; }
+    if (!instrLine()) { out.innerHTML = `<div class="wrbox none"><p><b>Pick your instructor in the box above.</b></p><p>Your receipt will show up here.</p></div>`; return; }
     if (!$("#wrtext")) out.innerHTML = `<div class="wrbox"><button class="btn big primary wrcopy" data-act="wr-copy">Copy my receipt</button>
       <p class="wrpaste">Paste it in Canvas: <b>Student Website Work Receipt</b> for this week.</p>
+      <button class="linkish wrpdf" data-act="wr-pdf">Or download it as a PDF, and upload the file in Canvas.</button>
       <p class="wrmsg" id="wrmsg" role="status" aria-live="polite"></p>
       <label for="wrtext">Your receipt</label><textarea id="wrtext" readonly spellcheck="false"></textarea></div>`;
     const ta = $("#wrtext"), text = receiptText(T, name);
@@ -5340,15 +5824,23 @@ const TS = (() => {
     let text = String(raw || ""); try { text = text.normalize("NFKC"); } catch (e) {}
     const parts = text.split(/CAU\s+MATH\s+WORK\s+RECEIPT/i), out = [];
     for (let i = 1; i < parts.length; i++) {
-      const chunk = "CAU MATH WORK RECEIPT " + parts[i];
+      const chunk = "CAU MATH WORK RECEIPT " + parts[i].split(/CAU\s+MATH\s+LAB\s+VISIT/i)[0];
       const m = /Check\s*code\s*:?\s*([A-Za-z0-9]{3})[\s-]*([A-Za-z0-9]{3})[\s-]*([A-Za-z0-9]{3})(?![A-Za-z0-9])/i.exec(chunk);
       const body = canon(m ? chunk.slice(0, m.index) : chunk), get = re => { const x = re.exec(body); return x ? x[1].trim() : ""; };
-      const r = {body, code: m ? (m[1] + "-" + m[2] + "-" + m[3]).toUpperCase() : "", cls: get(/Class: (.*?) Name:/), name: get(/Name: (.*?) Dates:/), dates: get(/Dates: (.*?) Made:/), made: get(/Made: (.*?) Active time:/),
-        min: +get(/Active time: (\d+) minutes?/), t: +get(/Problems tried: (\d+)\./), r: +get(/Right: (\d+)\./), f: +get(/Right on the first try: (\d+)\./),
-        ns: +get(/Sections opened: (\d+)\./), v: +get(/Videos opened: (\d+)\./), h: +get(/Hints: (\d+)\./), rows: []};
+      const r = {kind: "work", body, code: m ? (m[1] + "-" + m[2] + "-" + m[3]).toUpperCase() : "", cls: get(/Class: (.*?) Name:/), name: get(/Name: (.*?) (?:Instructor:|Dates:)/), instr: get(/Instructor: (.*?) Dates:/), dates: get(/Dates: (.*?) Made:/), made: get(/Made: (.*?) (?:Active|Working) time:/),
+        min: +get(/(?:Active|Working) time: (\d+) minutes?/), t: +get(/Problems tried: (\d+)\./), r: +get(/Right: (\d+)\./), f: +get(/Right on the first try: (\d+)\./),
+        ns: +get(/Sections opened: (\d+)\./), v: +get(/Videos opened: (\d+)\./), h: +get(/Hints: (\d+)\./), rows: [], sits: [],
+        v2: /Working time: \d+ minutes?/.test(body), q: +get(/Fast answers: (\d+)\./), wrun: +get(/Longest run of wrong answers: (\d+)\./), kinds: null, open: 0, otherSits: null};
       const re = /(Topic \d+|Final exam review|Practice exams|Other work \(\d+ more\)): (\d+) tried, (\d+) right, (\d+) min/g; let x;
       while ((x = re.exec(body))) r.rows.push({label: x[1], t: +x[2], r: +x[3], min: +x[4]});
-      r.whole = !!(r.cls && r.dates && r.made && /Active time: \d+ minutes?/.test(body));
+      const rs = /([A-Z][a-z]{2}), ([A-Z][a-z]{2} \d{1,2}), (\d{1,2}:\d{2} [ap]m) to (\d{1,2}:\d{2} [ap]m): open (\d+) min, working (\d+) min, longest break (\d+) min/g;
+      while ((x = rs.exec(body))) r.sits.push({label: `${x[1]}, ${x[2]}, ${x[3]} to ${x[4]}`, key: x[2] + " " + x[3], open: +x[5], work: +x[6], brk: +x[7]});
+      const os = /Other sittings \((\d+) more\): open (\d+) min, working (\d+) min/.exec(body);
+      if (os) r.otherSits = {n: +os[1], open: +os[2], work: +os[3]};
+      const k = /Working by kind: practice (\d+) min, videos (\d+) min, lesson (\d+) min, labs (\d+) min, practice exams (\d+) min/.exec(body);
+      if (k) r.kinds = {p: +k[1], v: +k[2], l: +k[3], b: +k[4], x: +k[5]};
+      r.open = r.sits.reduce((n, s) => n + s.open, 0) + (r.otherSits ? r.otherSits.open : 0);
+      r.whole = !!(r.cls && r.dates && r.made && /(?:Active|Working) time: \d+ minutes?/.test(body));
       r.state = !r.code ? "nocode" : wrCode(body) === r.code ? "ok" : "changed";
       out.push(r);
     }
@@ -5368,16 +5860,18 @@ const TS = (() => {
   }
   function viewRcheck() {
     return `<section class="page rcpage"><p class="ptag">Tutor tools</p><h1>Check a work receipt</h1>
-      <p class="lede">Paste one receipt, or several at once. The site checks each one against its check code.</p>
+      <p class="lede">Paste one receipt, or several at once. The site checks each one, and the Math Lab visits on it.</p>
       <div class="wrfield"><label for="rctext">Paste the receipt here</label><textarea id="rctext" rows="9" spellcheck="false" placeholder="CAU MATH WORK RECEIPT ..."></textarea></div>
       <div class="row"><button class="btn big primary" data-act="rc-check">Check</button><button class="btn big" data-act="rc-clear">Clear</button></div>
+      <details class="rdkeys"><summary>Math Lab visits: the tutor lines</summary><p class="small">Paste the tutor lines from the Math Lab coordinator to check stamps. They stay on this page until you close it.</p><textarea id="rckeys" rows="4" spellcheck="false" placeholder="07 Ana Lopez: ABCD-EFGH-JKLM"></textarea></details>
       <div id="rcout" aria-live="polite"></div>
+      <p><button class="linkish" data-act="go-reader">A whole class at once? Read a class of receipts.</button></p>
       <p class="rcnote"><b>For instructors:</b> the check code stops casual editing. It is not a lock. The numbers come from the student's own device.</p></section>`;
   }
   function checkReceipts() {
     const ta = $("#rctext"), out = $("#rcout"); if (!ta || !out) return;
     S.rcText = ta.value;
-    const list = parseReceipts(ta.value);
+    const list = parseReceipts(ta.value), seen = new Set(), vis = list.flatMap(visitsOf).filter(v => !seen.has(v.code) && seen.add(v.code)).map(r => checkVisit(r, keyList((($("#rckeys") || {}).value) || RD.keysText || "")));
     if (!list.length) {
       out.innerHTML = ta.value.trim() ? `<div class="rcres warn"><p class="rcstat">This does not look like a work receipt.</p><p>Paste all of it, from <b>CAU MATH WORK RECEIPT</b> down to the check code.</p></div>`
         : `<div class="rcres warn"><p class="rcstat">Paste a receipt in the box first.</p></div>`;
@@ -5406,21 +5900,300 @@ const TS = (() => {
     const one = r => `<div class="rcres ${r.state === "ok" ? "ok" : r.state === "changed" ? "bad" : "warn"}">
       <p class="rcstat">${list.length > 1 ? "Receipt " + r.n + ": " : ""}${word[r.state]}</p>${r.why ? `<p>${esc(r.why)}</p>` : ""}${r.state === "ok" && !r.whole ? `<p>Some lines are missing, so the table may have blanks.</p>` : ""}
       <div class="tbl rctbl"><table>
-        <tr><th scope="row">Class</th><td>${esc(r.cls)}</td></tr><tr><th scope="row">Name</th><td>${esc(r.name)}</td></tr>
+        <tr><th scope="row">Class</th><td>${esc(r.cls)}</td></tr><tr><th scope="row">Name</th><td>${esc(r.name)}</td></tr>${r.instr ? `<tr><th scope="row">Instructor</th><td>${esc(r.instr)}</td></tr>` : ""}
         <tr><th scope="row">Dates</th><td>${esc(r.dates)}</td></tr><tr><th scope="row">Made</th><td>${esc(r.made)}</td></tr>
-        <tr><th scope="row">Active time</th><td>${r.min} ${r.min === 1 ? "minute" : "minutes"}</td></tr>
+        <tr><th scope="row">Working time</th><td>${r.min} ${r.min === 1 ? "minute" : "minutes"}</td></tr>${r.v2 && r.open ? `<tr><th scope="row">Open time</th><td>${r.open} minutes (working ${Math.round(100 * Math.min(1, r.min / r.open))}% of it)</td></tr>` : ""}
         <tr><th scope="row">Problems tried</th><td>${r.t}</td></tr><tr><th scope="row">Right</th><td>${r.r}</td></tr><tr><th scope="row">Right on the first try</th><td>${r.f}</td></tr>
         ${r.rows.map(x => `<tr><th scope="row">${esc(x.label)}</th><td>${x.t} tried, ${x.r} right, ${x.min} min</td></tr>`).join("")}
-        <tr><th scope="row">Sections opened</th><td>${r.ns}</td></tr><tr><th scope="row">Videos opened</th><td>${r.v}</td></tr><tr><th scope="row">Hints</th><td>${r.h}</td></tr>
+        <tr><th scope="row">Sections opened</th><td>${r.ns}</td></tr><tr><th scope="row">Videos opened</th><td>${r.v}</td></tr><tr><th scope="row">Hints</th><td>${r.h}</td></tr>${r.sits.length ? `<tr><th scope="row">Sittings</th><td>${r.sits.map(s => esc(s.label) + ": open " + s.open + " min, working " + s.work + " min, longest break " + s.brk + " min").join("<br>")}${r.otherSits ? "<br>" + r.otherSits.n + " more sittings: working " + r.otherSits.work + " min" : ""}</td></tr>` : ""}${r.kinds ? `<tr><th scope="row">Working by kind</th><td>Practice ${r.kinds.p} min, videos ${r.kinds.v} min, lesson ${r.kinds.l} min, labs ${r.kinds.b} min, practice exams ${r.kinds.x} min</td></tr>` : ""}${r.v2 ? `<tr><th scope="row">Fast answers</th><td>${r.q}</td></tr><tr><th scope="row">Longest run of wrong answers</th><td>${r.wrun}</td></tr>` : ""}
         <tr><th scope="row">Check code</th><td>${esc(r.code || "none")}</td></tr></table></div></div>`;
     const sum = k => counted.reduce((n, r) => n + r[k], 0);
     const total = list.length < 2 ? "" : `<div class="rcres total"><p class="rcstat">Total: ${counted.length} of ${list.length} receipts counted</p>
       ${names.length > 1 ? `<p><b>Careful:</b> these receipts have different names or classes. The total adds them all.</p>` : ""}
       ${overlap ? `<p><b>Careful:</b> some receipts cover the same days. The total may count some work twice.</p>` : ""}
-      <div class="tbl rctbl"><table><tr><th scope="col">Receipt</th><th scope="col">Name</th><th scope="col">Dates</th><th scope="col">Made</th><th scope="col">Check</th><th scope="col">Active min</th><th scope="col">Tried</th><th scope="col">Right</th><th scope="col">First try</th></tr>
+      <div class="tbl rctbl"><table><tr><th scope="col">Receipt</th><th scope="col">Name</th><th scope="col">Dates</th><th scope="col">Made</th><th scope="col">Check</th><th scope="col">Working min</th><th scope="col">Tried</th><th scope="col">Right</th><th scope="col">First try</th></tr>
         ${list.map(r => `<tr${r.count ? "" : ' class="skip"'}><td>${r.n}</td><td>${esc(r.name)}</td><td>${esc(r.dates)}</td><td>${esc(r.made)}</td><td>${r.state === "ok" ? (r.count ? "Matches" : "Matches, not counted") : r.state === "changed" ? "Changed, not counted" : "No code, not counted"}</td><td>${r.min}</td><td>${r.t}</td><td>${r.r}</td><td>${r.f}</td></tr>`).join("")}
         <tr class="sum"><th scope="row" colspan="5">Total of the counted receipts</th><td>${sum("min")}</td><td>${sum("t")}</td><td>${sum("r")}</td><td>${sum("f")}</td></tr></table></div></div>`;
-    out.innerHTML = total + list.map(one).join("");
+    out.innerHTML = total + list.map(one).join("") + visitsBlock(vis, list.length);
+  }
+  function visitsBlock(vis, nr) {   // the Math Lab visits on the pasted receipts, each stamp checked
+    if (!vis.length) return "";
+    const say = r => ({ok: "&#10003; Matches. Tutor " + esc(r.tutor || ""), changed: "&#10007; Does not match", notutor: "Tutor " + esc(r.no) + " is not in the tutor lines", nokeys: "Add the tutor lines below to check"}[r.state] || "");
+    const okN = vis.filter(r => r.state === "ok").length, keys = vis.some(r => r.state !== "nokeys");
+    return `<div class="rcres ${!keys ? "warn" : okN === vis.length ? "ok" : "bad"}"><p class="rcstat">Math Lab visits on ${nr === 1 ? "this receipt" : "these receipts"}: ${vis.length}${keys ? ". Stamps that match: " + okN : ". To check the stamps, paste the tutor lines below."}</p>
+      <div class="tbl rctbl"><table><tr><th scope="col">Visit</th><th scope="col">Tutor</th><th scope="col">Stamp</th></tr>${vis.map(r => `<tr><td>${esc(r.when)}</td><td>${esc(r.no)}</td><td>${say(r)}</td></tr>`).join("")}</table></div></div>`;
+  }
+
+  /* ------------------------------------------------------------------ Dec 17: the receipt reader (Tutor Website, for instructors)
+     Reads a Canvas "Download Submissions" zip file and the Canvas gradebook export inside this web browser. Nothing is
+     uploaded and nothing is kept after the page closes (only the instructor's full-credit rule, on this computer).
+     One row per student: receipts that match their codes, working and open minutes, problems, Math Lab hours, and flags
+     for a look. It makes a file for Grades > Import in Canvas. */
+  const RD = {subs: null, book: null, col: null, only: false, zero: false, win: {}};
+  /* the Math Lab Tutoring Hours due dates in the submitted Spring 2027 shells (the same for every course and section):
+     a visit counts toward the first deadline on or after its day */
+  const LAB_WIN = {"1": ["2027-01-01", "2027-02-14"], "2": ["2027-02-15", "2027-03-21"], "3": ["2027-03-22", "2027-04-18"], "final": ["2027-04-19", "2027-05-02"]};
+  function rdWin(col) {
+    if (RD.win[col.i]) return RD.win[col.i].slice();
+    const m = /before (?:Exam (\d)|the final)/i.exec(col.title), w = LAB_WIN[m ? (m[1] || "final") : "1"] || LAB_WIN["1"];
+    return w.slice();
+  }
+  async function unzip(buf) {   // a zip file -> [{name, bytes}], stored and deflated entries
+    const dv = new DataView(buf), u8 = new Uint8Array(buf), out = []; let eo = -1;
+    for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+    if (eo < 0) throw new Error("This is not a zip file.");
+    const n = dv.getUint16(eo + 10, true); let p = dv.getUint32(eo + 16, true);
+    const dec = new TextDecoder();
+    for (let k = 0; k < n && p + 46 <= buf.byteLength; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const meth = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), loc = dv.getUint32(p + 42, true);
+      const name = dec.decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if (name.endsWith("/") || loc + 30 > buf.byteLength) continue;
+      const start = loc + 30 + dv.getUint16(loc + 26, true) + dv.getUint16(loc + 28, true), data = u8.subarray(start, start + csize);
+      let bytes = null;
+      if (meth === 0) bytes = data;
+      else if (meth === 8) bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+      if (bytes) out.push({name, bytes});
+    }
+    return out;
+  }
+  function htmlText(s) {   // the words of a submitted text entry; tags become line breaks, entities become letters
+    s = String(s).replace(/<(script|style|head)\b[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d|tr|pre)>/gi, "\n").replace(/<[^>]*>/g, " ");
+    const ta = document.createElement("textarea"); ta.innerHTML = s; return ta.value;
+  }
+  function whoFile(path) {   // Canvas names each file lastfirst_12345_678901_... (12345 = the student's Canvas ID); a late one has _LATE_ after the name
+    const p = String(path).split("/").pop().split("_"); if (p.length < 3) return null;
+    const i = /^late$/i.test(p[1]) ? 2 : 1;
+    return /^\d+$/.test(p[i] || "") ? {key: p[0], uid: p[i], late: i === 2} : null;
+  }
+  async function subsRead(buf, fname) {
+    const ents = await unzip(buf), byUid = {}; let skipped = 0;
+    const dec = new TextDecoder();
+    ents.forEach(e => {
+      const who = whoFile(e.name), low = e.name.toLowerCase();
+      if (!who || !/\.(html?|txt|pdf)$/.test(low)) { skipped++; return; }
+      const text = /\.pdf$/.test(low) ? pdfText(e.bytes) : /\.txt$/.test(low) ? dec.decode(e.bytes) : htmlText(dec.decode(e.bytes));
+      const s = byUid[who.uid] || (byUid[who.uid] = {uid: who.uid, key: who.key, late: false, work: [], visits: []});
+      const rs = parseReceipts(text); s.late = s.late || who.late; s.work.push(...rs); s.visits.push(...rs.flatMap(visitsOf));
+    });
+    return {fname, byUid, n: Object.keys(byUid).length, skipped};
+  }
+  function csvRows(text) {
+    const rows = []; let row = [], f = "", q = false;
+    text = String(text).replace(/^\uFEFF/, "");
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(f); f = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += ch;
+    }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    return rows.filter(r => r.length > 1 || (r[0] || "").trim() !== "");
+  }
+  const csvCell = (v, safe) => { v = String(v == null ? "" : v); if (safe && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  function bookRead(text, fname) {   // the Canvas gradebook export
+    const rows = csvRows(text), head = rows[0] || [], ix = n => head.findIndex(h => h.trim() === n);
+    const F = {student: ix("Student"), id: ix("ID"), sis: ix("SIS User ID"), login: ix("SIS Login ID"), section: ix("Section")};
+    if (F.student < 0 || F.id < 0) throw new Error("This is not a Canvas gradebook file. In Canvas, open Grades, then Export, then CSV File.");
+    const ptsRow = rows.find(r => /^\s*Points Possible\s*$/i.test(r[F.student] || "")) || [];
+    const first = Math.max(F.student, F.id, F.sis, F.login, F.section) + 1;
+    const cols = head.map((h, i) => ({i, title: h.trim(), pts: parseFloat(ptsRow[i])})).filter(c => c.i >= first && /\(\d+\)\s*$/.test(c.title));
+    const people = rows.slice(1).filter(r => /^\d+$/.test((r[F.id] || "").trim()) && !/^\s*(Test Student|Student, Test)\s*$/i.test(r[F.student] || "")).map(r => ({row: r, uid: r[F.id].trim(), name: (r[F.student] || "").trim()}));
+    return {fname, head, F, cols, ptsRow, people};
+  }
+  const plain = t => String(t).replace(/\s*\(\d+\)\s*$/, "");
+  const isVisitCol = c => /Tutoring Hours/i.test(c.title), isWorkCol = c => /Work Receipt/i.test(c.title);
+  function rdRule() { const r = store.get("rd.rule", null) || {}; return {m: +r.m >= 0 ? +r.m : 60, t: +r.t >= 0 ? +r.t : 20}; }
+  const q25 = x => Math.round(x * 4) / 4;
+  function examPct(person, book, n) {   // this student's percent on Exam n, from the gradebook, or null
+    const c = book.cols.find(x => new RegExp("^Exam " + n + "\\b", "i").test(plain(x.title))); if (!c) return null;
+    const v = parseFloat(person.row[c.i]); return isFinite(v) && c.pts > 0 ? 100 * v / c.pts : null;
+  }
+  function hoursNeeded(col, person, book) {   // the department's rule: 4 hours before Exam 1; after that, by the last exam score
+    const m = /before (?:Exam (\d)|the final)/i.exec(col ? col.title : ""); if (!m || m[1] === "1") return 4;
+    const last = m[1] ? +m[1] - 1 : 3, p = person && book ? examPct(person, book, last) : null;
+    return p == null ? 4 : p >= 90 ? 1 : p >= 80 ? 2 : p >= 70 ? 4 : 6;
+  }
+  function workCount(list, cls) {   // which receipts count: matching their code, from this class, each piece of work once
+    list.forEach((r, i) => {
+      r.n = i + 1; r.count = r.state === "ok"; r.why = "";
+      if (!r.count) { r.why = r.state === "changed" ? "changed" : "no check code"; return; }
+      if (cls && r.cls && r.cls !== cls) { r.count = false; r.why = "another class"; return; }
+      const twin = list.slice(0, i).find(q => q.count && q.code === r.code && q.body === r.body);
+      if (twin) { r.count = false; r.why = "pasted twice"; }
+    });
+    const ok = list.filter(r => r.count && r.sits && r.sits.length).sort((a, b) => b.min - a.min);
+    ok.forEach((r, i) => { if (!r.count) return; ok.slice(i + 1).forEach(q => { if (q.count && q.sits.some(x => r.sits.some(y => y.key === x.key))) { q.count = false; q.why = "same work as another receipt"; } }); });
+    return list.filter(r => r.count);
+  }
+  function visitHours(list) {   // the visit time once, even when visits overlap, and at most 2 hours a day (the Math Lab rule)
+    const byDay = {}; let ms = 0, lap = false; const over = [];
+    list.filter(r => r.state === "ok" && r.a && r.b > r.a).forEach(r => (byDay[r.iso] = byDay[r.iso] || []).push([r.a, r.b]));
+    Object.keys(byDay).sort().forEach(d => {
+      let day = 0, cur = null;
+      byDay[d].sort((x, y) => x[0] - y[0]).forEach(([a, b]) => { if (cur && a < cur[1]) { lap = true; cur[1] = Math.max(cur[1], b); } else { if (cur) day += cur[1] - cur[0]; cur = [a, b]; } });
+      if (cur) day += cur[1] - cur[0];
+      if (day > 2 * 3600000) { over.push(d); day = 2 * 3600000; }
+      ms += day;
+    });
+    return {h: ms / 3600000, lap, over};
+  }
+  function rdCompute() {
+    const subs = RD.subs, book = RD.book, keys = keyList(($("#rdkeys") || {}).value || RD.keysText || "");
+    const all = subs ? Object.values(subs.byUid) : [];
+    const nWork = all.reduce((n, s) => n + s.work.length, 0), nVis = all.reduce((n, s) => n + s.visits.length, 0);
+    const clsCount = {}; all.forEach(s => s.work.concat(s.visits).forEach(r => { if (r.cls) clsCount[r.cls] = (clsCount[r.cls] || 0) + 1; }));
+    const cls = Object.keys(clsCount).sort((a, b) => clsCount[b] - clsCount[a])[0] || "";
+    const cols = book ? book.cols : [], kindVisit = RD.col ? isVisitCol(RD.col) : false;
+    let col = RD.col && cols.includes(RD.col) ? RD.col : cols.find(kindVisit ? isVisitCol : isWorkCol) || null;
+    const visit = col ? isVisitCol(col) : kindVisit, rule = rdRule(), pts = col && col.pts > 0 ? col.pts : visit ? 4 : 5;
+    const win = visit && col ? rdWin(col) : null, inWin = r => !win || (r.iso >= win[0] && r.iso <= win[1]); let outside = 0;
+    const people = book ? book.people.map(p => ({uid: p.uid, name: p.name, p})) : [];
+    all.forEach(s => { if (!people.some(x => x.uid === s.uid)) people.push({uid: s.uid, name: s.key, p: null, notInBook: !!book}); });
+    const rows = people.map(pp => {
+      const s = subs && subs.byUid[pp.uid], flags = [];
+      const row = {name: pp.name, uid: pp.uid, person: pp.p, flags, has: !!s, score: "", instr: ""};
+      if (pp.notInBook) flags.push("not in the gradebook");
+      if (!s) { flags.push("nothing turned in"); if (RD.zero) row.score = 0; return row; }
+      if (s.late) flags.push("late");
+      if (visit) {
+        const seen = new Set(); let vis = s.visits.filter(r => { const k = r.code + "|" + r.iso + r.aHM + r.bHM; if (seen.has(k)) return false; seen.add(k); return true; });   // every receipt lists every visit: each one once
+        outside += vis.filter(r => !inWin(r)).length; vis = vis.filter(inWin); row.vis = vis;   // never change the files' own lists
+        vis.forEach(r => checkVisit(r, keys));
+        if (cls) vis.forEach(r => { if (r.cls && r.cls !== cls && r.state === "ok") { r.state = "class"; } });
+        const vh = visitHours(vis), ok = vis.filter(r => r.state === "ok");
+        row.n = vis.length; row.nok = ok.length; row.hours = vh.h; row.tutors = [...new Set(ok.map(r => r.tutor))].join(", ");
+        row.need = hoursNeeded(col, pp.p, book);
+        if (!vis.length) flags.push(s.work.length ? "no Math Lab visits in these dates" : "no work receipt");
+        if (vis.some(r => r.state === "changed")) flags.push("stamp does not match");
+        const nt = [...new Set(vis.filter(r => r.state === "notutor").map(r => r.no))];
+        if (nt.length) flags.push("tutor " + nt.join(", ") + " not in the tutor lines");
+        if (vis.some(r => r.state === "class")) flags.push("another class");
+        if (vh.lap) flags.push("visits overlap");
+        vh.over.forEach(d => flags.push("over 2 hours on " + dLabel(new Date(d + "T12:00:00")) + " (2 counted)"));
+        if (!keys.length && vis.length) flags.push("not checked: add the tutor lines");
+        if (!vis.length) row.score = RD.zero ? 0 : "";   // no visit on the receipts: the instructor decides (paper sign-in sheets?)
+        else if (keys.length) row.score = q25(pts * Math.min(1, row.hours / (row.need || 4)));
+      } else {
+        const cnt = workCount(s.work, cls);
+        row.n = s.work.length; row.nok = cnt.length;
+        const sum = k => cnt.reduce((n, r) => n + (+r[k] || 0), 0);
+        row.min = sum("min"); row.open = sum("open"); row.t = sum("t"); row.r = sum("r"); row.q = sum("q");
+        row.rate = row.open > 0 ? Math.min(1, row.min / row.open) : null;
+        if (!s.work.length) flags.push("no work receipt");
+        s.work.forEach(r => { if (!r.count && r.why) flags.push(r.why); });
+        if (row.rate != null && row.open >= 10 && row.rate < 0.5) flags.push("working under half of the open time");
+        if (row.q >= 5 && row.q >= 0.25 * Math.max(1, row.t)) flags.push("many fast answers");
+        row.score = !s.work.length ? (RD.zero ? 0 : "") : q25(pts * Math.min(1, rule.m ? row.min / rule.m : 1, rule.t ? row.t / rule.t : 1));
+      }
+      const ins = (visit ? row.vis : s.work).map(r => r.instr).filter(Boolean), insSet = [...new Set(ins)];
+      row.instr = insSet.join("; ");
+      if (insSet.length > 1) flags.push("different instructors on receipts");
+      const cnum = (/(\d{3})/.exec(cls) || [])[1], canSec = pp.p && book && book.F.section >= 0 ? String(pp.p.row[book.F.section] || "") : "";
+      const cm = cnum ? new RegExp(cnum + "\\D{0,3}(\\d{2})(?!\\d)").exec(canSec) : null, rm = /Section (\d{2})/.exec(insSet[0] || "");
+      if (cm && rm && cm[1] !== rm[1]) flags.push("section is not the Canvas section");
+      row.flags = [...new Set(flags)];
+      return row;
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    if (!visit && subs) {   // two students with the same sittings, to the minute: one phone or laptop made receipts for both
+      const own = {}; Object.values(subs.byUid).forEach(s => s.work.forEach(r => { if (r.count) r.sits.forEach(x => { (own[x.key] = own[x.key] || new Set()).add(s.uid); }); }));
+      const pair = {}; Object.values(own).forEach(set => { if (set.size > 1) { const a = [...set]; a.forEach(u => a.forEach(v => { if (u !== v) { const k = u + "|" + v; pair[k] = (pair[k] || 0) + 1; } })); } });
+      Object.keys(pair).forEach(k => { if (pair[k] < 2) return; const [u, v] = k.split("|"), ru = rows.find(r => r.uid === u), rv = rows.find(r => r.uid === v);
+        if (ru && rv) ru.flags.push("same sittings as " + rv.name); });
+    }
+    return {rows, col, visit, pts, keys, cls, cols, nWork, nVis, rule, win, outside};
+  }
+  function viewReader() {
+    return `<section class="page rcpage rdpage"><p class="ptag">Tutor tools</p><h1>Read a class of receipts</h1>
+      <p class="lede">For instructors. Read a whole class's receipts at once, then load the scores into Canvas. The files are read on this computer. Nothing is uploaded.</p>
+      <ol class="rdsteps"><li>In Canvas, open a <b>Student Website Work Receipt</b> assignment and click <b>Download Submissions</b>.</li>
+        <li>In Canvas, open <b>Grades</b>, then <b>Export</b>, then <b>CSV File</b>.</li>
+        <li>Drop both files here, or choose them.</li>
+        <li>Pick the Canvas column below: a <b>Work Receipt</b> week, or <b>Math Lab Tutoring Hours</b>.</li></ol>
+      <p class="small">Math Lab hours: every work receipt lists all of the student's stamped Math Lab visits. Use the newest Work Receipt week before the Math Lab due date. You can drop more than one week's zip file.</p>
+      <div class="rdzone" id="rdzone"><p><b>Drop the zip file and the gradebook file here</b></p>
+        <label class="btn" for="rdfiles">Choose files</label><input id="rdfiles" class="rdfile" type="file" multiple accept=".zip,.csv"></div>
+      <div id="rdstat" role="status" aria-live="polite"></div>
+      <details class="rdkeys"${RD.keysText ? " open" : ""}><summary>Math Lab visits: the tutor lines</summary>
+        <p class="small">Paste the tutor lines from the Math Lab coordinator, one per tutor, like <span class="mono">07 Ana Lopez: 2PY2-BYQR-38EB</span>. They stay on this page until you close it.</p>
+        <textarea id="rdkeys" rows="5" spellcheck="false" placeholder="07 Ana Lopez: ABCD-EFGH-JKLM"></textarea></details>
+      <div id="rdout"></div></section>`;
+  }
+  function rdStatus() {
+    const el = $("#rdstat"); if (!el) return;
+    const a = RD.subs ? `<p>&#10003; Submissions: <b>${esc(RD.subs.fname)}</b>, ${RD.subs.n} ${RD.subs.n === 1 ? "student" : "students"}.${RD.subs.skipped ? " " + RD.subs.skipped + " other files were left out." : ""}</p>` : `<p>Submissions: not added yet.</p>`;
+    const b = RD.book ? `<p>&#10003; Gradebook: <b>${esc(RD.book.fname)}</b>, ${RD.book.people.length} students.</p>` : `<p>Gradebook: not added yet. Add it to find students who turned in nothing, and to make a file for Canvas.</p>`;
+    el.innerHTML = `<div class="rcres">${a}${b}</div>`;
+  }
+  async function rdFiles(fl) {
+    const el = $("#rdstat");
+    const bad = h => { if (el) el.innerHTML = `<div class="rcres bad">${h}</div>`; };
+    if (typeof DecompressionStream !== "function") { bad(`<p class="rcstat">This web browser cannot open zip files.</p><p>Use a recent Chrome, Edge, Safari or Firefox.</p>`); return; }
+    for (const f of [...(fl || [])]) {
+      const nm = String(f.name || ""), low = nm.toLowerCase();
+      try {
+        if (low.endsWith(".csv")) RD.book = bookRead(await f.text(), nm);
+        else if (low.endsWith(".zip")) {   // more than one zip (several weeks): the receipts are put together
+          const add = await subsRead(await f.arrayBuffer(), nm);
+          if (!RD.subs) RD.subs = add;
+          else { Object.values(add.byUid).forEach(a => { const s = RD.subs.byUid[a.uid]; if (!s) RD.subs.byUid[a.uid] = a; else { s.late = s.late || a.late; s.work.push(...a.work); s.visits.push(...a.visits); } });
+            RD.subs.fname += ", " + nm; RD.subs.n = Object.keys(RD.subs.byUid).length; RD.subs.skipped += add.skipped; }
+        }
+        else { bad(`<p class="rcstat">${esc(nm)} is not a zip or a .csv file.</p>`); return; }
+      } catch (e) { bad(`<p class="rcstat">${esc(nm)} could not be read.</p><p>${esc(e && e.message || "")}</p>`); return; }
+    }
+    RD.col = null; rdStatus(); rdShow();
+  }
+  function rdShow() {
+    const out = $("#rdout"); if (!out) return;
+    if (!RD.subs && !RD.book) { out.innerHTML = ""; return; }
+    const R = rdCompute(), rows = RD.only ? R.rows.filter(r => r.flags.length) : R.rows;
+    const n = R.rows.length, sent = R.rows.filter(r => r.has).length, look = R.rows.filter(r => r.flags.length).length;
+    const colPick = R.cols.length ? `<div class="wrfield"><label for="rdcol">Which Canvas assignment is this?</label><select id="rdcol" class="rdsel">${
+      R.cols.filter(c => isWorkCol(c) || isVisitCol(c)).concat(R.cols.filter(c => !isWorkCol(c) && !isVisitCol(c))).map(c => `<option value="${c.i}"${R.col && c.i === R.col.i ? " selected" : ""}>${esc(plain(c.title))}</option>`).join("")}</select></div>` : "";
+    const ruleBox = R.visit ? `<div class="rdrule"><p class="wrlab">Count Math Lab visits</p><label>From <input id="rdfrom" class="search" type="date" value="${R.win[0]}"></label>
+          <label>to <input id="rdto" class="search" type="date" value="${R.win[1]}"></label>
+          <p class="small">These are the dates for this column in the Spring 2027 shells. ${R.outside ? R.outside + (R.outside === 1 ? " visit outside these dates is" : " visits outside these dates are") + " not counted here." : ""}</p>
+          <p class="small">Score: ${R.pts} points times the hours, out of the hours needed (4 before Exam 1; after that 1, 2, 4 or 6 by the last exam score). A visit counts up to 2 hours a day.</p></div>`
+      : `<div class="rdrule"><p class="wrlab">Full credit at</p><label>Working minutes <input id="rdm" class="search" type="number" min="0" max="600" value="${R.rule.m}"></label>
+          <label>Problems tried <input id="rdt" class="search" type="number" min="0" max="500" value="${R.rule.t}"></label><p class="small">Less work earns part of the ${R.pts} points.</p></div>`;
+    const flagCell = r => r.flags.length ? r.flags.map(f => `<span class="rdflag">${esc(f)}</span>`).join(" ") : `<span class="muted">&#8212;</span>`;
+    const pct = x => x == null ? "&#8212;" : Math.round(100 * x) + "%";
+    const head = R.visit ? `<tr><th scope="col">Student</th><th scope="col">Instructor</th><th scope="col">Score</th><th scope="col">Look at</th><th scope="col">Visits counted</th><th scope="col">Hours</th><th scope="col">Hours needed</th><th scope="col">Tutors</th></tr>`
+      : `<tr><th scope="col">Student</th><th scope="col">Instructor</th><th scope="col">Score</th><th scope="col">Look at</th><th scope="col">Receipts</th><th scope="col">Working min</th><th scope="col">Working share</th><th scope="col">Tried</th><th scope="col">Right</th><th scope="col">Fast answers</th></tr>`;
+    const body = rows.map(r => !r.has ? `<tr class="none"><th scope="row">${esc(r.name)}</th><td></td><td>${r.score === "" ? "" : r.score}</td><td>${flagCell(r)}</td><td colspan="${R.visit ? 4 : 6}"></td></tr>`
+      : R.visit ? `<tr><th scope="row">${esc(r.name)}</th><td>${esc(r.instr)}</td><td>${r.score}</td><td>${flagCell(r)}</td><td>${r.nok} of ${r.n}</td><td>${(Math.round(r.hours * 100) / 100)}</td><td>${r.need}</td><td>${esc(r.tutors || "")}</td></tr>`
+      : `<tr><th scope="row">${esc(r.name)}</th><td>${esc(r.instr)}</td><td>${r.score}</td><td>${flagCell(r)}</td><td>${r.nok} of ${r.n}</td><td>${r.min}</td><td>${pct(r.rate)}</td><td>${r.t}</td><td>${r.r}</td><td>${r.q}</td></tr>`).join("");
+    out.innerHTML = `${colPick}${ruleBox}
+      <div class="rcres total"><p class="rcstat">${sent} of ${n} students turned in something. ${look} to look at.</p>
+        ${R.visit && !R.keys.length ? `<p><b>Add the tutor lines</b> above to check the Math Lab stamps.</p>` : ""}
+        <label class="rdchk"><input type="checkbox" id="rdonly"${RD.only ? " checked" : ""}> Show only students to look at</label>
+        <label class="rdchk"><input type="checkbox" id="rdzero"${RD.zero ? " checked" : ""}> ${R.visit ? "Give 0 to students with no Math Lab visits to count" : "Give 0 to students who turned in nothing"}</label>
+        <div class="tbl rctbl rdtbl"><table>${head}${body}</table></div>
+        <div class="wrbtns"><button class="btn primary" data-act="rd-book"${RD.book && R.col ? "" : " disabled"}>Make the gradebook file</button><button class="btn" data-act="rd-table">Save this table</button><button class="btn" data-act="rd-clear">Start over</button></div>
+        ${RD.book ? `<p class="small">Then in Canvas: <b>Grades</b>, then <b>Import</b>. Only the <b>${esc(R.col ? plain(R.col.title) : "")}</b> column changes. A blank score leaves that grade as it is.</p>` : `<p class="small">Add the gradebook file to make a file for Canvas.</p>`}</div>`;
+    RD.last = R;
+  }
+  function saveFile(name, text) {   // made on this computer; the browser saves it to the Downloads folder
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + text], {type: "text/csv;charset=utf-8"})), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  function rdBookFile() {
+    const R = RD.last, B = RD.book; if (!R || !B || !R.col) return;
+    const F = B.F, fx = [F.student, F.id, F.sis, F.login, F.section], pick = r => fx.map(i => i >= 0 ? r[i] : "");
+    const lines = [fx.map(i => i >= 0 ? B.head[i] : "").concat(R.col.title), ["    Points Possible", "", "", "", ""].concat(String(R.pts))];
+    R.rows.forEach(r => { if (r.person) lines.push(pick(r.person.row).concat(r.score === "" ? "" : String(r.score))); });
+    saveFile("gradebook-import-" + plain(R.col.title).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".csv", lines.map(l => l.map(v => csvCell(v)).join(",")).join("\r\n") + "\r\n");
+  }
+  function rdTableFile() {
+    const R = RD.last; if (!R) return;
+    const head = R.visit ? ["Student", "Canvas ID", "Instructor", "Visits", "Stamps that match", "Hours", "Hours needed", "Tutors", "Score", "Look at"]
+      : ["Student", "Canvas ID", "Instructor", "Receipts", "Receipts counted", "Working minutes", "Open minutes", "Working share", "Tried", "Right", "Fast answers", "Score", "Look at"];
+    const lines = [head].concat(R.rows.map(r => R.visit ? [r.name, r.uid, r.instr || "", r.n || 0, r.nok || 0, r.hours != null ? Math.round(r.hours * 100) / 100 : "", r.need || "", r.tutors || "", r.score, r.flags.join("; ")]
+      : [r.name, r.uid, r.instr || "", r.n || 0, r.nok || 0, r.min || 0, r.open || "", r.rate == null ? "" : Math.round(100 * r.rate) + "%", r.t || 0, r.r || 0, r.q || 0, r.score, r.flags.join("; ")]));
+    saveFile("receipts-" + (R.col ? plain(R.col.title).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") : "class") + ".csv", lines.map(l => l.map(v => csvCell(v, true)).join(",")).join("\r\n") + "\r\n");
   }
 
   /* ------------------------------------------------------------------ phase 2: pictures that can be read on a phone
@@ -5533,7 +6306,7 @@ const TS = (() => {
     }
   }, true);
   const typeset0 = typeset;
-  typeset = function (el) { try { bigScan(el); } catch (e) {} return typeset0(el); };   // every time new content is put on the page
+  typeset = function (el) { try { bigScan(el); } catch (e) {} try { if (P.item && !P.item.__shown) P.item.__shown = Date.now(); } catch (e) {} return typeset0(el); };   // Dec 17: a new problem on the screen (New problem redraws only the card)   // every time new content is put on the page
   document.addEventListener("toggle", e => { try { if (e.target && e.target.open) PICS.forEach(p => { if (e.target.contains(p.box)) picFit(p); }); } catch (x) {} }, true);
   window.addEventListener("resize", () => { try { PICS.forEach(picFit); } catch (e) {} });
 
@@ -5545,8 +6318,11 @@ const TS = (() => {
     try { if (S.index && S.view !== "door") { if (navAt < 0) navPush("first"); else if (navHash) { navHash = false; navPush("link"); } } } catch (e) {}   // the first screen, and a screen opened by a link
     try {
       if (S.view === "receipt") fillReceipt();
-      if (S.view === "rcheck") { const ta = $("#rctext"); if (ta && S.rcText) { ta.value = S.rcText; checkReceipts(); } }
+      if (S.view === "visit") fillVisit();
+      if (S.view === "reader") { const k = $("#rdkeys"); if (k && RD.keysText) k.value = RD.keysText; rdStatus(); rdShow(); }
+      if (S.view === "rcheck") { const k = $("#rckeys"); if (k && RD.keysText) k.value = RD.keysText; const ta = $("#rctext"); if (ta && S.rcText) { ta.value = S.rcText; checkReceipts(); } }
     } catch (e) {}
+    try { if (P.item && !P.item.__shown) P.item.__shown = Date.now(); } catch (e) {}   // Dec 17: when this problem was first shown (fast answers)
   };
   document.addEventListener("click", e => {
     const el = e.target && e.target.closest ? e.target.closest("[data-act]") : null; if (!el) return;
@@ -5568,6 +6344,22 @@ const TS = (() => {
       case "ts-steps": store.set("onepage", 0); go("topic", {tscreen: "start", sub: 0, anchor: 0}); break;
       case "go-receipt": closeSheet(); go("receipt"); break;
       case "go-rcheck": closeSheet(); go("rcheck"); break;
+      case "go-visit": closeSheet(); go(S.mode === "t" ? "tcode" : "visit"); break;
+      case "go-tcode": closeSheet(); go("tcode"); break;
+      case "go-tkeys": closeSheet(); go("tkeys"); break;
+      case "go-reader": closeSheet(); go("reader"); break;
+      case "vs-stamp": stampVisit(); break;
+      case "vs-again": S.visitStamp = null; render(); break;
+      case "wr-pdf": downloadReceipt(); break;
+      case "rd-clear": RD.subs = null; RD.book = null; RD.col = null; render(); break;
+      case "tk-show": showTcode(); break;
+      case "tk-new": { S.tkForce = true; showTcode(); break; }
+      case "tk-make": makeKeys(); break;
+      case "rd-book": rdBookFile(); break;
+      case "rd-table": rdTableFile(); break;
+      case "wr-done": { const b = $("#wrdone"); if (b) { b.innerHTML = doneBox(true); const y = b.querySelector("[data-act=wr-done-yes]"); if (y) y.focus(); } break; }
+      case "wr-done-no": { const b = $("#wrdone"); if (b) { b.innerHTML = doneBox(false); const y = b.querySelector("[data-act=wr-done]"); if (y) y.focus(); } break; }
+      case "wr-done-yes": { clearDevice(); render(); const b = $("#wrdone"); if (b) b.innerHTML = `<p class="wrmsg ok" role="status">&#10003; Your work is cleared from this computer. The next person starts fresh.</p>`; break; }
       case "wr-range": { S.wrRange = v; render(); const b = $(`[data-act="wr-range"][data-v="${v}"]`); if (b) b.focus(); break; }
       case "wr-copy": copyReceipt(); break;
       case "rc-check": checkReceipts(); break;
@@ -5583,14 +6375,38 @@ const TS = (() => {
     if (a && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) bump(bucketNow(), "v");
   }, true);
   document.addEventListener("input", e => {
-    if (e.target.id === "wrname") { store.set("wr.name", e.target.value); fillReceipt(); }
+    if (e.target.id === "wrname") { store.set("wr.name", e.target.value); if (S.view === "visit") fillVisit(); else fillReceipt(); }
+    if (e.target.id === "vscode") { const v = e.target.value.replace(/\D/g, "").slice(0, 8); const f = [v.slice(0, 2), v.slice(2, 5), v.slice(5)].filter(Boolean).join(" "); if (f !== e.target.value) e.target.value = f; }
+    if (e.target.id === "tno" || e.target.id === "sno") { const v = e.target.value.replace(/\D/g, "").slice(0, 2); if (v !== e.target.value) e.target.value = v; }
+    if (e.target.id === "rdkeys" || e.target.id === "rckeys") RD.keysText = e.target.value;
+    if (e.target.id === "rdkeys") rdShow();
     if (e.target.id === "rctext") S.rcText = e.target.value;
   });
 
   document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("tmmore")) S.moreOpen = e.target.open; }, true);
-  const api = {q: qShow, firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
+  document.addEventListener("change", e => {   // Dec 17: the receipt reader, and the instructor on a receipt
+    const id = e.target && e.target.id;
+    if (id === "wrsec") { store.set("wr.sec." + S.course, e.target.value); if (S.view === "visit") fillVisit(); else fillReceipt(); return; }
+    if (id === "rdfiles") { rdFiles(e.target.files); return; }
+    if (id === "rdcol") { RD.col = (RD.book ? RD.book.cols : []).find(c => c.i === +e.target.value) || null; rdShow(); const s = $("#rdcol"); if (s) s.focus(); }
+    if (id === "rdfrom" || id === "rdto") { const c = RD.last && RD.last.col; if (c) { const w = rdWin(c); w[id === "rdfrom" ? 0 : 1] = e.target.value || w[id === "rdfrom" ? 0 : 1]; RD.win[c.i] = w; } rdShow(); const s = $("#" + id); if (s) s.focus(); }
+    if (id === "rdm" || id === "rdt") { const r = rdRule(); r[id === "rdm" ? "m" : "t"] = Math.max(0, +e.target.value || 0); store.set("rd.rule", r); rdShow(); const s = $("#" + id); if (s) s.focus(); }
+    if (id === "rdonly" || id === "rdzero") { RD[id === "rdonly" ? "only" : "zero"] = e.target.checked; rdShow(); const s = $("#" + id); if (s) s.focus(); }
+  });
+  document.addEventListener("dragover", e => { const z = e.target && e.target.closest ? e.target.closest("#rdzone") : null; if (z) { e.preventDefault(); z.classList.add("on"); } });
+  document.addEventListener("dragleave", e => { const z = e.target && e.target.closest ? e.target.closest("#rdzone") : null; if (z) z.classList.remove("on"); });
+  document.addEventListener("drop", e => { const z = e.target && e.target.closest ? e.target.closest("#rdzone") : null; if (!z) return; e.preventDefault(); z.classList.remove("on"); rdFiles(e.dataTransfer && e.dataTransfer.files); });
+  function pageView(p) {   // a link to a page of the class: #student-cmatNNN-receipt, -visit; #tutor-cmatNNN-receipt, -visit, -reader, -keys
+    const t = S.mode === "t";
+    if (p === "receipt") return t ? "rcheck" : "receipt";
+    if (p === "visit") return t ? "tcode" : "visit";
+    if (p === "reader") return t ? "reader" : "start";
+    if (p === "keys") return t ? "tkeys" : "start";
+    return "start";
+  }
+  const api = {viewVisit, viewTcode, viewTkeys, viewReader, pageView, vState, q: qShow, firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
   /* Local testing only, like ?selftest=1: the test rig (p1.js) opens the page with ?p1test=1 to reach the counters. */
-  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
+  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {RD, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, liveCode, liveOK, luhn, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
   return api;
 })();
 /* ===================================================================== boot */
