@@ -1018,6 +1018,9 @@ input.tno{max-width:7em}.tidcode{display:inline-block;font-size:2rem;letter-spac
 /* Dec 18: the student checks in at the Math Lab */
 .vsin p,.vsnote{margin:0}
 .vsin{margin:0 0 14px}
+/* Dec 18: the receipt a tutor stamped */
+.wrseen{display:grid;gap:6px}
+.wrseen p{margin:0}
 </style>
 
 <div id="bar" class="topbar"></div>
@@ -5339,6 +5342,12 @@ const TS = (() => {
     const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), dow = (d0.getDay() + 6) % 7;   // Monday is 0
     if (kind === "visit") return {kind, label: "This visit, started " + tLabel(new Date(VIS.start)), say: "this visit"};
+    if (kind === "all" || kind === "seen") {   // Dec 18: every day kept on this device (the receipt a tutor stamps)
+      const pre = courseKey(), log = loadLog(), days = Object.keys(log.days || {}).filter(d => Object.keys(log.days[d] || {}).some(x => x.slice(0, pre.length) === pre)).sort();
+      const a0 = days.length && days[0] < isoOf(d0) ? new Date(days[0] + "T12:00:00") : d0;
+      const lab = isoOf(a0) === isoOf(d0) ? dLabel(d0, true) : a0.getFullYear() === d0.getFullYear() ? dLabel(a0) + " to " + dLabel(d0, true) : dLabel(a0, true) + " to " + dLabel(d0, true);
+      return {kind, a: isoOf(a0), b: isoOf(d0), label: lab, say: "all of your weeks so far"};
+    }
     let a, b, say;
     if (kind === "today") { a = b = d0; say = "today"; }
     else if (kind === "last") { a = add(d0, -dow - 7); b = add(a, 6); say = "last week"; }
@@ -5384,7 +5393,29 @@ const TS = (() => {
   const clock = d => ((d.getHours() + 11) % 12 + 1) + ":" + String(d.getMinutes()).padStart(2, "0") + (d.getHours() < 12 ? " am" : " pm");
   const SIT_LINES = 14;   // sittings listed one by one; the rest share one line
   function sitLine(x) { const a = new Date(x.s), b = new Date(x.e); return `${DOW[a.getDay()]}, ${dLabel(a)}, ${clock(a)} to ${clock(b)}: open ${mins(x.o)} min, working ${mins(x.w)} min, longest break ${mins(x.b)} min`; }
-  function receiptBody(T, name) {   // every line of the receipt except the check code
+  /* Dec 18: a receipt a tutor stamps covers every day kept on this device, so it also has one line for each week (Monday to
+     Sunday) and this device's code. The receipt reader gives each Work Receipt week its credit from these lines. */
+  const isoMon = iso => { const d = new Date(iso + "T12:00:00"); return isoOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7, 12)); };
+  function weekLines(T) {
+    const r = T.range, pre = courseKey(), log = loadLog(), W = {};
+    if (!r.a || !r.b) return [];
+    for (let d = new Date(isoMon(r.a) + "T12:00:00"); isoOf(d) <= r.b; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7, 12)) W[isoOf(d)] = {a: 0, o: 0, t: 0, r: 0, q: 0};
+    Object.keys(log.days || {}).forEach(day => {
+      if (day < r.a || day > r.b) return; const w = W[isoMon(day)]; if (!w) return;
+      Object.keys(log.days[day] || {}).forEach(b => { if (b.slice(0, pre.length) !== pre) return; const c = log.days[day][b] || {}; w.a += +c.a || 0; w.t += +c.t || 0; w.r += +c.r || 0; w.q += +c.q || 0; });
+    });
+    (Array.isArray(log.sit) ? log.sit : []).forEach(x => { if (!x || x.c !== pre) return; const day = isoOf(new Date(x.s)); if (day < r.a || day > r.b) return; const w = W[isoMon(day)]; if (w) w.o += +x.o || 0; });
+    return Object.keys(W).sort().map(k => { const d = new Date(k + "T12:00:00"), w = W[k]; return `Week of ${DOW[d.getDay()]}, ${dLabel(d, true)}: working ${mins(w.a)} min, open ${mins(w.o)} min, tried ${w.t}, right ${w.r}, fast ${w.q}`; });
+  }
+  function devCode() {   // a random code for this web browser on this device (a phone and a laptop each have their own)
+    let c = String(store.get("dev", "") || "");
+    if (!/^[0-9A-Z]{3}-[0-9A-Z]{3}$/.test(c) || ![...c.replace("-", "")].every(ch => SC_ALPHA.includes(ch))) {
+      const b = new Uint8Array(6); try { crypto.getRandomValues(b); } catch (e) { for (let i = 0; i < 6; i++) b[i] = Math.floor(Math.random() * 256); }
+      c = Array.from(b, x => SC_ALPHA[x % 31]).join(""); c = c.slice(0, 3) + "-" + c.slice(3); store.set("dev", c);
+    }
+    return c;
+  }
+  function receiptBody(T, name, full) {   // every line of the receipt except the check code (full: the receipt a tutor stamps)
     const rows = T.rows.filter(x => x.t || x.a >= 30).sort((p, q) => q.a - p.a || q.t - p.t || p.num - q.num);
     const own = rows.length > 3 ? rows.slice(0, 2) : rows, rest = rows.length > 3 ? rows.slice(2) : [];
     own.sort((p, q) => (p.exam - q.exam) || (p.review - q.review) || p.num - q.num);
@@ -5400,6 +5431,7 @@ const TS = (() => {
     if (left.length) L.push(`Other sittings (${left.length} more): open ${mins(left.reduce((n, x) => n + x.o, 0))} min, working ${mins(left.reduce((n, x) => n + x.w, 0))} min`);
     L.push(`Working by kind: practice ${mins(T.K.p)} min, videos ${mins(T.K.v)} min, lesson ${mins(T.K.l)} min, labs ${mins(T.K.b)} min, practice exams ${mins(T.K.x)} min`);
     L.push(`Fast answers: ${T.q}. Longest run of wrong answers: ${T.w}.`);
+    if (full) { L.push(...weekLines(T)); L.push("Device: " + devCode()); }
     return L.concat(visitLines(name));   // Dec 17 13:11: every Math Lab visit stamped on this device under this name
   }
   /* The check code: SHA-256 of the app salt, a line break, and the receipt text (see canon), cut to 9 characters. */
@@ -5567,7 +5599,9 @@ const TS = (() => {
   function viewVisit() {
     const V = S.visitStamp, now = new Date(), c = checkIn();
     const tutorPart = V ? `<div class="wrbox vsok"><p class="wrmsg ok">&#10003; Stamped by tutor ${esc(V.no)}: ${esc(clock(new Date(V.a)))} to ${esc(clock(new Date(V.b)))}.</p>
-        <p>It is on your work receipt now.</p><button class="linkish" data-act="vs-again">Stamp another visit</button></div>`
+        <p>It is on your work receipt now, and your work receipt is stamped too. Turn it in now: copy it and paste it in Canvas, in <b>Student Website Work Receipt</b> for this week.</p>
+        <button class="btn big primary" data-act="go-receipt">Get my stamped receipt</button>
+        <p><button class="linkish" data-act="vs-again">Stamp another visit</button></p></div>`
       : `<div class="wrbox vstutor"><p class="wrlab">For the tutor</p>
         <div class="vstimes"><div class="wrfield"><label for="vsid">Tutor ID</label>
           <input class="search tno" id="vsid" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="07K"></div>
@@ -5596,6 +5630,7 @@ const TS = (() => {
     const msg = $("#vsmsg"), say = (t, cls) => { if (msg) { msg.className = "wrmsg " + (cls || "how"); msg.textContent = t; } };
     const name = normName(wrName());
     if (!/\S+ \S+/.test(name)) { say("First type your first and last name at the top, the way it is in Canvas."); const f = $("#wrname"); if (f) f.focus(); return; }
+    if (!instrLine()) { say("Pick your instructor at the top."); const f = $("#wrsec"); if (f) f.focus(); return; }
     const id = tutorIdOK(($("#vsid") || {}).value), pwEl = $("#vspw"), pw = pwEl ? pwEl.value : "";
     vsTick();
     const a = hm(($("#vsa") || {}).value), b = hm(($("#vsb") || {}).value), now = new Date();
@@ -5617,9 +5652,13 @@ const TS = (() => {
     try { key = await keyFromPw(id.no, pw); } catch (e) { S.stamping = false; say("This web browser cannot stamp a visit. Use a recent Chrome, Edge, Safari or Firefox."); return; }
     S.stamping = false; if (pwEl) pwEl.value = "";   // the password is never kept
     if (idLetter(key) !== id.L) { say("That password does not match tutor ID " + id.no + id.L + ". Check the ID, then type the password again."); if (pwEl) pwEl.focus(); return; }
-    const st = vsStamp(key, visitRec(S.index[S.course].code, name, iso, aS, bS, id.no)); key = "";
+    const st = vsStamp(key, visitRec(S.index[S.course].code, name, iso, aS, bS, id.no));
     keepVisit({iso, a: aS, b: bS, no: id.no, st, n: nameKey(name)}); setCheckIn(false);
-    S.visitStamp = {no: id.no, a: A, b: B}; render();
+    // Dec 18: the work receipt, everything kept on this device, stamped by the same tutor
+    const T = tally("all"), body = receiptBody(T, name, true).join("\n"), code = wrCode(body), at = new Date();
+    const sst = seenStamp(key, seenRec(S.index[S.course].code, name, code, isoOf(at), hmVal(at), id.no)); key = "";
+    keepSeen({n: nameKey(name), text: body + "\nCheck code: " + code + "\n" + seenLine(id.no, at, sst), ms: at.getTime(), no: id.no, a: T.range.a, b: T.range.b});
+    S.wrRange = "seen"; S.visitStamp = {no: id.no, a: A, b: B}; render();
   }
   /* The tutor side: setting up the password and the tutor ID once, and a page that says how to stamp a visit, with a
      check of the ID and password. Nothing is kept or sent. */
@@ -5629,7 +5668,8 @@ const TS = (() => {
       <p class="lede">At the end of a visit, take the student's phone or laptop. You stamp the visit right there. You do not need your own phone.</p>
       <ol class="rdsteps"><li>When the student gets to the Math Lab, they open <b>Menu</b>, then <b>Math Lab visit</b>, and tap <b>I'm here</b>.</li>
         <li>At the end, the student types their name and hands you their phone or laptop. Check the start time: it is the student's check-in. Change it if it is wrong. If the student forgot to check in, type the time they came in.</li>
-        <li>Type your <b>tutor ID</b> (like 07K) and your <b>tutor password</b>. Tap <b>Stamp this visit</b>. The visit goes on the student's work receipt. A visit counts up to 2 hours a day.</li></ol>
+        <li>Type your <b>tutor ID</b> (like 07K) and your <b>tutor password</b>. Tap <b>Stamp this visit</b>. The visit goes on the student's work receipt. A visit counts up to 2 hours a day.</li>
+        <li>Your stamp also stamps the student's work receipt, for all of their weeks so far. Only receipts a tutor stamped count. Watch the student copy it and turn it in on Canvas.</li></ol>
       <p class="small muted">If the phone asks to save your password, tap Never or Not now. The website never keeps or sends your password.</p>
       <div class="wrbox"><p class="wrlab">Check your tutor ID and password</p>
         <div class="vstimes"><div class="wrfield"><label for="tid">Tutor ID</label><input class="search tno" id="tid" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="07K"></div>
@@ -5703,6 +5743,27 @@ const TS = (() => {
     for (const k of mine) if (vsStamp(k.key, rec) === r.code) { r.state = "ok"; r.tutor = k.no + " " + k.id; return r; }
     return r;
   }
+  /* Dec 18 (his choice at about 11:00): at each Math Lab visit the tutor's stamp also stamps the student's work receipt.
+     That receipt covers every day kept on this device (all weeks so far), with a line for each week and this device's code.
+     The tutor stamp covers the class, the name, the receipt's check code (which covers every line above it), the day and time
+     and the tutor number. A receipt changed by hand or by AI, or put under another name, does not match, and a stamp cannot
+     be made without a tutor's password. Only receipts a tutor stamped count. The device keeps the stamped receipt to copy. */
+  const SEEN_SALT = "CAU-MATH-RECEIPT-SEEN/v1/3d7b52";
+  const seenRec = (cls, name, code, iso, hmS, no) => [cls, nameKey(name), String(code).toUpperCase(), iso, hmS, no].join("|");
+  const seenStamp = (key, rec) => code9(SEEN_SALT + "\n" + key + "\n" + rec);
+  function seenKept() { const a = store.get("seen." + S.course, []); return Array.isArray(a) ? a.filter(x => x && typeof x === "object" && x.n && x.text && x.ms) : []; }
+  function mySeen(name) { const n = nameKey(name); return n ? seenKept().filter(x => x.n === n).sort((p, q) => q.ms - p.ms)[0] || null : null; }
+  function keepSeen(x) { const a = seenKept().filter(y => y.n !== x.n); a.push(x); store.set("seen." + S.course, a.slice(-10)); }
+  function seenLine(no, at, st) { return "Seen by tutor " + no + " at the Math Lab: " + DOW[at.getDay()] + ", " + dLabel(at, true) + ", " + clock(at) + ", stamp " + st; }
+  function checkSeen(r, keys) {   // the tutor stamp on a work receipt: "ok", "changed", "notutor", "nokeys" or "none"
+    if (!r.seen) { r.seenState = "none"; return r; }
+    if (r.state !== "ok") { r.seenState = "changed"; return r; }
+    if (!keys.length) { r.seenState = "nokeys"; return r; }
+    const mine = keys.filter(k => k.no === r.seen.no); if (!mine.length) { r.seenState = "notutor"; return r; }
+    const rec = seenRec(r.cls, r.name, r.code, r.seen.iso, r.seen.hm, r.seen.no); r.seenState = "changed";
+    for (const k of mine) if (seenStamp(k.key, rec) === r.seen.code) { r.seenState = "ok"; r.seenTutor = k.no + " " + k.id; return r; }
+    return r;
+  }
 
 
   /* ------------------------------------------------------------------ Dec 17 (his ask at 11:52): a receipt the student downloads
@@ -5770,7 +5831,7 @@ const TS = (() => {
   }
 
   function wrName() { return String(store.get("wr.name", "") || "").replace(/\s+/g, " ").trim().slice(0, 60); }
-  function wrKind() { return S.wrRange || (S.wrRange = (!STORE_OK || !HAD_HISTORY) ? "visit" : "week"); }
+  function wrKind() { if (S.wrRange === "seen" && !mySeen(wrName())) S.wrRange = null; return S.wrRange || (S.wrRange = mySeen(wrName()) ? "seen" : (!STORE_OK || !HAD_HISTORY) ? "visit" : "week"); }
   const WR_KINDS = [["visit", "This visit"], ["today", "Today"], ["week", "This week (Mon to Sun)"], ["last", "Last week"]];
   function viewReceipt() {
     const kind = wrKind();
@@ -5780,7 +5841,7 @@ const TS = (() => {
         <input class="search" id="wrname" type="text" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="First and last name"></div>
       ${secField()}
       <div class="wrfield"><p class="wrlab" id="wrlab">Pick the dates</p><div class="chips" role="group" aria-labelledby="wrlab">${
-        WR_KINDS.map(([k, l]) => `<button class="chip" data-act="wr-range" data-v="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div></div>
+        (mySeen(wrName()) ? [["seen", "Stamped by a tutor"]] : []).concat(WR_KINDS).map(([k, l]) => `<button class="chip" data-act="wr-range" data-v="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div></div>
       <div id="wrout"></div>
       <p class="small muted">What this website counts: when you worked, your working minutes, the problems you tried and got right, and how fast you answered. Time counts only while you are working or a lesson video is playing. It stays on this device. Nothing is sent to anyone. Your instructor sees it only when you turn in your receipt in Canvas. Your stamped Math Lab visits are on it too.</p>
       <p><button class="linkish" data-act="go-visit">At the Math Lab? Check in, and get your visit stamped.</button></p>
@@ -5789,21 +5850,23 @@ const TS = (() => {
   function fillReceipt() {
     const out = $("#wrout"), nameEl = $("#wrname"); if (!out) return;
     if (nameEl && document.activeElement !== nameEl) nameEl.value = wrName();
-    const T = tally(wrKind()), name = wrName();
-    if (!T.has) {
+    const name = wrName(), seenR = wrKind() === "seen" ? mySeen(name) : null, T = seenR ? null : tally(wrKind());
+    if (!seenR && !T.has) {
       out.innerHTML = `<div class="wrbox none"><p><b>No work is saved for ${T.range.say}.</b></p>
         <p>${STORE_OK ? "Work on a topic first. Then come back here. Or pick other dates above." : "This device does not keep your work after you leave a page. Do your work first. Then open <b>Menu</b> and tap <b>My work receipt</b> before you close the page."}</p>
         <button class="btn big primary" data-act="start">Go to the topics</button></div>`;
       return;
     }
     if (!name) { out.innerHTML = `<div class="wrbox none"><p><b>Type your name in the box above.</b></p><p>Your receipt will show up here.</p></div>`; return; }
-    if (!instrLine()) { out.innerHTML = `<div class="wrbox none"><p><b>Pick your instructor in the box above.</b></p><p>Your receipt will show up here.</p></div>`; return; }
-    if (!$("#wrtext")) out.innerHTML = `<div class="wrbox"><button class="btn big primary wrcopy" data-act="wr-copy">Copy my receipt</button>
+    if (!seenR && !instrLine()) { out.innerHTML = `<div class="wrbox none"><p><b>Pick your instructor in the box above.</b></p><p>Your receipt will show up here.</p></div>`; return; }
+    if (!$("#wrtext")) out.innerHTML = `<div class="wrbox"><div class="wrseen" id="wrseen"></div><button class="btn big primary wrcopy" data-act="wr-copy">Copy my receipt</button>
       <p class="wrpaste">Paste it in Canvas: <b>Student Website Work Receipt</b> for this week.</p>
       <button class="linkish wrpdf" data-act="wr-pdf">Or download it as a PDF, and upload the file in Canvas.</button>
       <p class="wrmsg" id="wrmsg" role="status" aria-live="polite"></p>
       <label for="wrtext">Your receipt</label><textarea id="wrtext" readonly spellcheck="false"></textarea></div>`;
-    const ta = $("#wrtext"), text = receiptText(T, name);
+    const ta = $("#wrtext"), text = seenR ? seenR.text : receiptText(T, name), sm = $("#wrseen");
+    if (sm) sm.innerHTML = seenR ? `<p class="wrmsg ok">&#10003; Stamped by tutor ${esc(seenR.no)} at the Math Lab, ${esc(tLabel(new Date(seenR.ms)))}.</p><p>It covers all of your weeks so far. This is the receipt to turn in.</p>`
+      : `<p class="wrwarn"><b>Not stamped by a tutor.</b> Only receipts a tutor stamps at the Math Lab count. At the end of each Math Lab visit, your tutor stamps your receipt. The stamp covers all of your weeks so far.</p>`;
     ta.value = text; ta.rows = text.split("\n").length + 1;
     try { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 4) + "px"; } catch (e) {}
   }
@@ -5844,6 +5907,14 @@ const TS = (() => {
       r.open = r.sits.reduce((n, s) => n + s.open, 0) + (r.otherSits ? r.otherSits.open : 0);
       r.whole = !!(r.cls && r.dates && r.made && /(?:Active|Working) time: \d+ minutes?/.test(body));
       r.state = !r.code ? "nocode" : wrCode(body) === r.code ? "ok" : "changed";
+      // Dec 18: the lines for each week, this device's code, and the tutor stamp under the check code
+      r.weeks = {}; const wl = /Week of [A-Z][a-z]{2}, ([A-Z][a-z]{2}) (\d{1,2}), (\d{4}): working (\d+) min, open (\d+) min, tried (\d+), right (\d+), fast (\d+)/g;
+      while ((x = wl.exec(body))) { const mo = MON.indexOf(x[1]); if (mo >= 0) r.weeks[x[3] + "-" + String(mo + 1).padStart(2, "0") + "-" + String(+x[2]).padStart(2, "0")] = {min: +x[4], open: +x[5], t: +x[6], r: +x[7], q: +x[8]}; }
+      r.dev = get(/Device: ([A-Za-z0-9]{3}-[A-Za-z0-9]{3})/).toUpperCase();
+      const sn = m ? /Seen by tutor (\d{2}) at the Math Lab: [A-Z][a-z]{2}, ([A-Z][a-z]{2}) (\d{1,2}), (\d{4}), (\d{1,2}):(\d{2}) (am|pm), stamp ([A-Za-z0-9]{3})-?([A-Za-z0-9]{3})-?([A-Za-z0-9]{3})(?![A-Za-z0-9])/i.exec(canon(chunk.slice(m.index))) : null;
+      r.seen = null;
+      if (sn && MON.indexOf(sn[2]) >= 0) { const mo = MON.indexOf(sn[2]), H = (+sn[5] % 12) + (sn[7].toLowerCase() === "pm" ? 12 : 0), two = n => String(n).padStart(2, "0");
+        r.seen = {no: sn[1], iso: sn[4] + "-" + two(mo + 1) + "-" + two(+sn[3]), hm: two(H) + ":" + sn[6], code: (sn[8] + "-" + sn[9] + "-" + sn[10]).toUpperCase(), ms: new Date(+sn[4], mo, +sn[3], H, +sn[6]).getTime()}; }
       out.push(r);
     }
     return out;
@@ -5898,6 +5969,12 @@ const TS = (() => {
       const a = daySpan(p.dates), b = daySpan(q.dates), bothVisits = /^This visit/.test(p.dates) && /^This visit/.test(q.dates);
       if (a && b && !bothVisits && a[0] <= b[1] && b[0] <= a[1]) overlap = true;
     }));
+    const ks = keyList((($("#rckeys") || {}).value) || RD.keysText || ""); list.forEach(r => checkSeen(r, ks));   // Dec 18: the tutor stamp on each receipt
+    const seenWord = r => r.seenState === "ok" ? "&#10003; Stamped by tutor " + esc(r.seenTutor) + " at the Math Lab, " + esc(tLabel(new Date(r.seen.ms)))
+      : r.seenState === "none" ? "Not stamped by a tutor. It does not count."
+      : r.seenState === "changed" ? "&#10007; Does not match. The receipt or its tutor stamp was changed."
+      : r.seenState === "notutor" ? "Tutor " + esc(r.seen.no) + " is not in the tutor lines."
+      : "Stamped by tutor " + esc(r.seen ? r.seen.no : "") + ". Add the tutor lines to check it.";
     const word = {ok: "&#10003; This receipt matches its check code.", changed: "&#10007; This receipt was changed after it was made.", nocode: "This receipt has no check code. It may not be complete."};
     const one = r => `<div class="rcres ${r.state === "ok" ? "ok" : r.state === "changed" ? "bad" : "warn"}">
       <p class="rcstat">${list.length > 1 ? "Receipt " + r.n + ": " : ""}${word[r.state]}</p>${r.why ? `<p>${esc(r.why)}</p>` : ""}${r.state === "ok" && !r.whole ? `<p>Some lines are missing, so the table may have blanks.</p>` : ""}
@@ -5908,7 +5985,8 @@ const TS = (() => {
         <tr><th scope="row">Problems tried</th><td>${r.t}</td></tr><tr><th scope="row">Right</th><td>${r.r}</td></tr><tr><th scope="row">Right on the first try</th><td>${r.f}</td></tr>
         ${r.rows.map(x => `<tr><th scope="row">${esc(x.label)}</th><td>${x.t} tried, ${x.r} right, ${x.min} min</td></tr>`).join("")}
         <tr><th scope="row">Sections opened</th><td>${r.ns}</td></tr><tr><th scope="row">Videos opened</th><td>${r.v}</td></tr><tr><th scope="row">Hints</th><td>${r.h}</td></tr>${r.sits.length ? `<tr><th scope="row">Sittings</th><td>${r.sits.map(s => esc(s.label) + ": open " + s.open + " min, working " + s.work + " min, longest break " + s.brk + " min").join("<br>")}${r.otherSits ? "<br>" + r.otherSits.n + " more sittings: working " + r.otherSits.work + " min" : ""}</td></tr>` : ""}${r.kinds ? `<tr><th scope="row">Working by kind</th><td>Practice ${r.kinds.p} min, videos ${r.kinds.v} min, lesson ${r.kinds.l} min, labs ${r.kinds.b} min, practice exams ${r.kinds.x} min</td></tr>` : ""}${r.v2 ? `<tr><th scope="row">Fast answers</th><td>${r.q}</td></tr><tr><th scope="row">Longest run of wrong answers</th><td>${r.wrun}</td></tr>` : ""}
-        <tr><th scope="row">Check code</th><td>${esc(r.code || "none")}</td></tr></table></div></div>`;
+        ${Object.keys(r.weeks || {}).length ? `<tr><th scope="row">Weeks</th><td>${Object.keys(r.weeks).sort().map(k => esc("Week of " + dLabel(new Date(k + "T12:00:00")) + ": " + r.weeks[k].min + " min, " + r.weeks[k].t + " tried, " + r.weeks[k].r + " right")).join("<br>")}</td></tr>` : ""}
+        <tr><th scope="row">Check code</th><td>${esc(r.code || "none")}</td></tr><tr><th scope="row">Tutor stamp</th><td>${seenWord(r)}</td></tr></table></div></div>`;
     const sum = k => counted.reduce((n, r) => n + r[k], 0);
     const total = list.length < 2 ? "" : `<div class="rcres total"><p class="rcstat">Total: ${counted.length} of ${list.length} receipts counted</p>
       ${names.length > 1 ? `<p><b>Careful:</b> these receipts have different names or classes. The total adds them all.</p>` : ""}
@@ -5931,10 +6009,21 @@ const TS = (() => {
      uploaded and nothing is kept after the page closes (only the instructor's full-credit rule, on this computer).
      One row per student: receipts that match their codes, working and open minutes, problems, Math Lab hours, and flags
      for a look. It makes a file for Grades > Import in Canvas. */
-  const RD = {subs: null, book: null, col: null, only: false, zero: false, win: {}};
+  const RD = {subs: null, book: null, col: null, only: false, zero: false, win: {}, wk: {}};
   /* the Math Lab Tutoring Hours due dates in the submitted Spring 2027 shells (the same for every course and section):
      a visit counts toward the first deadline on or after its day */
   const LAB_WIN = {"1": ["2027-01-01", "2027-02-14"], "2": ["2027-02-15", "2027-03-21"], "3": ["2027-03-22", "2027-04-18"], "final": ["2027-04-19", "2027-05-02"]};
+  /* Dec 18: the Monday of each week in the Spring 2027 shells (the same for every course; spring break, Mar 8 to 12, has no week).
+     A Work Receipt week gets its credit from the newest receipt a tutor stamped on each device that has a line for that week. */
+  const WEEK_MON = {1: "2027-01-11", 2: "2027-01-18", 3: "2027-01-25", 4: "2027-02-01", 5: "2027-02-08", 6: "2027-02-15", 7: "2027-02-22", 8: "2027-03-01",
+    9: "2027-03-15", 10: "2027-03-22", 11: "2027-03-29", 12: "2027-04-05", 13: "2027-04-12", 14: "2027-04-19", 15: "2027-04-26", 16: "2027-05-03"};
+  function rdWeek(col) { const v = RD.wk[col.i]; if (v) return v; const m = /Week\s*(\d{1,2})/i.exec(col.title); return m && WEEK_MON[+m[1]] ? +m[1] : 0; }
+  function nameFits(rn, pp) {   // the name on a receipt and the Canvas student: the family name must be in it
+    const words = t => String(t || "").normalize("NFKD").toLowerCase().replace(/[^a-z\s,'-]/g, "").split(/[\s,'-]+/).filter(Boolean);
+    const rw = words(rn); if (!rw.length) return false;
+    if (/,/.test(pp.name || "")) { const last = words(pp.name.split(",")[0]); return last.length > 0 && last.every(w => rw.includes(w)); }
+    const key = String(pp.name || "").toLowerCase().replace(/[^a-z]/g, ""); return !key || rw.some(w => w.length > 1 && key.includes(w));
+  }
   function rdWin(col) {
     if (RD.win[col.i]) return RD.win[col.i].slice();
     const m = /before (?:Exam (\d)|the final)/i.exec(col.title), w = LAB_WIN[m ? (m[1] || "final") : "1"] || LAB_WIN["1"];
@@ -6052,6 +6141,7 @@ const TS = (() => {
     let col = RD.col && cols.includes(RD.col) ? RD.col : cols.find(kindVisit ? isVisitCol : isWorkCol) || null;
     const visit = col ? isVisitCol(col) : kindVisit, rule = rdRule(), pts = col && col.pts > 0 ? col.pts : visit ? 4 : 5;
     const win = visit && col ? rdWin(col) : null, inWin = r => !win || (r.iso >= win[0] && r.iso <= win[1]); let outside = 0;
+    const wk = !visit && col ? rdWeek(col) : 0, mon = wk ? WEEK_MON[wk] : null;
     const people = book ? book.people.map(p => ({uid: p.uid, name: p.name, p})) : [];
     all.forEach(s => { if (!people.some(x => x.uid === s.uid)) people.push({uid: s.uid, name: s.key, p: null, notInBook: !!book}); });
     const rows = people.map(pp => {
@@ -6065,6 +6155,7 @@ const TS = (() => {
         outside += vis.filter(r => !inWin(r)).length; vis = vis.filter(inWin); row.vis = vis;   // never change the files' own lists
         vis.forEach(r => checkVisit(r, keys));
         if (cls) vis.forEach(r => { if (r.cls && r.cls !== cls && r.state === "ok") { r.state = "class"; } });
+        vis.forEach(r => { if (r.state === "ok" && !nameFits(r.name, pp)) r.state = "name"; });   // Dec 18: another student's receipt turned in under this name
         const vh = visitHours(vis), ok = vis.filter(r => r.state === "ok");
         row.n = vis.length; row.nok = ok.length; row.hours = vh.h; row.tutors = [...new Set(ok.map(r => r.tutor))].join(", ");
         row.need = hoursNeeded(col, pp.p, book);
@@ -6073,22 +6164,34 @@ const TS = (() => {
         const nt = [...new Set(vis.filter(r => r.state === "notutor").map(r => r.no))];
         if (nt.length) flags.push("tutor " + nt.join(", ") + " not in the tutor lines");
         if (vis.some(r => r.state === "class")) flags.push("another class");
+        if (vis.some(r => r.state === "name")) flags.push("name on the receipt is not this student");
         if (vh.lap) flags.push("visits overlap");
         vh.over.forEach(d => flags.push("over 2 hours on " + dLabel(new Date(d + "T12:00:00")) + " (2 counted)"));
         if (!keys.length && vis.length) flags.push("not checked: add the tutor lines");
         if (!vis.length) row.score = RD.zero ? 0 : "";   // no visit on the receipts: the instructor decides (paper sign-in sheets?)
         else if (keys.length) row.score = q25(pts * Math.min(1, row.hours / (row.need || 4)));
-      } else {
-        const cnt = workCount(s.work, cls);
-        row.n = s.work.length; row.nok = cnt.length;
-        const sum = k => cnt.reduce((n, r) => n + (+r[k] || 0), 0);
+      } else {   // Dec 18: only receipts a tutor stamped count; each week from the newest stamped receipt on each device
+        const cnt = workCount(s.work, cls);   // for the flags: changed, pasted twice, the same work as another receipt
+        s.work.forEach(r => checkSeen(r, keys));
+        const good = s.work.filter(r => r.seenState === "ok" && (!cls || !r.cls || r.cls === cls) && nameFits(r.name, pp));
+        const newest = {}; good.forEach(r => { const d = r.dev || "-"; if (!newest[d] || r.seen.ms > newest[d].seen.ms) newest[d] = r; });
+        const use = Object.values(newest).filter(r => mon && r.weeks[mon]);
+        const sum = k => use.reduce((n, r) => n + (+r.weeks[mon][k] || 0), 0);
+        row.n = s.work.length; row.nok = use.length; row.nseen = good.length;
         row.min = sum("min"); row.open = sum("open"); row.t = sum("t"); row.r = sum("r"); row.q = sum("q");
         row.rate = row.open > 0 ? Math.min(1, row.min / row.open) : null;
         if (!s.work.length) flags.push("no work receipt");
-        s.work.forEach(r => { if (!r.count && r.why) flags.push(r.why); });
-        if (row.rate != null && row.open >= 10 && row.rate < 0.5) flags.push("working under half of the open time");
-        if (row.q >= 5 && row.q >= 0.25 * Math.max(1, row.t)) flags.push("many fast answers");
-        row.score = !s.work.length ? (RD.zero ? 0 : "") : q25(pts * Math.min(1, rule.m ? row.min / rule.m : 1, rule.t ? row.t / rule.t : 1));
+        s.work.forEach(r => { if (!r.count && r.why && !(r.seen && /pasted twice|same work/.test(r.why))) flags.push(r.why); });   // a stamped receipt turned in again is fine: it covers every week
+        if (!keys.length && s.work.some(r => r.seen)) flags.push("not checked: add the tutor lines");
+        if (s.work.length && !s.work.some(r => r.seen)) flags.push("not stamped by a tutor");
+        if (s.work.some(r => r.seenState === "changed")) flags.push("tutor stamp does not match");
+        const nt = [...new Set(s.work.filter(r => r.seenState === "notutor").map(r => r.seen.no))];
+        if (nt.length) flags.push("tutor " + nt.join(", ") + " not in the tutor lines");
+        if (s.work.some(r => r.seenState === "ok" && !nameFits(r.name, pp))) flags.push("name on the receipt is not this student");
+        if (good.length && !use.length && mon) flags.push("no stamped receipt has this week yet");
+        if (use.length && row.rate != null && row.open >= 10 && row.rate < 0.5) flags.push("working under half of the open time");
+        if (use.length && row.q >= 5 && row.q >= 0.25 * Math.max(1, row.t)) flags.push("many fast answers");
+        row.score = use.length ? q25(pts * Math.min(1, rule.m ? row.min / rule.m : 1, rule.t ? row.t / rule.t : 1)) : (RD.zero && (keys.length || !s.work.some(r => r.seen)) ? 0 : "");
       }
       const ins = (visit ? row.vis : s.work).map(r => r.instr).filter(Boolean), insSet = [...new Set(ins)];
       row.instr = insSet.join("; ");
@@ -6105,7 +6208,7 @@ const TS = (() => {
       Object.keys(pair).forEach(k => { if (pair[k] < 2) return; const [u, v] = k.split("|"), ru = rows.find(r => r.uid === u), rv = rows.find(r => r.uid === v);
         if (ru && rv) ru.flags.push("same sittings as " + rv.name); });
     }
-    return {rows, col, visit, pts, keys, cls, cols, nWork, nVis, rule, win, outside};
+    return {rows, col, visit, pts, keys, cls, cols, nWork, nVis, rule, win, outside, wk, mon};
   }
   function viewReader() {
     return `<section class="page rcpage rdpage"><p class="ptag">Tutor tools</p><h1>Read a class of receipts</h1>
@@ -6114,11 +6217,11 @@ const TS = (() => {
         <li>In Canvas, open <b>Grades</b>, then <b>Export</b>, then <b>CSV File</b>.</li>
         <li>Drop both files here, or choose them.</li>
         <li>Pick the Canvas column below: a <b>Work Receipt</b> week, or <b>Math Lab Tutoring Hours</b>.</li></ol>
-      <p class="small">Math Lab hours: every work receipt lists all of the student's stamped Math Lab visits. Use the newest Work Receipt week before the Math Lab due date. You can drop more than one week's zip file.</p>
+      <p class="small">Only work receipts a tutor stamped at the Math Lab count, and each one covers every week so far. Math Lab hours: every work receipt lists all of the student's stamped Math Lab visits. Use the newest Work Receipt weeks. You can drop more than one week's zip file.</p>
       <div class="rdzone" id="rdzone"><p><b>Drop the zip file and the gradebook file here</b></p>
         <label class="btn" for="rdfiles">Choose files</label><input id="rdfiles" class="rdfile" type="file" multiple accept=".zip,.csv"></div>
       <div id="rdstat" role="status" aria-live="polite"></div>
-      <details class="rdkeys"${RD.keysText ? " open" : ""}><summary>Math Lab visits: the tutor lines</summary>
+      <details class="rdkeys"${RD.keysText ? " open" : ""}><summary>The tutor lines (to check tutor stamps)</summary>
         <p class="small">Paste the tutor lines from the Math Lab coordinator, one per tutor, like <span class="mono">07 Ana Lopez: 2PY2-BYQR-38EB</span>. They stay on this page until you close it.</p>
         <textarea id="rdkeys" rows="5" spellcheck="false" placeholder="07 Ana Lopez: ABCD-EFGH-JKLM"></textarea></details>
       <div id="rdout"></div>
@@ -6160,20 +6263,22 @@ const TS = (() => {
           <label>to <input id="rdto" class="search" type="date" value="${R.win[1]}"></label>
           <p class="small">These are the dates for this column in the Spring 2027 shells. ${R.outside ? R.outside + (R.outside === 1 ? " visit outside these dates is" : " visits outside these dates are") + " not counted here." : ""}</p>
           <p class="small">Score: ${R.pts} points times the hours, out of the hours needed (4 before Exam 1; after that 1, 2, 4 or 6 by the last exam score). A visit counts up to 2 hours a day.</p></div>`
-      : `<div class="rdrule"><p class="wrlab">Full credit at</p><label>Working minutes <input id="rdm" class="search" type="number" min="0" max="600" value="${R.rule.m}"></label>
+      : `<div class="rdrule"><p class="wrlab">Count this week</p><label>Week <input id="rdwk" class="search" type="number" min="1" max="16" value="${R.wk || ""}"></label>
+          <p class="small">${R.mon ? "Monday " + esc(dLabel(new Date(R.mon + "T12:00:00"), true)) + " to Sunday. " : "Type the week number. "}Only receipts a tutor stamped at the Math Lab count. Each stamped receipt has a line for every week so far, so a later stamp fills in earlier weeks: read the newest zip files again before grades are due.</p>
+          <p class="wrlab">Full credit at</p><label>Working minutes <input id="rdm" class="search" type="number" min="0" max="600" value="${R.rule.m}"></label>
           <label>Problems tried <input id="rdt" class="search" type="number" min="0" max="500" value="${R.rule.t}"></label><p class="small">Less work earns part of the ${R.pts} points.</p></div>`;
     const flagCell = r => r.flags.length ? r.flags.map(f => `<span class="rdflag">${esc(f)}</span>`).join(" ") : `<span class="muted">&#8212;</span>`;
     const pct = x => x == null ? "&#8212;" : Math.round(100 * x) + "%";
     const head = R.visit ? `<tr><th scope="col">Student</th><th scope="col">Instructor</th><th scope="col">Score</th><th scope="col">Look at</th><th scope="col">Visits counted</th><th scope="col">Hours</th><th scope="col">Hours needed</th><th scope="col">Tutors</th></tr>`
-      : `<tr><th scope="col">Student</th><th scope="col">Instructor</th><th scope="col">Score</th><th scope="col">Look at</th><th scope="col">Receipts</th><th scope="col">Working min</th><th scope="col">Working share</th><th scope="col">Tried</th><th scope="col">Right</th><th scope="col">Fast answers</th></tr>`;
+      : `<tr><th scope="col">Student</th><th scope="col">Instructor</th><th scope="col">Score</th><th scope="col">Look at</th><th scope="col">Stamped receipts</th><th scope="col">Working min</th><th scope="col">Working share</th><th scope="col">Tried</th><th scope="col">Right</th><th scope="col">Fast answers</th></tr>`;
     const body = rows.map(r => !r.has ? `<tr class="none"><th scope="row">${esc(r.name)}</th><td></td><td>${r.score === "" ? "" : r.score}</td><td>${flagCell(r)}</td><td colspan="${R.visit ? 4 : 6}"></td></tr>`
       : R.visit ? `<tr><th scope="row">${esc(r.name)}</th><td>${esc(r.instr)}</td><td>${r.score}</td><td>${flagCell(r)}</td><td>${r.nok} of ${r.n}</td><td>${(Math.round(r.hours * 100) / 100)}</td><td>${r.need}</td><td>${esc(r.tutors || "")}</td></tr>`
       : `<tr><th scope="row">${esc(r.name)}</th><td>${esc(r.instr)}</td><td>${r.score}</td><td>${flagCell(r)}</td><td>${r.nok} of ${r.n}</td><td>${r.min}</td><td>${pct(r.rate)}</td><td>${r.t}</td><td>${r.r}</td><td>${r.q}</td></tr>`).join("");
     out.innerHTML = `${colPick}${ruleBox}
       <div class="rcres total"><p class="rcstat">${sent} of ${n} students turned in something. ${look} to look at.</p>
-        ${R.visit && !R.keys.length ? `<p><b>Add the tutor lines</b> above to check the Math Lab stamps.</p>` : ""}
+        ${!R.keys.length ? `<p><b>Add the tutor lines</b> above to check the tutor stamps.</p>` : ""}
         <label class="rdchk"><input type="checkbox" id="rdonly"${RD.only ? " checked" : ""}> Show only students to look at</label>
-        <label class="rdchk"><input type="checkbox" id="rdzero"${RD.zero ? " checked" : ""}> ${R.visit ? "Give 0 to students with no Math Lab visits to count" : "Give 0 to students who turned in nothing"}</label>
+        <label class="rdchk"><input type="checkbox" id="rdzero"${RD.zero ? " checked" : ""}> ${R.visit ? "Give 0 to students with no Math Lab visits to count" : "Give 0 to students with no stamped receipt for this week"}</label>
         <div class="tbl rctbl rdtbl"><table>${head}${body}</table></div>
         <div class="wrbtns"><button class="btn primary" data-act="rd-book"${RD.book && R.col ? "" : " disabled"}>Make the gradebook file</button><button class="btn" data-act="rd-table">Save this table</button><button class="btn" data-act="rd-clear">Start over</button></div>
         ${RD.book ? `<p class="small">Then in Canvas: <b>Grades</b>, then <b>Import</b>. Only the <b>${esc(R.col ? plain(R.col.title) : "")}</b> column changes. A blank score leaves that grade as it is.</p>` : `<p class="small">Add the gradebook file to make a file for Canvas.</p>`}</div>`;
@@ -6193,7 +6298,7 @@ const TS = (() => {
   function rdTableFile() {
     const R = RD.last; if (!R) return;
     const head = R.visit ? ["Student", "Canvas ID", "Instructor", "Visits", "Stamps that match", "Hours", "Hours needed", "Tutors", "Score", "Look at"]
-      : ["Student", "Canvas ID", "Instructor", "Receipts", "Receipts counted", "Working minutes", "Open minutes", "Working share", "Tried", "Right", "Fast answers", "Score", "Look at"];
+      : ["Student", "Canvas ID", "Instructor", "Receipts", "Stamped receipts used", "Working minutes", "Open minutes", "Working share", "Tried", "Right", "Fast answers", "Score", "Look at"];
     const lines = [head].concat(R.rows.map(r => R.visit ? [r.name, r.uid, r.instr || "", r.n || 0, r.nok || 0, r.hours != null ? Math.round(r.hours * 100) / 100 : "", r.need || "", r.tutors || "", r.score, r.flags.join("; ")]
       : [r.name, r.uid, r.instr || "", r.n || 0, r.nok || 0, r.min || 0, r.open || "", r.rate == null ? "" : Math.round(100 * r.rate) + "%", r.t || 0, r.r || 0, r.q || 0, r.score, r.flags.join("; ")]));
     saveFile("receipts-" + (R.col ? plain(R.col.title).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") : "class") + ".csv", lines.map(l => l.map(v => csvCell(v, true)).join(",")).join("\r\n") + "\r\n");
@@ -6263,7 +6368,7 @@ const TS = (() => {
         people[p.uid] = {uid: p.uid, name: p.name, canvasSection: sec, course: cm ? "CMAT " + cm[1] : "", e1: pct(p, ex.e1), e2: pct(p, ex.e2), e3: pct(p, ex.e3), fin: pct(p, ex.fin)};
       });
     });
-    const weeks = [], topics = [], visits = [], students = [], byCourse = {};
+    const weeks = [], topics = [], visits = [], students = [], byCourse = {}, stamped = [];
     const uids = [...new Set(Object.keys(DT.byUid).concat(Object.keys(people)))].sort((a, b) => a.localeCompare(b));
     uids.forEach(uid => {
       const s = DT.byUid[uid] || {work: [], visits: [], key: ""}, pp = people[uid] || {};
@@ -6271,10 +6376,19 @@ const TS = (() => {
       const cls = most(recs.map(r => r.cls)) || pp.course || "", ins = most(recs.map(r => r.instr)), [who, sec] = instrSplit(ins);
       const counted = workCount(recs.map(r => Object.assign({}, r)), "");
       const id = sid(uid), nameCols = names ? [pp.name || s.key || "", uid] : [];
+      recs.forEach(r => checkSeen(r, keys));
+      {   // Dec 18: week by week from the newest receipt a tutor stamped on each device (the same rule as the receipt reader)
+        const newest = {}; recs.filter(r => r.seenState === "ok" && nameFits(r.name, {name: pp.name || s.key || ""})).forEach(r => { const d = r.dev || "-"; if (!newest[d] || r.seen.ms > newest[d].seen.ms) newest[d] = r; });
+        const use = Object.values(newest), [w0, sc0] = instrSplit(most(use.map(r => r.instr)) || ins);
+        Object.keys(WEEK_MON).forEach(n => { const mo = WEEK_MON[n], has = use.filter(r => r.weeks[mo]); if (!has.length) return;
+          const add = k => has.reduce((t, r) => t + (+r.weeks[mo][k] || 0), 0);
+          stamped.push([id].concat(nameCols, [most(has.map(r => r.cls)) || cls, w0, sc0, +n, mo, add("min"), add("open"), add("t"), add("r"), add("q"), has.length])); });
+      }
       recs.forEach(r => {
         const [w, sc] = instrSplit(r.instr), k = r.kinds || {}, nv = visitsOf(r).length;
         weeks.push([id].concat(nameCols, [r.cls, w, sc, r.dates, r.made, {ok: "matches", changed: "changed", nocode: "no check code"}[r.state] || r.state, r.late ? "late" : "",
-          r.min, r.open || "", r.t, r.r, r.f, r.v2 ? r.q : "", r.v2 ? r.wrun : "", r.sits.length + (r.otherSits ? r.otherSits.n : 0), k.p != null ? k.p : "", k.v != null ? k.v : "", k.l != null ? k.l : "", k.b != null ? k.b : "", k.x != null ? k.x : "", r.ns, r.v, r.h, nv]));
+          r.min, r.open || "", r.t, r.r, r.f, r.v2 ? r.q : "", r.v2 ? r.wrun : "", r.sits.length + (r.otherSits ? r.otherSits.n : 0), k.p != null ? k.p : "", k.v != null ? k.v : "", k.l != null ? k.l : "", k.b != null ? k.b : "", k.x != null ? k.x : "", r.ns, r.v, r.h, nv,
+          {ok: "matches", changed: "does not match", notutor: "tutor not in the tutor lines", nokeys: "not checked", none: "not stamped"}[r.seenState] || "", r.dev || ""]));
         r.rows.forEach(t => topics.push([id].concat(nameCols, [r.cls, w, sc, r.dates, t.label, t.t, t.r, t.min])));
       });
       const seenV = new Set(), vis = s.visits.filter(v => { const k = v.code + "|" + v.iso + v.aHM + v.bHM; if (seenV.has(k)) return false; seenV.add(k); return true; });
@@ -6292,7 +6406,7 @@ const TS = (() => {
       C.students++; if (recs.length) C.withReceipts++; C.receipts += recs.length; C.visits += vis.length; C.ok += okV.length; C.bad += vis.filter(v => v.state === "changed").length;
       C.hours += keys.length ? visitHours(okV).h : 0; if (sec) C.sections.add(sec);
     });
-    return {weeks, topics, visits, students, byCourse, keys, names, phrase};
+    return {weeks, topics, visits, students, byCourse, keys, names, phrase, stamped};
   }
   function viewData() {
     return `<section class="page rcpage rdpage"><p class="ptag">Tutor tools</p><h1>Study data: all courses</h1>
@@ -6332,7 +6446,8 @@ const TS = (() => {
     const nc = R.names ? ["Student name", "Canvas ID"] : [], first = R.names ? "Student" : "Student code", day = isoOf(new Date());
     const files = [
       {name: "students.csv", text: csvText([[first].concat(nc, ["Course", "Instructor", "Section", "Canvas section", "Receipts", "Receipts counted", "Working minutes", "Problems tried", "Problems right", "Math Lab visits", "Stamps that match", "Math Lab hours", "Hours before Exam 1", "Hours before Exam 2", "Hours before Exam 3", "Hours before the final exam", "Exam 1 %", "Exam 2 %", "Exam 3 %", "Final exam %"])].concat(R.students))},
-      {name: "weekly_work.csv", text: csvText([[first].concat(nc, ["Course", "Instructor", "Section", "Dates", "Made", "Check code", "Late", "Working minutes", "Open minutes", "Problems tried", "Problems right", "Right on the first try", "Fast answers", "Longest run of wrong answers", "Sittings", "Practice minutes", "Video minutes", "Lesson minutes", "Lab minutes", "Practice exam minutes", "Sections opened", "Videos opened", "Hints", "Math Lab visits listed"])].concat(R.weeks))},
+      {name: "weekly_work.csv", text: csvText([[first].concat(nc, ["Course", "Instructor", "Section", "Dates", "Made", "Check code", "Late", "Working minutes", "Open minutes", "Problems tried", "Problems right", "Right on the first try", "Fast answers", "Longest run of wrong answers", "Sittings", "Practice minutes", "Video minutes", "Lesson minutes", "Lab minutes", "Practice exam minutes", "Sections opened", "Videos opened", "Hints", "Math Lab visits listed", "Tutor stamp", "Device"])].concat(R.weeks))},
+      {name: "stamped_weeks.csv", text: csvText([[first].concat(nc, ["Course", "Instructor", "Section", "Week", "Monday", "Working minutes", "Open minutes", "Problems tried", "Problems right", "Fast answers", "Devices"])].concat(R.stamped))},
       {name: "topics.csv", text: csvText([[first].concat(nc, ["Course", "Instructor", "Section", "Dates", "Topic", "Problems tried", "Problems right", "Minutes"])].concat(R.topics))},
       {name: "math_lab_visits.csv", text: csvText([[first].concat(nc, ["Course", "Instructor", "Section", "Date", "Day", "Start", "End", "Minutes", "Tutor number", "Stamp", "Counts toward"])].concat(R.visits))},
       {name: "READ-ME.txt", text: [
@@ -6344,6 +6459,8 @@ const TS = (() => {
         "  Math Lab hours: stamped visits whose stamp matches the tutor lines, each visit once, overlaps once, at most 2 hours a day. Hours before Exam N use the Math Lab Tutoring Hours due dates in the Spring 2027 shells: Exam 1 to Feb 14, Exam 2 Feb 15 to Mar 21, Exam 3 Mar 22 to Apr 18, final exam Apr 19 to May 2.",
         "  Exam percents come from the gradebooks (Exam 1, Exam 2, Exam 3, Final Exam), when a gradebook was added.",
         "weekly_work.csv: one row per work receipt (each receipt once). Working minutes count only time the student was working or a lesson video was playing. Open minutes are the time the website was open. Fast answers: answers sent less than 5 seconds after the problem appeared.",
+        "stamped_weeks.csv: one row per student and week, from the newest work receipt a tutor stamped on each of the student's devices (added up). Only stamped receipts count for grades. Weeks follow the Spring 2027 shells (Week 1 starts Mon, Jan 11; spring break has no week).",
+        "  weekly_work.csv also says for each receipt whether a tutor stamped it (Tutor stamp) and which device made it (Device).",
         "topics.csv: one row per topic line on each receipt (the receipt shows the two biggest topics; the rest are in Other work).",
         "math_lab_visits.csv: one row per stamped Math Lab visit (each visit once). Stamp: matches, does not match, tutor not in the tutor lines, or not checked (no tutor lines added).",
         "",
@@ -6556,6 +6673,7 @@ const TS = (() => {
     if (id === "dtfiles") { dtFiles(e.target.files); return; }
     if (id === "dtnames") { DT.names = e.target.checked; dtShow(); const s = $("#dtnames"); if (s) s.focus(); return; }
     if (id === "rdcol") { RD.col = (RD.book ? RD.book.cols : []).find(c => c.i === +e.target.value) || null; rdShow(); const s = $("#rdcol"); if (s) s.focus(); }
+    if (id === "rdwk") { const c = RD.last && RD.last.col; if (c) RD.wk[c.i] = Math.max(0, Math.min(16, Math.round(+e.target.value || 0))); rdShow(); const s = $("#rdwk"); if (s) s.focus(); return; }
     if (id === "rdfrom" || id === "rdto") { const c = RD.last && RD.last.col; if (c) { const w = rdWin(c); w[id === "rdfrom" ? 0 : 1] = e.target.value || w[id === "rdfrom" ? 0 : 1]; RD.win[c.i] = w; } rdShow(); const s = $("#" + id); if (s) s.focus(); }
     if (id === "rdm" || id === "rdt") { const r = rdRule(); r[id === "rdm" ? "m" : "t"] = Math.max(0, +e.target.value || 0); store.set("rd.rule", r); rdShow(); const s = $("#" + id); if (s) s.focus(); }
     if (id === "rdonly" || id === "rdzero") { RD[id === "rdonly" ? "only" : "zero"] = e.target.checked; rdShow(); const s = $("#" + id); if (s) s.focus(); }
@@ -6574,7 +6692,7 @@ const TS = (() => {
   }
   const api = {viewVisit, viewTcode, viewTkeys, viewReader, viewData, pageView, vState, q: qShow, firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
   /* Local testing only, like ?selftest=1: the test rig (p1.js) opens the page with ?p1test=1 to reach the counters. */
-  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {RD, DT, dtCompute, zipStore, crc32, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, idLetter, tutorIdOK, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
+  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {checkSeen, seenRec, seenStamp, mySeen, seenKept, weekLines, devCode, nameFits, WEEK_MON, receiptBody, RD, DT, dtCompute, zipStore, crc32, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, idLetter, tutorIdOK, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
   return api;
 })();
 /* ===================================================================== boot */
