@@ -1021,6 +1021,29 @@ input.tno{max-width:7em}.tidcode{display:inline-block;font-size:2rem;letter-spac
 /* Dec 18: the receipt a tutor stamped */
 .wrseen{display:grid;gap:6px}
 .wrseen p{margin:0}
+/* Dec 18: the receipt as a card */
+.rcard{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.rcard p{margin:0}
+.rcard-top{background:var(--accent);color:var(--accent-ink);padding:12px 16px 14px;display:grid;gap:2px}
+.rcard-kick{font-size:1rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.rcard-name{font:700 1.45rem/1.25 var(--head)}
+.rcard-sub{font-size:1rem}
+.rcard-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px 4px}
+.rcard-stats div{background:var(--paper);border-radius:10px;padding:8px 10px;display:grid;align-content:start}
+.rcard-stats span{font-size:1rem;color:var(--ink2)}
+.rcard-stats b{font:700 1.3rem/1.2 var(--head)}
+.rcard-stats small{font:400 1rem var(--body);color:var(--ink2)}
+.rcard .rcard-h{margin:12px 16px 4px;font-weight:700;color:var(--ink2);font-size:1rem}
+.rcard-wk{width:calc(100% - 32px);margin:0 16px;border-collapse:collapse;font-size:1rem}
+.rcard-wk th,.rcard-wk td{padding:4px 8px 4px 0;text-align:left;font-weight:400;vertical-align:middle;white-space:nowrap}
+.rcard-wk tr:first-child th{color:var(--ink2)}
+.rcard-wk td:first-of-type{width:55%}
+.rcard-track{display:inline-block;width:5.5em;height:10px;background:var(--line2);border-radius:5px;vertical-align:middle;margin-right:8px;overflow:hidden}
+.rcard-bar{display:block;height:100%;background:var(--accent);border-radius:5px}
+.rcard-list{margin:0 16px;padding-left:1.2em}
+.rcard-list li{margin:2px 0}
+.rcard .rcard-foot{margin:12px 16px 14px;color:var(--ink2);font-size:1rem}
+#wrcard:empty{display:none}
 </style>
 
 <div id="bar" class="topbar"></div>
@@ -5420,19 +5443,20 @@ const TS = (() => {
     const own = rows.length > 3 ? rows.slice(0, 2) : rows, rest = rows.length > 3 ? rows.slice(2) : [];
     own.sort((p, q) => (p.exam - q.exam) || (p.review - q.review) || p.num - q.num);
     const line = (label, x) => `${label}: ${x.t} tried, ${x.r} right, ${mins(x.a)} min`;
-    const m = mins(T.secs), L = ["CAU MATH WORK RECEIPT", "Class: " + S.index[S.course].code, "Name: " + name].concat(instrLine() ? [instrLine()] : []).concat(["Dates: " + T.range.label, "Made: " + tLabel(new Date()),
+    const m = mins(T.secs), L = ["CAU MATH WORK RECEIPT", "Class: " + S.index[S.course].code, "Name: " + name].concat(instrLine() ? [instrLine()] : []).concat(["Dates: " + T.range.label, "Made: " + tLabel(new Date()), "",
       "Working time: " + m + (m === 1 ? " minute" : " minutes"), `Problems tried: ${T.t}. Right: ${T.r}. Right on the first try: ${T.f}.`]);
     own.forEach(x => L.push(line(x.label, x)));
     if (rest.length) L.push(line("Other work (" + rest.length + " more)", {t: rest.reduce((n, x) => n + x.t, 0), r: rest.reduce((n, x) => n + x.r, 0), a: rest.reduce((n, x) => n + x.a, 0)}));
     L.push(`Sections opened: ${T.ns}. Videos opened: ${T.v}. Hints: ${T.h}.`);
     const big = T.sits.filter(x => x.w >= 60), shown = big.length > SIT_LINES ? big.slice().sort((x, y) => y.w - x.w).slice(0, SIT_LINES).sort((x, y) => x.s - y.s) : big;
     const left = T.sits.filter(x => !shown.includes(x));
+    L.push("");   // Dec 18: blank lines group the receipt (the check code ignores them)
     shown.forEach(x => L.push(sitLine(x)));
     if (left.length) L.push(`Other sittings (${left.length} more): open ${mins(left.reduce((n, x) => n + x.o, 0))} min, working ${mins(left.reduce((n, x) => n + x.w, 0))} min`);
     L.push(`Working by kind: practice ${mins(T.K.p)} min, videos ${mins(T.K.v)} min, lesson ${mins(T.K.l)} min, labs ${mins(T.K.b)} min, practice exams ${mins(T.K.x)} min`);
     L.push(`Fast answers: ${T.q}. Longest run of wrong answers: ${T.w}.`);
-    if (full) { L.push(...weekLines(T)); L.push("Device: " + devCode()); }
-    return L.concat(visitLines(name));   // Dec 17 13:11: every Math Lab visit stamped on this device under this name
+    if (full) { L.push("", ...weekLines(T)); L.push("Device: " + devCode()); }
+    const vl = visitLines(name); return vl.length ? L.concat([""], vl) : L;   // Dec 17 13:11: every Math Lab visit stamped on this device under this name
   }
   /* The check code: SHA-256 of the app salt, a line break, and the receipt text (see canon), cut to 9 characters. */
   const WR_SALT = "CAU-MATH-WORK-RECEIPT/v1/9f2c7d41a6";
@@ -5471,7 +5495,7 @@ const TS = (() => {
     let s = ""; for (let i = 0; i < 9; i++) { s = SC_ALPHA[n % 31] + s; n = Math.floor(n / 31); }
     return s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6);
   }
-  function receiptText(T, name) { const L = receiptBody(T, name); return L.join("\n") + "\nCheck code: " + wrCode(L.join("\n")); }
+  function receiptText(T, name) { const L = receiptBody(T, name); return L.join("\n") + "\n\nCheck code: " + wrCode(L.join("\n")); }
   function code9(str) {   // 9 characters from the SHA-256 of a text, the same way as wrCode
     const h = sha256(utf8(str));
     let n = 0; for (let i = 0; i < 6; i++) n = n * 256 + h[i];
@@ -5657,7 +5681,7 @@ const TS = (() => {
     // Dec 18: the work receipt, everything kept on this device, stamped by the same tutor
     const T = tally("all"), body = receiptBody(T, name, true).join("\n"), code = wrCode(body), at = new Date();
     const sst = seenStamp(key, seenRec(S.index[S.course].code, name, code, isoOf(at), hmVal(at), id.no)); key = "";
-    keepSeen({n: nameKey(name), text: body + "\nCheck code: " + code + "\n" + seenLine(id.no, at, sst), ms: at.getTime(), no: id.no, a: T.range.a, b: T.range.b});
+    keepSeen({n: nameKey(name), text: body + "\n\nCheck code: " + code + "\n" + seenLine(id.no, at, sst), ms: at.getTime(), no: id.no, a: T.range.a, b: T.range.b});
     S.wrRange = "seen"; S.visitStamp = {no: id.no, a: A, b: B}; render();
   }
   /* The tutor side: setting up the password and the tutor ID once, and a page that says how to stamp a visit, with a
@@ -5827,9 +5851,100 @@ const TS = (() => {
     fillReceipt(); const ta = $("#wrtext"); if (!ta || !ta.value) return;
     const T = tally(wrKind()), code = S.index[S.course].code, nm = wrName();
     savePdf(code.replace(/\s+/g, "-") + "-work-receipt-" + (T.range.b || isoOf(new Date())) + "-" + fileSafe(nm) + ".pdf",
-      pdfOf(code + " work receipt", ta.value.split("\n"), ta.value, "Check code " + ((/Check code: (\S+)/.exec(ta.value) || [])[1] || "")), "#wrmsg", "\u2713 Saved as a PDF. In Canvas, open Student Website Work Receipt, tap Start Assignment, then File Upload, and pick this file.");
+      pdfCard(ta.value, code + " work receipt"), "#wrmsg", "\u2713 Saved as a PDF. In Canvas, open Student Website Work Receipt, tap Start Assignment, then File Upload, and pick this file.");
   }
 
+  /* ------------------------------------------------------------------ Dec 18 (his ask at 11:27, his go at 11:34): the receipt is
+     easier to read. The receipt page shows it as a card (name, the three numbers that matter, each week, the biggest topics,
+     the Math Lab visits), and the PDF is drawn the same way. Both are made from the receipt text itself, so they always say
+     what the text says. The text that gets pasted keeps every line; blank lines only group them (the check code ignores
+     spaces and line breaks, so old receipts and the receipt reader are not touched). */
+  const hmin = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min";
+  function cardParts(text) {   // what the card and the PDF show, from the receipt text
+    const r = parseReceipts(text)[0]; if (!r) return null;
+    const vis = visitsOf(r), labMin = vis.reduce((n, v) => n + (+v.min || 0), 0);
+    const weeks = Object.keys(r.weeks || {}).sort().map(k => Object.assign({k, d: new Date(k + "T12:00:00")}, r.weeks[k]));
+    return {r, vis, labMin, weeks, top: r.rows.filter(x => !/^Other work/.test(x.label)).slice(0, 3)};
+  }
+  function receiptCard(text) {
+    const P = cardParts(text); if (!P) return "";
+    const r = P.r, max = Math.max(1, ...P.weeks.map(w => w.min));
+    const wk = P.weeks.length ? `<p class="rcard-h">Each week</p><table class="rcard-wk"><tr><th scope="col">Week of</th><th scope="col">Working</th><th scope="col">Right</th></tr>${
+      P.weeks.map(w => `<tr><th scope="row">${esc(dLabel(w.d))}</th><td><span class="rcard-track"><span class="rcard-bar" style="width:${Math.max(3, Math.round(100 * w.min / max))}%"></span></span><span class="rcard-n">${esc(hmin(w.min))}</span></td><td>${w.r} of ${w.t}</td></tr>`).join("")}</table>` : "";
+    const tp = P.top.length ? `<p class="rcard-h">Most work</p><ul class="rcard-list">${P.top.map(x => `<li><b>${esc(x.label)}</b>: ${x.r} of ${x.t} right, ${esc(hmin(x.min))}</li>`).join("")}</ul>` : "";
+    const lab = P.vis.length ? `<p class="rcard-h">Math Lab visits</p><ul class="rcard-list">${P.vis.map(v => `<li>${esc(v.when.replace(/ \(\d+ minutes?\)$/, ""))}, tutor ${esc(v.no)}</li>`).join("")}</ul>` : "";
+    return `<div class="rcard" aria-label="Your receipt, made easy to read">
+      <div class="rcard-top"><p class="rcard-kick">CAU Math work receipt</p><p class="rcard-name">${esc(r.name)}</p>
+        <p class="rcard-sub">${esc(r.cls)}${r.instr ? " &middot; " + esc(r.instr) : ""}</p><p class="rcard-sub">${esc(r.dates)}</p></div>
+      <div class="rcard-stats"><div><span>Working</span><b>${esc(hmin(r.min))}</b></div><div><span>Right</span><b>${r.r} <small>of ${r.t}</small></b></div>
+        <div><span>Math Lab</span><b>${P.vis.length ? esc(hmin(P.labMin)) : "None yet"}</b></div></div>
+      ${wk}${tp}${lab}
+      <p class="rcard-foot">Check code ${esc(r.code || "none")}${r.dev ? " &middot; Device " + esc(r.dev) : ""}</p></div>`;
+  }
+  /* The PDF, drawn like the card: a colored band with the name, the tutor stamp, three numbers, each week with a bar, the
+     biggest topics and the Math Lab visits, then every line of the receipt. The exact text rides in the PDF's document
+     information (the same way as before), so the receipt reader reads it back letter for letter. */
+  function pdfCard(text, title) {
+    const P = cardParts(text), r = P ? P.r : {name: "", cls: "", instr: "", dates: "", code: "", rows: [], seen: null};
+    const W = 612, H = 792, X = 54, R = 558;
+    const asc = s => { let t = String(s == null ? "" : s); try { t = t.normalize("NFKD"); } catch (e) {} return t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/[^\x20-\x7e]/g, ""); };
+    const pe = s => asc(s).replace(/([\\()])/g, "\\$1");
+    const tx = (x, y, size, s, bold, rgb) => (rgb ? rgb + " rg " : "") + "BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + x.toFixed(1) + " " + y.toFixed(1) + " Td (" + pe(s) + ") Tj ET\n";
+    const box = (x, y, w, h, rgb) => rgb + " rg " + x.toFixed(1) + " " + y.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1) + " re f\n";
+    const INK = "0.09 0.13 0.17", GRAY = "0.30 0.33 0.38", MAROON = "0.620 0.106 0.196";
+    const pages = []; let st = "", y = 0;
+    const page = () => { if (st) pages.push(st); st = ""; y = H - 60; };
+    const need = h => { if (y - h < 64) page(); };
+    // page 1: the card
+    page();
+    st += box(0, 700, W, 92, MAROON);
+    st += tx(X, 766, 10, "CAU MATH WORK RECEIPT", true, "1 1 1") + tx(X, 738, 22, r.name || "Work receipt", true, "1 1 1");
+    st += tx(X, 716, 12, [r.cls, r.instr, r.dates].filter(Boolean).join("   |   "), false, "1 1 1");
+    y = 690;
+    if (r.seen) { st += box(X, y - 34, R - X, 34, "0.90 0.95 0.90") + tx(X + 12, y - 22, 11.5, "Stamped by tutor " + r.seen.no + " at the Math Lab: " + ((/Seen by tutor \d{2} at the Math Lab: (.*?), stamp/.exec(text) || [])[1] || ""), true, "0.12 0.37 0.15"); }
+    else { st += box(X, y - 34, R - X, 34, "0.98 0.94 0.88") + tx(X + 12, y - 22, 11.5, "Not stamped by a tutor. Only receipts a tutor stamps at the Math Lab count.", true, "0.54 0.29 0"); }
+    y -= 50;
+    if (P) {
+      const tw = (R - X - 24) / 3, tiles = [["Working", hmin(r.min)], ["Right", r.r + " of " + r.t], ["Math Lab", P.vis.length ? hmin(P.labMin) : "None yet"]];
+      tiles.forEach(([l, v], i) => { const x0 = X + i * (tw + 12); st += box(x0, y - 58, tw, 58, "0.95 0.95 0.94") + tx(x0 + 12, y - 20, 10, l, false, GRAY) + tx(x0 + 12, y - 44, 20, v, true, INK); });
+      y -= 82;
+      if (P.weeks.length) {
+        const max = Math.max(1, ...P.weeks.map(w => w.min));
+        st += tx(X, y, 12, "Each week", true, INK); y -= 18;
+        st += tx(X, y, 9.5, "Week of", false, GRAY) + tx(160, y, 9.5, "Working", false, GRAY) + tx(410, y, 9.5, "Tried", false, GRAY) + tx(480, y, 9.5, "Right", false, GRAY); y -= 16;
+        P.weeks.forEach(w => { need(16); st += tx(X, y, 10.5, dLabel(w.d, true), false, INK) + box(160, y - 1, Math.max(1, 170 * w.min / max), 9, MAROON) + tx(338, y, 10.5, hmin(w.min), false, INK) + tx(410, y, 10.5, String(w.t), false, INK) + tx(480, y, 10.5, String(w.r), false, INK); y -= 16; });
+        y -= 10;
+      }
+      if (P.top.length) { need(40); st += tx(X, y, 12, "Most work", true, INK); y -= 17; P.top.forEach(x => { need(15); st += tx(X, y, 10.5, x.label + ": " + x.r + " of " + x.t + " right, " + hmin(x.min), false, INK); y -= 15; }); y -= 10; }
+      if (P.vis.length) { need(40); st += tx(X, y, 12, "Math Lab visits", true, INK); y -= 17; P.vis.forEach(v => { need(15); st += tx(X, y, 10.5, v.when + ", tutor " + v.no, false, INK); y -= 15; }); y -= 10; }
+    }
+    // then every line of the receipt, small
+    need(40); st += tx(X, y, 12, "The receipt (the receipt reader checks these lines)", true, INK); y -= 16;
+    String(text).split("\n").forEach(l => {
+      let s = asc(l); if (!s) { y -= 5; return; }
+      while (s.length) { let k = s.length > 110 ? s.lastIndexOf(" ", 110) : s.length; if (k < 30) k = Math.min(110, s.length); need(11.5); st += tx(X, y, 8.5, s.slice(0, k), false, GRAY); y -= 11.5; s = s.slice(k).replace(/^ /, ""); }
+    });
+    pages.push(st);
+    // the objects: 1 catalog, 2 pages, 3 font, 4 info, 5 bold font, then a page and its content for each page
+    const hex = Array.from(new TextEncoder().encode(text)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const objs = ["<< /Type /Catalog /Pages 2 0 R >>", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+      "<< /Title (" + pe(title) + ") /Producer (CAU Math Student Website) /CAUReceipt <" + hex + "> >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"], kids = [];
+    pages.forEach((body, pi) => {
+      const mark = "q 0.93 g BT /F1 26 Tf 0.8660 0.5 -0.5 0.8660 110 250 Tm (CAU MATH STUDENT WEBSITE) Tj ET Q\n" + (r.code ? "q 0.93 g BT /F1 20 Tf 0.8660 0.5 -0.5 0.8660 150 190 Tm (" + pe("Check code " + r.code) + ") Tj ET Q\n" : "");
+      const foot = tx(X, 40, 9, "Made by the CAU Math Student Website. " + (r.code ? "Check code " + r.code + ". " : "") + "Instructors check it with the receipt reader.", false, "0.35 0.35 0.35") + (pages.length > 1 ? tx(500, 40, 9, "Page " + (pi + 1) + " of " + pages.length, false, "0.35 0.35 0.35") : "");
+      const s = mark + body + foot, pn = objs.length + 1; kids.push(pn + " 0 R");
+      objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 3 0 R /F2 5 0 R >> >> /Contents " + (pn + 1) + " 0 R >>");
+      objs.push("<< /Length " + s.length + " >>\nstream\n" + s + "endstream");
+    });
+    objs[1] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pages.length + " >>";
+    let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"; const at = [];
+    objs.forEach((o, i) => { at.push(out.length); out += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });
+    const xref = out.length;
+    out += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + at.map(n => String(n).padStart(10, "0") + " 00000 n \n").join("");
+    out += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R /Info 4 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
+    const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    return bytes;
+  }
   function wrName() { return String(store.get("wr.name", "") || "").replace(/\s+/g, " ").trim().slice(0, 60); }
   function wrKind() { if (S.wrRange === "seen" && !mySeen(wrName())) S.wrRange = null; return S.wrRange || (S.wrRange = mySeen(wrName()) ? "seen" : (!STORE_OK || !HAD_HISTORY) ? "visit" : "week"); }
   const WR_KINDS = [["visit", "This visit"], ["today", "Today"], ["week", "This week (Mon to Sun)"], ["last", "Last week"]];
@@ -5859,15 +5974,16 @@ const TS = (() => {
     }
     if (!name) { out.innerHTML = `<div class="wrbox none"><p><b>Type your name in the box above.</b></p><p>Your receipt will show up here.</p></div>`; return; }
     if (!seenR && !instrLine()) { out.innerHTML = `<div class="wrbox none"><p><b>Pick your instructor in the box above.</b></p><p>Your receipt will show up here.</p></div>`; return; }
-    if (!$("#wrtext")) out.innerHTML = `<div class="wrbox"><div class="wrseen" id="wrseen"></div><button class="btn big primary wrcopy" data-act="wr-copy">Copy my receipt</button>
+    if (!$("#wrtext")) out.innerHTML = `<div class="wrbox"><div class="wrseen" id="wrseen"></div><div id="wrcard"></div><button class="btn big primary wrcopy" data-act="wr-copy">Copy my receipt</button>
       <p class="wrpaste">Paste it in Canvas: <b>Student Website Work Receipt</b> for this week.</p>
       <button class="linkish wrpdf" data-act="wr-pdf">Or download it as a PDF, and upload the file in Canvas.</button>
       <p class="wrmsg" id="wrmsg" role="status" aria-live="polite"></p>
-      <label for="wrtext">Your receipt</label><textarea id="wrtext" readonly spellcheck="false"></textarea></div>`;
+      <label for="wrtext">The receipt text (this is what gets pasted)</label><textarea id="wrtext" readonly spellcheck="false"></textarea></div>`;
     const ta = $("#wrtext"), text = seenR ? seenR.text : receiptText(T, name), sm = $("#wrseen");
     if (sm) sm.innerHTML = seenR ? `<p class="wrmsg ok">&#10003; Stamped by tutor ${esc(seenR.no)} at the Math Lab, ${esc(tLabel(new Date(seenR.ms)))}.</p><p>It covers all of your weeks so far. This is the receipt to turn in.</p>`
       : `<p class="wrwarn"><b>Not stamped by a tutor.</b> Only receipts a tutor stamps at the Math Lab count. At the end of each Math Lab visit, your tutor stamps your receipt. The stamp covers all of your weeks so far.</p>`;
     ta.value = text; ta.rows = text.split("\n").length + 1;
+    { const cd = $("#wrcard"); if (cd && cd.dataset.t !== text) { cd.innerHTML = receiptCard(text); cd.dataset.t = text; } }
     try { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 4) + "px"; } catch (e) {}
   }
   async function copyReceipt() {   // never fails without saying so
@@ -6692,7 +6808,7 @@ const TS = (() => {
   }
   const api = {viewVisit, viewTcode, viewTkeys, viewReader, viewData, pageView, vState, q: qShow, firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
   /* Local testing only, like ?selftest=1: the test rig (p1.js) opens the page with ?p1test=1 to reach the counters. */
-  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {checkSeen, seenRec, seenStamp, mySeen, seenKept, weekLines, devCode, nameFits, WEEK_MON, receiptBody, RD, DT, dtCompute, zipStore, crc32, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, idLetter, tutorIdOK, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
+  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {receiptCard, pdfCard, cardParts, checkSeen, seenRec, seenStamp, mySeen, seenKept, weekLines, devCode, nameFits, WEEK_MON, receiptBody, RD, DT, dtCompute, zipStore, crc32, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, idLetter, tutorIdOK, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
   return api;
 })();
 /* ===================================================================== boot */
