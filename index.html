@@ -1015,6 +1015,9 @@ input.tno{max-width:7em}.tidcode{display:inline-block;font-size:2rem;letter-spac
 .vslist li{margin:2px 0}
 #vsalltext{display:block;width:100%;max-width:100%;font:1rem/1.5 var(--ui);color:var(--ink);background:var(--pg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
 #vstext{display:block;width:100%;max-width:100%;font:1rem/1.5 var(--ui);color:var(--ink);background:var(--pg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
+/* Dec 18: the student checks in at the Math Lab */
+.vsin p,.vsnote{margin:0}
+.vsin{margin:0 0 14px}
 </style>
 
 <div id="bar" class="topbar"></div>
@@ -4361,7 +4364,7 @@ const TS = (() => {
          <button class="bigact wrhome" data-act="go-rcheck"><b>Check a work receipt</b><span>Paste a student's receipt. The site tells you if it matches its check code.</span></button>
          <button class="bigact wrhome" data-act="go-reader"><b>Read a class of receipts</b><span>For instructors: a whole class from Canvas at once.</span></button>`
       : `<button class="bigact wrhome" data-act="go-receipt"><b>My work receipt</b><span>Done for now? Get your work receipt.</span></button>
-         <button class="bigact wrhome" data-act="go-visit"><b>Math Lab visit</b><span>At the end of a visit, your tutor stamps it here.</span></button>`;
+         <button class="bigact wrhome" data-act="go-visit"><b>Math Lab visit</b><span>Check in when you get there. Your tutor stamps it before you leave.</span></button>`;
   }
   function shareBox() {   // on "Share my screen with a tutor": the code of the screen this person just came from
     const code = S.lastCode;
@@ -5481,7 +5484,8 @@ const TS = (() => {
      His choice at 14:17: everything happens on the student's device. Each tutor has a tutor number from the Math Lab
      coordinator and picks a password (10 or more letters and numbers). The website turns the number and the password into
      a "tutor line" (12 letters, made with PBKDF2) and a tutor ID: the number and one check letter made from the line
-     (07K). At the end of a visit the tutor types the tutor ID, the password and the start time on the student's device;
+     (07K). At the end of a visit the tutor types the tutor ID and the password on the student's device (Dec 18: the start
+     time comes from the student's check-in, and the tutor checks it);
      the check letter catches a mistyped password on the spot. The stamp is made from the tutor line and the visit, and the
      password and line are forgotten at once. Only someone with the tutor lines can check a stamp (the receipt reader). */
   const VS_SALT = "CAU-MATH-LAB-VISIT/v4/e61d09", TUTOR_SALT = "CAU-MATH-LAB-TUTOR/v2/91f4ac", PW_ROUNDS = 300000;
@@ -5532,26 +5536,56 @@ const TS = (() => {
       <p class="wrpaste">They are on your work receipt. Turn in your work receipt in Canvas every week, as usual.</p>
       <button class="btn big wrcopy" data-act="go-receipt">Go to my work receipt</button></div>`;
   }
+  /* Dec 18 (his ask at 10:42, his go at 10:46): the student checks in when they get to the Math Lab, so at the end the
+     tutor only checks the start time and types the tutor ID and password. The check-in time is kept on this device for
+     this class (ml.vs.in.<course>) and fills in the start time. It counts only on the same day and for 3 hours. The
+     tutor can change it, and it is cleared after a stamp. The stamp and the receipt lines are the same as before. */
+  const VS_IN_HOURS = 3;
+  function checkIn() {   // {ms, t: "HH:MM"} or null
+    const c = store.get("vs.in." + S.course, null), now = Date.now();
+    if (!c || typeof c !== "object" || typeof c.ms !== "number") return null;
+    if (c.ms > now + 5 * 60000 || now - c.ms > VS_IN_HOURS * 3600000 || isoOf(new Date(c.ms)) !== isoOf(new Date(now))) return null;
+    return {ms: c.ms, t: hmVal(new Date(c.ms))};
+  }
+  function setCheckIn(on) { store.set("vs.in." + S.course, on ? {ms: Date.now()} : null); }
+  function inBox() {
+    const c = checkIn();
+    return c ? `<div class="wrbox vsin vsinon"><p class="wrmsg ok">&#10003; You checked in at ${esc(clock(new Date(c.ms)))}.</p>
+        <p>Before you leave, open this page again, check your name, and hand your phone or laptop to your tutor.</p>
+        <p><button class="linkish" data-act="vs-in">Wrong time? Check in again now.</button></p>
+        <p><button class="linkish" data-act="vs-out">Not at the Math Lab? Cancel my check-in.</button></p></div>`
+      : `<div class="wrbox vsin"><p class="wrlab">Just got to the Math Lab?</p>
+        <button class="btn big primary" data-act="vs-in">I'm here: start my visit</button>
+        <p class="wrpaste">Your phone or laptop remembers the time. Your tutor checks it when they stamp your visit.</p></div>`;
+  }
+  function vsTick() {   // the end time shows the time now, until the tutor changes it
+    const b = $("#vsb"); if (!b || b.dataset.t === "1" || document.activeElement === b) return;
+    const v = hmVal(new Date()); if (b.value !== v) b.value = v;
+  }
+  setInterval(() => { try { if (S.view === "visit") vsTick(); } catch (e) {} }, 20000);
+  document.addEventListener("visibilitychange", () => { try { if (!document.hidden && S.view === "visit") vsTick(); } catch (e) {} });
   function viewVisit() {
-    const V = S.visitStamp, now = new Date();
+    const V = S.visitStamp, now = new Date(), c = checkIn();
     const tutorPart = V ? `<div class="wrbox vsok"><p class="wrmsg ok">&#10003; Stamped by tutor ${esc(V.no)}: ${esc(clock(new Date(V.a)))} to ${esc(clock(new Date(V.b)))}.</p>
         <p>It is on your work receipt now.</p><button class="linkish" data-act="vs-again">Stamp another visit</button></div>`
       : `<div class="wrbox vstutor"><p class="wrlab">For the tutor</p>
         <div class="vstimes"><div class="wrfield"><label for="vsid">Tutor ID</label>
           <input class="search tno" id="vsid" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="07K"></div>
           <div class="wrfield"><label for="vspw">Tutor password</label><input class="search" id="vspw" type="password" maxlength="80" autocomplete="off"></div></div>
-        <div class="vstimes"><div class="wrfield"><label for="vsa">The visit started at</label><input class="search" id="vsa" type="time" value=""></div>
+        <div class="vstimes"><div class="wrfield"><label for="vsa">The visit started at</label><input class="search" id="vsa" type="time" value="${c ? c.t : ""}"></div>
           <div class="wrfield"><label for="vsb">The visit ended at</label><input class="search" id="vsb" type="time" value="${hmVal(now)}"></div></div>
+        <p class="wrpaste vsnote">${c ? "The start time is when the student checked in. Change it if it is wrong." : "The student did not check in. Type the time the visit started."}</p>
         <button class="btn big primary" data-act="vs-stamp">Stamp this visit</button>
         <p class="wrmsg" id="vsmsg" role="status" aria-live="polite"></p></div>`;
     return `<section class="page wrpage vspage"><h1>Math Lab visit</h1>
-      <p class="lede">At the end of your visit, type your name, then hand your phone or laptop to your tutor. They stamp your visit right here. It goes on your work receipt by itself.</p>
+      <p class="lede">When you get to the Math Lab, tap <b>I'm here</b>. Before you leave, type your name, then hand your phone or laptop to your tutor. They stamp your visit right here. It goes on your work receipt by itself.</p>
+      ${V ? "" : inBox()}
       <div class="wrfield"><label for="wrname">Your name, the way it is in Canvas</label>
         <input class="search" id="wrname" type="text" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="First and last name"></div>
       ${secField()}
       ${tutorPart}
       <div id="vsallwrap">${allBox()}</div>
-      <p class="small muted">Use your own phone or laptop, and make your work receipt on the same one with the same name. Your hours come from the times your tutor typed. Nothing is sent to anyone.</p></section>`;
+      <p class="small muted">Use your own phone or laptop, and make your work receipt on the same one with the same name. Your hours come from the start and end times your tutor stamps. Nothing is sent to anyone.</p></section>`;
   }
   function fillVisit() {
     const nameEl = $("#wrname"); if (nameEl && document.activeElement !== nameEl) nameEl.value = wrName();
@@ -5563,15 +5597,17 @@ const TS = (() => {
     const name = normName(wrName());
     if (!/\S+ \S+/.test(name)) { say("First type your first and last name at the top, the way it is in Canvas."); const f = $("#wrname"); if (f) f.focus(); return; }
     const id = tutorIdOK(($("#vsid") || {}).value), pwEl = $("#vspw"), pw = pwEl ? pwEl.value : "";
+    vsTick();
     const a = hm(($("#vsa") || {}).value), b = hm(($("#vsb") || {}).value), now = new Date();
     if (!id) { say("Type the tutor ID: the tutor number and a letter, like 07K."); const f = $("#vsid"); if (f) f.focus(); return; }
     if (!pw) { say("Type the tutor password."); if (pwEl) pwEl.focus(); return; }
-    if (a == null || b == null) { say("Type the time the visit started and the time it ended."); return; }
+    if (a == null) { say("Type the time the visit started."); const f = $("#vsa"); if (f) f.focus(); return; }
+    if (b == null) { say("Type the time the visit ended."); const f = $("#vsb"); if (f) f.focus(); return; }
     const base = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), A = base + a * 60000, B = base + b * 60000;
     if (B <= A) { say("The visit must end after it starts."); return; }
     if (B > now.getTime() + 10 * 60000) { say("The end time is later than now. A visit is stamped when it ends."); return; }
     if (B < now.getTime() - 15 * 60000) { say("A visit is stamped when it ends. The end time must be within 15 minutes of now."); return; }
-    if (B - A > 2 * 3600000) { say("A Math Lab visit counts up to 2 hours a day. Check the times."); return; }
+    if (B - A > 2 * 3600000) { say("A Math Lab visit counts up to 2 hours a day. Change the start time so the visit is 2 hours or less."); const f = $("#vsa"); if (f) f.focus(); return; }
     const iso = isoOf(now), aS = hmVal(new Date(A)), bS = hmVal(new Date(B));
     const before = myVisits(name).filter(v => v.iso === iso && !(v.a === aS && v.b === bS))
       .reduce((n, v) => { const x = vAt(v.iso, v.a).getTime(), y = vAt(v.iso, v.b).getTime(); return n + (Math.min(y, B) <= Math.max(x, A) ? y - x : 0); }, 0);   // earlier visits today that do not overlap this one
@@ -5582,7 +5618,7 @@ const TS = (() => {
     S.stamping = false; if (pwEl) pwEl.value = "";   // the password is never kept
     if (idLetter(key) !== id.L) { say("That password does not match tutor ID " + id.no + id.L + ". Check the ID, then type the password again."); if (pwEl) pwEl.focus(); return; }
     const st = vsStamp(key, visitRec(S.index[S.course].code, name, iso, aS, bS, id.no)); key = "";
-    keepVisit({iso, a: aS, b: bS, no: id.no, st, n: nameKey(name)});
+    keepVisit({iso, a: aS, b: bS, no: id.no, st, n: nameKey(name)}); setCheckIn(false);
     S.visitStamp = {no: id.no, a: A, b: B}; render();
   }
   /* The tutor side: setting up the password and the tutor ID once, and a page that says how to stamp a visit, with a
@@ -5591,9 +5627,9 @@ const TS = (() => {
   function viewTcode() {
     return `<section class="page rcpage"><p class="ptag">Tutor tools</p><h1>Stamp a Math Lab visit</h1>
       <p class="lede">At the end of a visit, take the student's phone or laptop. You stamp the visit right there. You do not need your own phone.</p>
-      <ol class="rdsteps"><li>The student opens <b>Menu</b>, then <b>Math Lab visit</b>, and types their name.</li>
-        <li>You type your <b>tutor ID</b> (like 07K), your <b>tutor password</b>, and the time the visit started.</li>
-        <li>Tap <b>Stamp this visit</b>. The visit goes on the student's work receipt. A visit counts up to 2 hours a day.</li></ol>
+      <ol class="rdsteps"><li>When the student gets to the Math Lab, they open <b>Menu</b>, then <b>Math Lab visit</b>, and tap <b>I'm here</b>.</li>
+        <li>At the end, the student types their name and hands you their phone or laptop. Check the start time: it is the student's check-in. Change it if it is wrong. If the student forgot to check in, type the time they came in.</li>
+        <li>Type your <b>tutor ID</b> (like 07K) and your <b>tutor password</b>. Tap <b>Stamp this visit</b>. The visit goes on the student's work receipt. A visit counts up to 2 hours a day.</li></ol>
       <p class="small muted">If the phone asks to save your password, tap Never or Not now. The website never keeps or sends your password.</p>
       <div class="wrbox"><p class="wrlab">Check your tutor ID and password</p>
         <div class="vstimes"><div class="wrfield"><label for="tid">Tutor ID</label><input class="search tno" id="tid" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="07K"></div>
@@ -5747,7 +5783,7 @@ const TS = (() => {
         WR_KINDS.map(([k, l]) => `<button class="chip" data-act="wr-range" data-v="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div></div>
       <div id="wrout"></div>
       <p class="small muted">What this website counts: when you worked, your working minutes, the problems you tried and got right, and how fast you answered. Time counts only while you are working or a lesson video is playing. It stays on this device. Nothing is sent to anyone. Your instructor sees it only when you turn in your receipt in Canvas. Your stamped Math Lab visits are on it too.</p>
-      <p><button class="linkish" data-act="go-visit">At the Math Lab? Get your visit stamped.</button></p>
+      <p><button class="linkish" data-act="go-visit">At the Math Lab? Check in, and get your visit stamped.</button></p>
       <div class="wrbox none wrdone" id="wrdone">${doneBox(false)}</div></section>`;
   }
   function fillReceipt() {
@@ -6471,6 +6507,8 @@ const TS = (() => {
       case "go-reader": closeSheet(); go("reader"); break;
       case "vs-stamp": stampVisit(); break;
       case "vs-again": S.visitStamp = null; render(); break;
+      case "vs-in": { setCheckIn(true); render(); const f = $(".vsin .wrmsg"); if (f) { f.setAttribute("tabindex", "-1"); f.focus(); } break; }   // Dec 18: the student checks in
+      case "vs-out": { setCheckIn(false); render(); const f = $("[data-act=vs-in]"); if (f) f.focus(); break; }
       case "wr-pdf": downloadReceipt(); break;
       case "rd-clear": RD.subs = null; RD.book = null; RD.col = null; render(); break;
       case "tk-show": showTcode(); break;
@@ -6500,6 +6538,7 @@ const TS = (() => {
   }, true);
   document.addEventListener("input", e => {
     if (e.target.id === "wrname") { store.set("wr.name", e.target.value); if (S.view === "visit") fillVisit(); else fillReceipt(); }
+    if (e.target.id === "vsb") e.target.dataset.t = "1";   // Dec 18: the tutor changed the end time, so it stops following the clock
     if (e.target.id === "vsid" || e.target.id === "tid") { const v = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 3); if (v !== e.target.value) e.target.value = v; }
     if (e.target.id === "tno" || e.target.id === "sno") { const v = e.target.value.replace(/\D/g, "").slice(0, 2); if (v !== e.target.value) e.target.value = v; }
     if (e.target.id === "rdkeys" || e.target.id === "rckeys") RD.keysText = e.target.value;
