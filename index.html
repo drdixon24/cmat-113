@@ -5746,7 +5746,11 @@ const TS = (() => {
     const out = [];
     String(raw || "").split(/\n/).forEach(line => {
       const m = /^\s*(?:(?:tutor|t)\s*)?(?:(\d{1,2})\b[\s.:,)-]*)?(.*?)[\s:,;=]+([A-Za-z0-9]{4}-?[A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\s*$/i.exec(line); if (!m) return;
-      const k = keyOK(m[3]); if (k) out.push({no: m[1] ? tutorNo(m[1]) : "", id: normName(m[2]) || "a tutor", key: k});
+      const k = keyOK(m[3]); if (!k) return;
+      /* Dec 18 (his go at 13:52): an old line, "07 Ana Lopez (until 2027-02-03): ...", is kept when the coordinator resets a
+         tutor's password or removes a tutor. It checks only the stamps made through that day, so earlier stamps still count. */
+      let nm = m[2]; const u = /\s*\(\s*until (\d{4}-\d{2}-\d{2})\s*\)\s*$/i.exec(nm); if (u) nm = nm.slice(0, u.index);
+      out.push({no: m[1] ? tutorNo(m[1]) : "", id: normName(nm) || "a tutor", key: k, until: u ? u[1] : ""});
     });
     return out;
   }
@@ -5764,7 +5768,7 @@ const TS = (() => {
   const parseVisits = raw => parseReceipts(raw).flatMap(visitsOf);
   function checkVisit(r, keys) {   // "ok" with the tutor, "changed", "notutor" (that number has no line), or "nokeys"
     if (!keys.length) { r.state = "nokeys"; return r; }
-    const mine = keys.filter(k => k.no === r.no); if (!mine.length) { r.state = "notutor"; return r; }
+    const mine = keys.filter(k => k.no === r.no && !(k.until && r.iso > k.until)); if (!mine.length) { r.state = "notutor"; return r; }
     const rec = visitRec(r.cls, r.name, r.iso, r.aHM, r.bHM, r.no); r.state = "changed";
     for (const k of mine) if (vsStamp(k.key, rec) === r.code) { r.state = "ok"; r.tutor = k.no + " " + k.id; return r; }
     return r;
@@ -5785,7 +5789,7 @@ const TS = (() => {
     if (!r.seen) { r.seenState = "none"; return r; }
     if (r.state !== "ok") { r.seenState = "changed"; return r; }
     if (!keys.length) { r.seenState = "nokeys"; return r; }
-    const mine = keys.filter(k => k.no === r.seen.no); if (!mine.length) { r.seenState = "notutor"; return r; }
+    const mine = keys.filter(k => k.no === r.seen.no && !(k.until && r.seen.iso > k.until)); if (!mine.length) { r.seenState = "notutor"; return r; }
     const rec = seenRec(r.cls, r.name, r.code, r.seen.iso, r.seen.hm, r.seen.no); r.seenState = "changed";
     for (const k of mine) if (seenStamp(k.key, rec) === r.seen.code) { r.seenState = "ok"; r.seenTutor = k.no + " " + k.id; return r; }
     return r;
@@ -5948,8 +5952,8 @@ const TS = (() => {
     return bytes;
   }
   /* ------------------------------------------------------------------ Dec 18 (his ask at 12:28, his go at 12:32): only the Math Lab
-     coordinator can add a tutor. Tutors set their password at the coordinator's desk, in the coordinator tool (a file the
-     coordinator keeps, not on this website). The tool signs the tutor list with the coordinator's key (ECDSA P-256; the
+     coordinator can add a tutor. Tutors set their password at the coordinator's desk, in the coordinator tool (its own page,
+     drdixon24.github.io/cau-math-lab-coordinator, not part of this website). The tool signs the tutor list with the coordinator's key (ECDSA P-256; the
      private key never leaves the coordinator's computer). These pages trust a tutor list only when its signature matches a
      coordinator key named here, so a list that was made up or changed checks nothing. COORD_KEYS holds public keys only
      ("kid:base64 of the raw key"); while it is empty (before the coordinator makes the key), tutor lines are used as before. */
@@ -5971,7 +5975,7 @@ const TS = (() => {
       if (!good) return {ok: false, why: "changed"};
     } catch (e) { return {ok: false, why: "changed"}; }
     const keys = keyList(L.slice(a + 1, k).join("\n")), sl = L.find((l, i) => i > a && i < k && /^Signed: /i.test(l));
-    return {ok: true, keys, n: keys.length, signed: sl ? sl.replace(/^Signed: /i, "") : ""};
+    return {ok: true, keys, n: keys.filter(k => !k.until).length, old: keys.filter(k => k.until).length, signed: sl ? sl.replace(/^Signed: /i, "") : ""};
   }
   function trustedKeys(raw) {   // the tutor lines these pages may use to check stamps
     if (!COORD_KEYS.length) return keyList(raw);
@@ -5994,7 +5998,7 @@ const TS = (() => {
     if (!COORD_KEYS.length) return "The coordinator's key is not set up on these websites yet, so the tutor list is not checked for a signature.";
     if (TL.text !== raw || !TL.res) return "Checking the Math Lab coordinator's signature\u2026";
     const r = TL.res;
-    return r.ok ? "\u2713 Signed by the Math Lab coordinator" + (r.signed ? " (" + r.signed + ")" : "") + ". " + r.n + (r.n === 1 ? " tutor." : " tutors.")
+    return r.ok ? "\u2713 Signed by the Math Lab coordinator" + (r.signed ? " (" + r.signed + ")" : "") + ". " + r.n + (r.n === 1 ? " tutor" : " tutors") + (r.old ? ", plus " + r.old + (r.old === 1 ? " old line" : " old lines") + " for earlier stamps." : ".")
       : r.why === "changed" ? "\u2717 This tutor list was changed after the coordinator signed it. It checks no stamps. Ask the Math Lab coordinator for the signed list."
       : r.why === "otherkey" ? "\u2717 This tutor list was signed with a key these websites do not trust. It checks no stamps."
       : "\u2717 This tutor list is not signed by the Math Lab coordinator. It checks no stamps. Ask the coordinator for the signed list.";
