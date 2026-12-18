@@ -1044,6 +1044,10 @@ input.tno{max-width:7em}.tidcode{display:inline-block;font-size:2rem;letter-spac
 .rcard-list li{margin:2px 0}
 .rcard .rcard-foot{margin:12px 16px 14px;color:var(--ink2);font-size:1rem}
 #wrcard:empty{display:none}
+/* Dec 18: the line under a tutor list box */
+.tlnote{margin:6px 0 0}
+.tlnote.ok{color:var(--good);font-weight:700}
+.tlnote.bad{color:var(--bad);font-weight:700}
 </style>
 
 <div id="bar" class="topbar"></div>
@@ -5700,7 +5704,7 @@ const TS = (() => {
         <div class="wrfield"><label for="tpw">Tutor password</label><input class="search" id="tpw" type="password" maxlength="80" autocomplete="current-password"></div></div>
         <button class="btn primary" data-act="tk-show">Check</button>
         <div id="tkout" role="status" aria-live="polite"></div></div>
-      <p><button class="linkish" data-act="go-tkeys">New tutor, or forgot your password? Set up your tutor password.</button></p></section>`;
+      <p><button class="linkish" data-act="go-tkeys">New tutor, or forgot your password? See the Math Lab coordinator.</button></p></section>`;
   }
   async function showTcode() {
     const out = $("#tkout"), id = tutorIdOK(($("#tid") || {}).value), pwEl = $("#tpw"), pw = pwEl ? pwEl.value : ""; if (!out) return;
@@ -5709,18 +5713,16 @@ const TS = (() => {
     let k = ""; try { k = await keyFromPw(id.no, pw); } catch (e) { out.innerHTML = `<div class="rcres bad"><p class="rcstat">This web browser cannot check it.</p><p>Use a recent Chrome, Edge, Safari or Firefox.</p></div>`; return; }
     if (pwEl) pwEl.value = "";
     out.innerHTML = idLetter(k) === id.L ? `<div class="rcres ok"><p class="rcstat">&#10003; This password matches tutor ID ${esc(id.no + id.L)}. You are ready to stamp visits.</p></div>`
-      : `<div class="rcres bad"><p class="rcstat">&#10007; This password does not match tutor ID ${esc(id.no + id.L)}.</p><p>Check the ID and type the password again. Forgot it? Set up a new password below and send the coordinator your new line.</p></div>`;
+      : `<div class="rcres bad"><p class="rcstat">&#10007; This password does not match tutor ID ${esc(id.no + id.L)}.</p><p>Check the ID and type the password again. Forgot it? See the Math Lab coordinator to pick a new one.</p></div>`;
   }
-  function viewTkeys() {
+  function viewTkeys() {   // Dec 18 (his go at 12:32): a tutor password is set up only at the coordinator's desk, in the coordinator tool
     return `<section class="page rcpage"><p class="ptag">Tutor tools</p><h1>Set up your tutor password</h1>
-      <p class="lede">Do this once. Pick a password only you know. The website gives you your tutor ID and a tutor line. Send the line to the Math Lab coordinator. Never send your password.</p>
-      <div class="wrfield"><label for="sname">Your first and last name</label><input class="search" id="sname" type="text" maxlength="60" autocomplete="name" spellcheck="false"></div>
-      <div class="wrfield"><label for="sno">Your tutor number (from the Math Lab coordinator)</label><input class="search tno" id="sno" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="07"></div>
-      <div class="wrfield"><label for="spw1">Pick a password: at least 10 letters and numbers, not a name or a word</label><input class="search" id="spw1" type="password" maxlength="80" autocomplete="new-password"></div>
-      <div class="wrfield"><label for="spw2">Type the password again</label><input class="search" id="spw2" type="password" maxlength="80" autocomplete="new-password"></div>
-      <button class="btn big primary" data-act="tk-make">Make my tutor ID</button>
-      <div id="tkkeys" role="status" aria-live="polite"></div>
-      <p class="small muted">Nothing is kept or sent. Forgot your password? Pick a new one here, and send the coordinator your new line.</p></section>`;
+      <p class="lede">New tutor, or forgot your password? Go to the Math Lab coordinator. Only the coordinator can add a tutor.</p>
+      <ol class="rdsteps"><li>At the coordinator's desk, on the coordinator's computer, type the password you pick twice: at least 10 letters and numbers, not a name or a word.</li>
+        <li>The coordinator gives you your <b>tutor ID</b>, like 07K. Remember it and your password.</li>
+        <li>The coordinator adds you to the signed tutor list. Your stamps count once you are on it.</li></ol>
+      <p class="small muted">Nobody sees or keeps your password, not even the coordinator. Never tell it to anyone.</p>
+      <p><button class="linkish" data-act="go-tcode">Check your tutor ID and password</button></p></section>`;
   }
   async function makeKeys() {
     const out = $("#tkkeys"); if (!out) return;
@@ -5945,6 +5947,65 @@ const TS = (() => {
     const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
     return bytes;
   }
+  /* ------------------------------------------------------------------ Dec 18 (his ask at 12:28, his go at 12:32): only the Math Lab
+     coordinator can add a tutor. Tutors set their password at the coordinator's desk, in the coordinator tool (a file the
+     coordinator keeps, not on this website). The tool signs the tutor list with the coordinator's key (ECDSA P-256; the
+     private key never leaves the coordinator's computer). These pages trust a tutor list only when its signature matches a
+     coordinator key named here, so a list that was made up or changed checks nothing. COORD_KEYS holds public keys only
+     ("kid:base64 of the raw key"); while it is empty (before the coordinator makes the key), tutor lines are used as before. */
+  let COORD_KEYS = [];
+  const TL = {text: null, res: null, busy: null};
+  const b64bytes = s => { const t = atob(String(s).replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "")), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
+  function listLines(raw) { let t = String(raw || ""); try { t = t.normalize("NFKC"); } catch (e) {} return t.split(/\r?\n/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean); }
+  async function checkTutorList(raw) {   // {ok, keys, n, signed} or {ok: false, why}
+    const L = listLines(raw), a = L.findIndex(l => /^CAU MATH LAB TUTOR LIST$/i.test(l));
+    if (a < 0) return {ok: false, why: "unsigned"};
+    const k = L.findIndex((l, i) => i > a && /^Coordinator key: /i.test(l));
+    if (k < 0 || !/^Coordinator signature: /i.test(L[k + 1] || "")) return {ok: false, why: "unsigned"};
+    const kid = L[k].replace(/^Coordinator key: /i, "").trim().toUpperCase(), sig = L[k + 1].replace(/^Coordinator signature: /i, "").trim();
+    const ck = COORD_KEYS.map(c => String(c).split(":")).find(([id]) => id === kid);
+    if (!ck) return {ok: false, why: "otherkey"};
+    try {
+      const key = await crypto.subtle.importKey("raw", b64bytes(ck[1]), {name: "ECDSA", namedCurve: "P-256"}, false, ["verify"]);
+      const good = await crypto.subtle.verify({name: "ECDSA", hash: "SHA-256"}, key, b64bytes(sig), new TextEncoder().encode(L.slice(a, k + 1).join("\n")));
+      if (!good) return {ok: false, why: "changed"};
+    } catch (e) { return {ok: false, why: "changed"}; }
+    const keys = keyList(L.slice(a + 1, k).join("\n")), sl = L.find((l, i) => i > a && i < k && /^Signed: /i.test(l));
+    return {ok: true, keys, n: keys.length, signed: sl ? sl.replace(/^Signed: /i, "") : ""};
+  }
+  function trustedKeys(raw) {   // the tutor lines these pages may use to check stamps
+    if (!COORD_KEYS.length) return keyList(raw);
+    raw = String(raw || "");
+    if (TL.text === raw && TL.res) return TL.res.ok ? TL.res.keys : [];
+    tlCheck(raw); return [];
+  }
+  function tlCheck(raw) {   // checks the signature once for this text, then draws the open page again
+    raw = String(raw || "");
+    if (!COORD_KEYS.length || (TL.text === raw && (TL.res || TL.busy))) return;
+    TL.text = raw; TL.res = null;
+    const p = TL.busy = checkTutorList(raw).then(res => {
+      if (TL.busy !== p) return; TL.busy = null; TL.res = res;
+      try { if (S.view === "reader") rdShow(); else if (S.view === "rcheck") { const ta = $("#rctext"); if (ta && ta.value.trim()) checkReceipts(); } else if (S.view === "data") dtShow(); tlStat(); } catch (e) {}
+    });
+  }
+  function tlNote(raw) {   // a line under the tutor list box
+    raw = String(raw || "");
+    if (!raw.trim()) return "";
+    if (!COORD_KEYS.length) return "The coordinator's key is not set up on these websites yet, so the tutor list is not checked for a signature.";
+    if (TL.text !== raw || !TL.res) return "Checking the Math Lab coordinator's signature\u2026";
+    const r = TL.res;
+    return r.ok ? "\u2713 Signed by the Math Lab coordinator" + (r.signed ? " (" + r.signed + ")" : "") + ". " + r.n + (r.n === 1 ? " tutor." : " tutors.")
+      : r.why === "changed" ? "\u2717 This tutor list was changed after the coordinator signed it. It checks no stamps. Ask the Math Lab coordinator for the signed list."
+      : r.why === "otherkey" ? "\u2717 This tutor list was signed with a key these websites do not trust. It checks no stamps."
+      : "\u2717 This tutor list is not signed by the Math Lab coordinator. It checks no stamps. Ask the coordinator for the signed list.";
+  }
+  function tlStat() {
+    [["#rdkeystat", "#rdkeys"], ["#rckeystat", "#rckeys"], ["#dtkeystat", "#dtkeys"]].forEach(([s, b]) => {
+      const el = $(s), box = $(b); if (!el) return;
+      const raw = (box && box.value) || RD.keysText || "", t = tlNote(raw);
+      el.textContent = t; el.className = "small tlnote" + (/^\u2713/.test(t) ? " ok" : /^\u2717/.test(t) ? " bad" : "");
+    });
+  }
   function wrName() { return String(store.get("wr.name", "") || "").replace(/\s+/g, " ").trim().slice(0, 60); }
   function wrKind() { if (S.wrRange === "seen" && !mySeen(wrName())) S.wrRange = null; return S.wrRange || (S.wrRange = mySeen(wrName()) ? "seen" : (!STORE_OK || !HAD_HISTORY) ? "visit" : "week"); }
   const WR_KINDS = [["visit", "This visit"], ["today", "Today"], ["week", "This week (Mon to Sun)"], ["last", "Last week"]];
@@ -6052,7 +6113,7 @@ const TS = (() => {
       <p class="lede">Paste one receipt, or several at once. The site checks each one, and the Math Lab visits on it.</p>
       <div class="wrfield"><label for="rctext">Paste the receipt here</label><textarea id="rctext" rows="9" spellcheck="false" placeholder="CAU MATH WORK RECEIPT ..."></textarea></div>
       <div class="row"><button class="btn big primary" data-act="rc-check">Check</button><button class="btn big" data-act="rc-clear">Clear</button></div>
-      <details class="rdkeys"><summary>Math Lab visits: the tutor lines</summary><p class="small">Paste the tutor lines from the Math Lab coordinator to check stamps. They stay on this page until you close it.</p><textarea id="rckeys" rows="4" spellcheck="false" placeholder="07 Ana Lopez: ABCD-EFGH-JKLM"></textarea></details>
+      <details class="rdkeys"><summary>The signed tutor list (to check tutor stamps)</summary><p class="small">Paste the signed tutor list from the Math Lab coordinator, all of it. It stays on this page until you close it.</p><textarea id="rckeys" rows="4" spellcheck="false" placeholder="CAU MATH LAB TUTOR LIST"></textarea><p id="rckeystat" class="small tlnote" role="status"></p></details>
       <div id="rcout" aria-live="polite"></div>
       <p><button class="linkish" data-act="go-reader">A whole class at once? Read a class of receipts.</button></p>
       <p class="rcnote"><b>For instructors:</b> the check code stops casual editing. It is not a lock. The numbers come from the student's own device.</p></section>`;
@@ -6060,7 +6121,7 @@ const TS = (() => {
   function checkReceipts() {
     const ta = $("#rctext"), out = $("#rcout"); if (!ta || !out) return;
     S.rcText = ta.value;
-    const list = parseReceipts(ta.value), seen = new Set(), vis = list.flatMap(visitsOf).filter(v => !seen.has(v.code) && seen.add(v.code)).map(r => checkVisit(r, keyList((($("#rckeys") || {}).value) || RD.keysText || "")));
+    const list = parseReceipts(ta.value), seen = new Set(), vis = list.flatMap(visitsOf).filter(v => !seen.has(v.code) && seen.add(v.code)).map(r => checkVisit(r, trustedKeys((($("#rckeys") || {}).value) || RD.keysText || "")));
     if (!list.length) {
       out.innerHTML = ta.value.trim() ? `<div class="rcres warn"><p class="rcstat">This does not look like a work receipt.</p><p>Paste all of it, from <b>CAU MATH WORK RECEIPT</b> down to the check code.</p></div>`
         : `<div class="rcres warn"><p class="rcstat">Paste a receipt in the box first.</p></div>`;
@@ -6085,7 +6146,7 @@ const TS = (() => {
       const a = daySpan(p.dates), b = daySpan(q.dates), bothVisits = /^This visit/.test(p.dates) && /^This visit/.test(q.dates);
       if (a && b && !bothVisits && a[0] <= b[1] && b[0] <= a[1]) overlap = true;
     }));
-    const ks = keyList((($("#rckeys") || {}).value) || RD.keysText || ""); list.forEach(r => checkSeen(r, ks));   // Dec 18: the tutor stamp on each receipt
+    const ks = trustedKeys((($("#rckeys") || {}).value) || RD.keysText || ""); list.forEach(r => checkSeen(r, ks));   // Dec 18: the tutor stamp on each receipt
     const seenWord = r => r.seenState === "ok" ? "&#10003; Stamped by tutor " + esc(r.seenTutor) + " at the Math Lab, " + esc(tLabel(new Date(r.seen.ms)))
       : r.seenState === "none" ? "Not stamped by a tutor. It does not count."
       : r.seenState === "changed" ? "&#10007; Does not match. The receipt or its tutor stamp was changed."
@@ -6248,7 +6309,7 @@ const TS = (() => {
     return {h: ms / 3600000, lap, over};
   }
   function rdCompute() {
-    const subs = RD.subs, book = RD.book, keys = keyList(($("#rdkeys") || {}).value || RD.keysText || "");
+    const subs = RD.subs, book = RD.book, keys = trustedKeys(($("#rdkeys") || {}).value || RD.keysText || "");   // Dec 18: only a list the coordinator signed
     const all = subs ? Object.values(subs.byUid) : [];
     const nWork = all.reduce((n, s) => n + s.work.length, 0), nVis = all.reduce((n, s) => n + s.visits.length, 0);
     const clsCount = {}; all.forEach(s => s.work.concat(s.visits).forEach(r => { if (r.cls) clsCount[r.cls] = (clsCount[r.cls] || 0) + 1; }));
@@ -6337,9 +6398,9 @@ const TS = (() => {
       <div class="rdzone" id="rdzone"><p><b>Drop the zip file and the gradebook file here</b></p>
         <label class="btn" for="rdfiles">Choose files</label><input id="rdfiles" class="rdfile" type="file" multiple accept=".zip,.csv"></div>
       <div id="rdstat" role="status" aria-live="polite"></div>
-      <details class="rdkeys"${RD.keysText ? " open" : ""}><summary>The tutor lines (to check tutor stamps)</summary>
-        <p class="small">Paste the tutor lines from the Math Lab coordinator, one per tutor, like <span class="mono">07 Ana Lopez: 2PY2-BYQR-38EB</span>. They stay on this page until you close it.</p>
-        <textarea id="rdkeys" rows="5" spellcheck="false" placeholder="07 Ana Lopez: ABCD-EFGH-JKLM"></textarea></details>
+      <details class="rdkeys"${RD.keysText ? " open" : ""}><summary>The signed tutor list (to check tutor stamps)</summary>
+        <p class="small">Paste the signed tutor list from the Math Lab coordinator, all of it, from CAU MATH LAB TUTOR LIST down to the coordinator's signature. It stays on this page until you close it.</p>
+        <textarea id="rdkeys" rows="5" spellcheck="false" placeholder="CAU MATH LAB TUTOR LIST"></textarea><p id="rdkeystat" class="small tlnote" role="status"></p></details>
       <div id="rdout"></div>
       <p><button class="linkish" data-act="go-data">Every course at once, for the department? Study data: all courses.</button></p></section>`;
   }
@@ -6474,7 +6535,7 @@ const TS = (() => {
     dtShow();
   }
   function dtCompute() {
-    const keys = keyList(RD.keysText || ""), names = DT.names, phrase = DT.phrase.trim();
+    const keys = trustedKeys(RD.keysText || ""), names = DT.names, phrase = DT.phrase.trim();
     const sid = uid => names ? uid : "S" + code9("CAU-MATH-STUDY\n" + phrase + "\n" + uid).replace(/-/g, "");
     const people = {};   // uid -> {uid, name, canvasSection, course, exams}
     DT.books.forEach(b => {
@@ -6533,8 +6594,8 @@ const TS = (() => {
       <div class="rdzone" id="dtzone"><p><b>Drop the zip files and gradebook files here</b></p>
         <label class="btn" for="dtfiles">Choose files</label><input id="dtfiles" class="rdfile" type="file" multiple accept=".zip,.csv"></div>
       <div id="dtstat" role="status" aria-live="polite"></div>
-      <div class="wrfield"><label for="dtkeys">The tutor lines from the Math Lab coordinator, to check the stamps</label>
-        <textarea id="dtkeys" class="tklist" rows="4" spellcheck="false" placeholder="07 Ana Lopez: ABCD-EFGH-JKLM"></textarea></div>
+      <div class="wrfield"><label for="dtkeys">The signed tutor list from the Math Lab coordinator, to check the stamps</label>
+        <textarea id="dtkeys" class="tklist" rows="4" spellcheck="false" placeholder="CAU MATH LAB TUTOR LIST"></textarea><p id="dtkeystat" class="small tlnote" role="status"></p></div>
       <div class="wrfield"><label for="dtphrase">A code phrase: students get codes instead of names</label>
         <input id="dtphrase" class="search" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Pick a phrase only you know"></div>
       <p class="small">Use the same phrase every time, so each student keeps the same code in every download. Without the phrase, nobody can tell which student a code is. The phrase is not kept.</p>
@@ -6711,6 +6772,7 @@ const TS = (() => {
       if (S.view === "reader") { const k = $("#rdkeys"); if (k && RD.keysText) k.value = RD.keysText; rdStatus(); rdShow(); }
       if (S.view === "data") { const k = $("#dtkeys"); if (k && RD.keysText) k.value = RD.keysText; const ph = $("#dtphrase"); if (ph) ph.value = DT.phrase; const nb = $("#dtnames"); if (nb) nb.checked = DT.names; dtShow(); }
       if (S.view === "rcheck") { const k = $("#rckeys"); if (k && RD.keysText) k.value = RD.keysText; const ta = $("#rctext"); if (ta && S.rcText) { ta.value = S.rcText; checkReceipts(); } }
+      if (S.view === "reader" || S.view === "rcheck" || S.view === "data") { if (RD.keysText) tlCheck(RD.keysText); tlStat(); }
     } catch (e) {}
     try { if (P.item && !P.item.__shown) P.item.__shown = Date.now(); } catch (e) {}   // Dec 17: when this problem was first shown (fast answers)
   };
@@ -6777,6 +6839,7 @@ const TS = (() => {
     if (e.target.id === "rdkeys" || e.target.id === "rckeys") RD.keysText = e.target.value;
     if (e.target.id === "rdkeys") rdShow();
     if (e.target.id === "dtkeys") { RD.keysText = e.target.value; dtShow(); }
+    if (/^(rd|rc|dt)keys$/.test(e.target.id)) { tlCheck(e.target.value); tlStat(); }   // Dec 18: is the tutor list signed?
     if (e.target.id === "dtphrase") { DT.phrase = e.target.value; dtShow(); }
     if (e.target.id === "rctext") S.rcText = e.target.value;
   });
@@ -6808,7 +6871,7 @@ const TS = (() => {
   }
   const api = {viewVisit, viewTcode, viewTkeys, viewReader, viewData, pageView, vState, q: qShow, firstPick, examLine, rightTail, afterAnswer, solTail, keys, readySave, readyMsg, readyLede, readyBtn, readyAgain, GOAL, homeStart, withLab, step, flat, parts, enter, place, note, subline, page, allTop, cls, mount, goSec, hdr, logo, homeLinks, shareBox, viewReceipt, viewRcheck};
   /* Local testing only, like ?selftest=1: the test rig (p1.js) opens the page with ?p1test=1 to reach the counters. */
-  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {receiptCard, pdfCard, cardParts, checkSeen, seenRec, seenStamp, mySeen, seenKept, weekLines, devCode, nameFits, WEEK_MON, receiptBody, RD, DT, dtCompute, zipStore, crc32, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, idLetter, tutorIdOK, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
+  try { if (new URLSearchParams(location.search).get("p1test")) api._t = {setCoordKeys: a => { COORD_KEYS = a; TL.text = null; TL.res = null; TL.busy = null; }, checkTutorList, trustedKeys, tlNote, receiptCard, pdfCard, cardParts, checkSeen, seenRec, seenStamp, mySeen, seenKept, weekLines, devCode, nameFits, WEEK_MON, receiptBody, RD, DT, dtCompute, zipStore, crc32, rdCompute, subsRead, bookRead, unzip, parseVisits, visitsOf, checkVisit, idLetter, tutorIdOK, keyOK, vsStamp, visitRec, visitLines, visitsKept, keyList, kindNow, videoOn, VPLAY, sitNow: () => sit, loadLog, clearDevice, instrLine, pdfOf, pdfText, keyFromPw, qSplit, shortOf, tally, receiptText, wrCode, canon, parseReceipts, bump, flush, VIS, storeOK: () => STORE_OK, idleFor: () => Date.now() - lastAct, sha256, utf8, blockPx, pics: () => [...PICS.values()].map(p => ({kind: p.kind, L: p.L, w: Math.round(p.el.getBoundingClientRect().width), minf: p.minf || 0, btn: !p.btn.hidden}))}; } catch (e) {}
   return api;
 })();
 /* ===================================================================== boot */
